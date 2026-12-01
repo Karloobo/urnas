@@ -285,7 +285,7 @@
 /* ====== Conexión con tu hoja de Google (Apps Script) ======
    Si algún día cambias el enlace de Apps Script, cámbialo solo aquí. */
 var API_URL = 'https://script.google.com/macros/s/AKfycbxJx7SON8zk1Cg_Kz1qXxUC-HbdBosEfj27PFDOpbeavj2bDZT6XF52Gx-NRSSadoPF/exec';
-var VERSION = '4.22';
+var VERSION = '4.23';
 
 function llamarApi(accion, rec){
   var ctrl = ('AbortController' in window) ? new AbortController() : null;
@@ -640,7 +640,7 @@ function quienHtml(){
 
 /* Versión MÍNIMA de Code.gs con la que esta app funciona completa. Si el servidor es más viejo, se le avisa al encargado.
    (Solo se sube cuando la app de verdad necesita algo nuevo del servidor.) */
-var SERVIDOR_ESPERADO='4.13';
+var SERVIDOR_ESPERADO='4.22';
 function versionMenor(a,b){ a=String(a||'0').split('.'); b=String(b).split('.'); for(var i=0;i<Math.max(a.length,b.length);i++){ var x=Number(a[i]||0), y=Number(b[i]||0); if(x!==y) return x<y; } return false; }
 function servidorViejoHtml(){
   if(!esAdmin() || !S.datos || !versionMenor(S.datos.version, SERVIDOR_ESPERADO)) return '';
@@ -1851,6 +1851,11 @@ function guardarCorte(){
 
 /* ---------- almacén (pintura y ferretería) ---------- */
 function articulos(){ return (S.datos.almacen&&S.datos.almacen[S.area])||[]; }
+/* Corte mats: solo el encargado lo ve (y solo si el servidor ya lo manda) */
+function areasAlm(){ var l=['Pintura','Ferretería']; if(esAdmin()&&S.datos&&S.datos.almacen&&S.datos.almacen['Corte mats']) l.push('Corte mats'); return l; }
+function areaAlmOk(){ if(areasAlm().indexOf(S.area)<0) S.area='Pintura'; }
+function icAlm(a){ return a==='Pintura'?ic('brocha',22):a==='Corte mats'?ic('tijeras',22):ic('llave',22); }
+function phAlm(){ return S.area==='Corte mats'?'Escribe: MDF, broca, acrílico…':S.area==='Ferretería'?'Escribe: lija, resanador, tornillos…':'Escribe: laca, thinner, fondo…'; }
 function segMovAlm(){
   var m=S.almMov||'Salida';
   if(!esAdmin()) return '';
@@ -1859,11 +1864,11 @@ function segMovAlm(){
 function almacen(area,mov){
   if(mov) S.almMov=mov;
   if(S.almMov==='Entrada') return entrada(area);
-  S.area=area||S.area||'Pintura';
+  S.area=area||S.area||'Pintura'; areaAlmOk();
   var items=articulos().map(function(x,i){ return {val:i, titulo:x.nombre, sub:'Quedan '+x.existencia+' '+x.unidad, extra:x.codigo, nivel:NIVEL[x.estado], queda:x.existencia+' '+x.unidad}; });
-  var h='<button class="back" onclick="menu()">'+ic('back',18,0,3)+'Inicio</button><h2>Almacén de pintura y ferretería</h2>'+segMovAlm()+'<label>¿De qué almacén?</label><div class="seg">';
-  ['Pintura','Ferretería'].forEach(function(a){ h+='<button class="'+(S.area===a?'on':'')+'" onclick="almacen(\''+a+'\')">'+(a==='Pintura'?ic('brocha',22):ic('llave',22))+a+'</button>'; });
-  h+='</div><label>¿Qué material?</label>'+buscador('art','Escribe: laca, lija, thinner…',items)+
+  var h='<button class="back" onclick="menu()">'+ic('back',18,0,3)+'Inicio</button><h2>'+(esAdmin()?'Almacén':'Almacén de pintura y ferretería')+'</h2>'+segMovAlm()+'<label>¿De qué almacén?</label><div class="seg">';
+  areasAlm().forEach(function(a){ h+='<button class="'+(S.area===a?'on':'')+'" onclick="almacen(\''+a+'\')">'+icAlm(a)+a+'</button>'; });
+  h+='</div><label>¿Qué material?</label>'+buscador('art',phAlm(),items)+
      '<div class="sub" style="margin-top:6px">'+dot('verde')+' hay suficiente · '+dot('amarillo')+' ya casi se acaba · '+dot('rojo')+' queda poco</div>'+
      '<label>¿Cuánto tomaste?</label>'+stepper('cant',0,false,true)+
      '<label>¿Para qué? (opcional)</label><input type="text" id="uso" maxlength="120" placeholder="Ej. pedido OC1655, casitas chocolate">';
@@ -2111,10 +2116,11 @@ function entrada(area){
   S.almMov='Entrada';
   S.area=area||S.area||'Pintura';
   if(!esAdmin()){ S.almMov='Salida'; return almacen(null,'Salida'); }
+  areaAlmOk();
   var items=articulos().map(function(x,i){ return {val:i, titulo:x.nombre, sub:'Hay '+x.existencia+' '+x.unidad, extra:x.codigo, nivel:NIVEL[x.estado], queda:x.existencia+' '+x.unidad}; });
-  var h='<button class="back" onclick="'+(S.desdeEnc?'vistaEncargado()':'menu()')+'">'+ic('back',18,0,3)+''+(S.desdeEnc?'Vista de encargado':'Inicio')+'</button><h2>Almacén de pintura y ferretería</h2>'+segMovAlm()+'<p class="sub">Entrada al almacén (solo encargado)</p><label>¿De qué almacén?</label><div class="seg">';
-  ['Pintura','Ferretería'].forEach(function(a){ h+='<button class="'+(S.area===a?'on':'')+'" onclick="entrada(\''+a+'\')">'+(a==='Pintura'?ic('brocha',22):ic('llave',22))+a+'</button>'; });
-  h+='</div><label>¿Qué material llegó?</label>'+buscador('art','Escribe: laca, lija, thinner…',items)+
+  var h='<button class="back" onclick="'+(S.desdeEnc?'vistaEncargado()':'menu()')+'">'+ic('back',18,0,3)+''+(S.desdeEnc?'Vista de encargado':'Inicio')+'</button><h2>'+(esAdmin()?'Almacén':'Almacén de pintura y ferretería')+'</h2>'+segMovAlm()+'<p class="sub">Entrada al almacén (solo encargado)</p><label>¿De qué almacén?</label><div class="seg">';
+  areasAlm().forEach(function(a){ h+='<button class="'+(S.area===a?'on':'')+'" onclick="entrada(\''+a+'\')">'+icAlm(a)+a+'</button>'; });
+  h+='</div><label>¿Qué material llegó?</label>'+buscador('art',phAlm(),items)+
      '<label>¿Cuánto llegó?</label>'+stepper('cant',0,false,true)+
      '<label>Proveedor / factura (opcional)</label><input type="text" id="prov" maxlength="120" placeholder="Ej. Comex F-1234">';
   h+='<div class="fijo"><div id="err" class="err"></div><div class="btnrow"><button class="b3" onclick="guardarEntrada()">'+ic('check',24,0,3)+'Registrar entrada</button></div></div>';
