@@ -64,6 +64,17 @@
   .menu-area button i{width:14px;height:14px;border-radius:50%;flex:none}
   .menu-area button .mk{margin-left:auto;line-height:0}
   .menu-area button .mk svg.ic{display:block;margin:0}
+  .msg{background:var(--card);border:2px solid var(--y);border-radius:14px;padding:14px;margin-bottom:12px}
+  .msg.imp{border-color:var(--red);box-shadow:0 0 0 3px rgba(200,40,40,.12)}
+  .msg-cab{display:flex;align-items:center;gap:10px;color:var(--yx)}
+  .msg.imp .msg-cab{color:var(--red)}
+  .msg-cab b{flex:1;font-size:16px;line-height:1.3}
+  .msg-cab small{color:var(--mu);font-size:13px;white-space:nowrap}
+  .msg p.msg-t{font-size:20px;line-height:1.45;margin:10px 0 12px;color:var(--tx);font-weight:600}
+  .msg-ok{width:100%;min-height:54px;border-radius:10px;font-weight:700;font-size:18px;display:flex;align-items:center;justify-content:center;gap:8px}
+  .msg-env{border-left:4px solid var(--y)}
+  .msg-env .vistos{font-size:14px;color:var(--mu);margin-top:8px;line-height:1.5}
+  .msg-env .vistos svg.ic{display:inline-block;vertical-align:-3px;margin-right:4px}
   .ver-como{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;border-radius:10px;margin-bottom:12px;color:#fff;font-size:15px;line-height:1.4}
   .ver-como b{font-size:16px}
   .ver-como button{margin-left:auto;background:#fff;color:#15304F;border:0;border-radius:8px;padding:8px 12px;font-weight:700;min-height:44px}
@@ -298,7 +309,7 @@
 /* ====== Conexión con tu hoja de Google (Apps Script) ======
    Si algún día cambias el enlace de Apps Script, cámbialo solo aquí. */
 var API_URL = 'https://script.google.com/macros/s/AKfycbxJx7SON8zk1Cg_Kz1qXxUC-HbdBosEfj27PFDOpbeavj2bDZT6XF52Gx-NRSSadoPF/exec';
-var VERSION = '4.25';
+var VERSION = '4.26';
 
 function llamarApi(accion, rec){
   var ctrl = ('AbortController' in window) ? new AbortController() : null;
@@ -329,6 +340,7 @@ Runner.prototype.panel=function(rec){ this._go('panel',rec); };
 Runner.prototype.resolver=function(rec){ this._go('resolver',rec); };
 Runner.prototype.entrega=function(rec){ this._go('entrega',rec); };
 Runner.prototype.registros=function(rec){ this._go('registros',rec); };
+Runner.prototype.leido=function(rec){ this._go('leido',rec); };
 var google={script:{}};
 Object.defineProperty(google.script,'run',{get:function(){ return new Runner(); }});
 
@@ -423,7 +435,7 @@ var ICON={
  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',
  refresh:'<path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/>',
  paper:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/>',
- chev:'<path d="M9 5l7 7-7 7"/>', back:'<path d="M15 5l-7 7 7 7"/>', down:'<path d="M5 9l7 7 7-7"/>',
+ chev:'<path d="M9 5l7 7-7 7"/>', back:'<path d="M15 5l-7 7 7 7"/>', down:'<path d="M5 9l7 7 7-7"/>', megafono:'<path d="M3 10v4a1 1 0 0 0 1 1h3l6 4V5L7 9H4a1 1 0 0 0-1 1z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19.5 5.5a9 9 0 0 1 0 13"/>',
  check:'<path d="M4 12l5 5L20 6"/>', plus:'<path d="M12 5v14M5 12h14"/>', minus:'<path d="M5 12h14"/>',
  pkg:'<path d="M4 8h16v12H4z"/><path d="M2 4h20v4H2zM10 12h4"/>',
  key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/>',
@@ -484,7 +496,7 @@ function cargarDatos(cb, ligero){
         /* nada nuevo: no se vuelve a dibujar la pantalla… salvo que el servidor ya tenga otra versión (recién actualizado) */
         if(S.datos && d.version && d.version!==S.datos.version){ S.datos.version=d.version; guardar('datos',S.datos); cb&&cb(); }
         pintarEstado(); return; }
-      S.datos=d; guardar('datos',d); ultimaCompleta=Date.now(); aplicarPendientesALotes(); pintarEstado(); cb&&cb(); })
+      S.datos=d; guardar('datos',d); ultimaCompleta=Date.now(); aplicarPendientesALotes(); pintarEstado(); try{ revisarMensajes(); enviarLeidos(); }catch(e){} cb&&cb(); })
     .withFailureHandler(function(err){
       enLinea=false; pintarEstado();
       if(!S.datos){ var m=String(err&&err.message||err); document.getElementById('app').innerHTML='<div class="card">'+(/SIN_RED/.test(m)&&!navigator.onLine?'<b>Abre la app una vez con internet</b> para que se descarguen los lotes. Después ya funciona sin señal.<br><br>Mientras tanto usa la <b>hoja de registro en papel</b>.':'<b style="color:var(--red)">No pude leer la hoja.</b><br><br>'+esc(m)+'<br><br><small>Mándale una foto de esto a Karlo.</small>')+'<br><br><button class="big b1" onclick="actualizar()">Reintentar</button></div>'; return; }
@@ -655,7 +667,7 @@ function quienHtml(){
 
 /* Versión MÍNIMA de Code.gs con la que esta app funciona completa. Si el servidor es más viejo, se le avisa al encargado.
    (Solo se sube cuando la app de verdad necesita algo nuevo del servidor.) */
-var SERVIDOR_ESPERADO='4.23';
+var SERVIDOR_ESPERADO='4.25';
 function versionMenor(a,b){ a=String(a||'0').split('.'); b=String(b).split('.'); for(var i=0;i<Math.max(a.length,b.length);i++){ var x=Number(a[i]||0), y=Number(b[i]||0); if(x!==y) return x<y; } return false; }
 function servidorViejoHtml(){
   if(!esAdmin() || !S.datos || !versionMenor(S.datos.version, SERVIDOR_ESPERADO)) return '';
@@ -694,13 +706,14 @@ function salirConPendientes(){
   preguntar([], [], salir, { titulo:'Hay '+p.n+' registro(s) sin enviar', sub:'No se borran al salir: se mandan solos cuando este celular tenga internet. Solo no borres la app ni sus datos.', no:'Cancelar', si:'Salir' });
 }
 function menu(){
-  S.desdeEnc=false;
+  S.desdeEnc=false; setTimeout(mostrarImportante,300);
   var n=cola().length, ar=miArea();
   var h;
   if(esEncargado()) h='<div class="hola"><h2 onclick="toggleMenuArea()" style="cursor:pointer">'+esc(S.nombre)+'</h2><button class="area" aria-expanded="'+!!S.menuArea+'" onclick="toggleMenuArea()">'+(S.verComo?'Viendo como':'Área')+'<b>'+esc(S.verComo||'Encargado')+ic('down',18,0,2.5)+'</b></button></div>'+menuAreaHtml()+verComoHtml();
   else h='<div class="hola"><h2>'+esc(S.nombre)+'</h2>'+(ar!=='Todas'?'<div class="area">Área<b>'+esc(ar)+'</b></div>':'')+'</div>';
   if(S.papel) h+='<div class="warn"><b>Modo hoja de papel:</b> vas a poder poner la fecha y hora en que se hizo cada registro'+(esAdmin()?' y quién lo hizo':'')+'. <button class="link" onclick="S.papel=false;menu()">Salir de este modo</button></div>';
   h+=servidorViejoHtml();
+  h+=mensajesHtml();
   if(n) h+=pendHtml();
   h+=porTiHtml();
   h+=llegadasHtml();
@@ -713,6 +726,7 @@ function menu(){
      (S.datos.almacen?'<button class="tile" onclick="almacen(null,\'Salida\')">'+(areasAlm().length===1?icAlm(areasAlm()[0],28):ic('brocha',28))+'<b>'+tituloAlm()+'</b></button>':'')+
      (S.datos.terminados&&esAdmin()?'<button class="tile" onclick="terminados()">'+ic('cajaok',28)+'<b>Urnas terminadas</b></button>':'')+
      (esAdmin()?'<button class="tile" onclick="adelantadas()">'+ic('box',28)+'<b>Piezas adelantadas</b></button>':'')+
+     (esAdmin()&&S.datos.mensajes?'<button class="tile" onclick="mensajes()">'+ic('megafono',28)+'<b>Mandar mensaje</b></button>':'')+
      '<button class="tile" onclick="problema()"><span class="roja">'+ic('alert',28)+'</span><b>Reportar problema</b></button>'+
      '</div>';
   h+=barrasAvance();
@@ -843,6 +857,123 @@ function menuAreaHtml(){
     h+='<button role="menuitem" class="'+(on?'on':'')+'" onclick="verComo(\''+o[0]+'\')"><i style="background:'+o[2]+'"></i>'+(o[0]?'Área '+esc(o[1]):'Encargado (mi vista)')+(on?'<span class="mk">'+ic('check',20,0,3)+'</span>':'')+'</button>';
   });
   return h+'</div>';
+}
+/* ---------- mensajes del encargado ---------- */
+function paraMi(m){ var a=miArea(); return m.para==='Todos' || m.para==='Área '+a || m.para===S.nombre; }
+function msgsMios(){
+  if(!S.datos || !S.datos.mensajes || !S.nombre) return [];
+  if(esEncargado() && !S.verComo) return [];
+  var L=leer('msgLeidos_'+S.nombre,[]);
+  return S.datos.mensajes.filter(function(m){ return paraMi(m) && (m.leidos||[]).indexOf(S.nombre)<0 && L.indexOf(m.id)<0; })
+    .sort(function(a,b){ return b.t-a.t; });
+}
+function mensajesHtml(){
+  var ms=msgsMios(); if(!ms.length) return '';
+  var prev=esEncargado(), h='';
+  ms.slice(0,3).forEach(function(m){
+    h+='<div class="msg'+(m.importante?' imp':'')+'"><div class="msg-cab">'+ic('megafono',26)+'<b>'+(m.importante?'IMPORTANTE · ':'')+'Mensaje de '+esc(m.de)+'</b><small>'+haceTxt(m.t)+'</small></div>'+
+       '<p class="msg-t">'+esc(m.texto).replace(/\n/g,'<br>')+'</p>'+
+       (prev?'<p class="sub">Vista previa: así le aparece al área.</p>':'<button class="b3 msg-ok" onclick="enterado(\''+m.id+'\')">'+ic('check',22,0,3)+'Enterado</button>')+'</div>';
+  });
+  if(ms.length>3) h+='<p class="sub" style="margin-top:-4px">…y '+(ms.length-3)+' mensaje(s) más</p>';
+  if(!prev && puedeAvisar() && Notification.permission==='default') h+='<button class="link" style="margin:-4px 0 12px" onclick="activarAvisos()">'+ic('megafono',18)+' Avisarme en este celular cuando llegue un mensaje</button>';
+  return h;
+}
+function enterado(id){
+  var L=leer('msgLeidos_'+S.nombre,[]); if(L.indexOf(id)<0){ L.push(id); guardar('msgLeidos_'+S.nombre,L.slice(-300)); }
+  var p=leer('msgPend',[]); if(p.indexOf(id)<0){ p.push(id); guardar('msgPend',p); }
+  var md=$('modal'); if(md && md.getAttribute('data-msg')) md.parentNode.removeChild(md);
+  enviarLeidos(); menu();
+}
+function enviarLeidos(){
+  var p=leer('msgPend',[]); if(!p.length || !hayScript() || !S.nombre) return;
+  google.script.run
+    .withSuccessHandler(function(){ guardar('msgPend', leer('msgPend',[]).filter(function(x){ return p.indexOf(x)<0; })); })
+    .withFailureHandler(function(){})
+    .leido({ ids:p, nombre:S.nombre, firma:S.firma });
+}
+/* Mensaje importante: sale en grande una vez al abrir */
+function mostrarImportante(){
+  if(esEncargado() || $('modal')) return;
+  var m=msgsMios().filter(function(x){ return x.importante; })[0]; if(!m || S.impMostrado===m.id) return;
+  S.impMostrado=m.id;
+  var d=document.createElement('div'); d.className='modal'; d.id='modal'; d.setAttribute('data-msg','1');
+  d.innerHTML='<div class="caja"><div class="msg imp" style="margin:0"><div class="msg-cab">'+ic('megafono',26)+'<b>IMPORTANTE · Mensaje de '+esc(m.de)+'</b><small>'+haceTxt(m.t)+'</small></div>'+
+    '<h3 class="msg-t" style="font-size:22px;line-height:1.4;margin:12px 0 4px">'+esc(m.texto).replace(/\n/g,'<br>')+'</h3></div>'+
+    '<div class="btnrow"><button class="b2" id="mNo">Después</button><button class="b3" id="mSi">'+ic('check',22,0,3)+'Enterado</button></div></div>';
+  document.body.appendChild(d); prepModal(d);
+  $('mNo').onclick=function(){ d.parentNode&&d.parentNode.removeChild(d); };
+  $('mSi').onclick=function(){ enterado(m.id); };
+}
+/* Mensajes nuevos desde la última vez: vibra y, si dio permiso, sale un aviso del celular */
+function revisarMensajes(){
+  var ms=msgsMios(), ids=ms.map(function(m){ return m.id; }), av=leer('msgAvisados_'+S.nombre,null);
+  if(av===null){ guardar('msgAvisados_'+S.nombre,ids); return; }
+  var nuevos=ms.filter(function(m){ return av.indexOf(m.id)<0; }); if(!nuevos.length) return;
+  guardar('msgAvisados_'+S.nombre,av.concat(nuevos.map(function(m){ return m.id; })).slice(-300));
+  try{ navigator.vibrate && navigator.vibrate([250,120,250]); }catch(e){}
+  notificar(nuevos[0]);
+}
+function puedeAvisar(){ try{ return 'Notification' in window && window.isSecureContext && window.top===window; }catch(e){ return false; } }
+function notificar(m){
+  try{
+    if(!puedeAvisar() || Notification.permission!=='granted') return;
+    var t=(m.importante?'IMPORTANTE · ':'')+'Mensaje de '+m.de, o={ body:m.texto, tag:'msg-'+m.id };
+    if(navigator.serviceWorker && navigator.serviceWorker.getRegistration) navigator.serviceWorker.getRegistration().then(function(r){ if(r) r.showNotification(t,o); else new Notification(t,o); });
+    else new Notification(t,o);
+  }catch(e){}
+}
+function activarAvisos(){ try{ Notification.requestPermission().then(function(){ menu(); }); }catch(e){ menu(); } }
+/* Pantalla del encargado: escribir y ver quién ya lo vio */
+function personas(){
+  var adm=S.datos.admins||[], r=[];
+  (S.datos.nombres||[]).concat(Object.keys(S.datos.claves||{})).concat(Object.keys(S.datos.areaUsuarios||{})).forEach(function(n){ n=String(n||'').trim(); if(n && adm.indexOf(n)<0 && r.indexOf(n)<0) r.push(n); });
+  return r.sort();
+}
+function destinatarios(para){
+  var au=S.datos.areaUsuarios||{};
+  if(para==='Todos') return personas();
+  if(para.indexOf('Área ')===0){ var a=para.slice(5); return personas().filter(function(n){ return au[n]===a; }); }
+  return [para];
+}
+function mensajes(){
+  S.msgPara=S.msgPara||'Todos';
+  var ops=['Todos'].concat(AREAS.map(function(a){ return 'Área '+a; })), gente=personas();
+  var h='<button class="back" onclick="menu()">'+ic('back',18,0,3)+'Inicio</button><h2>Mandar mensaje</h2><p class="sub">Les aparece arriba al abrir la app. Cuando tocan "Enterado", aquí ves quién ya lo leyó.</p>'+
+        '<label>¿Para quién?</label><div class="seg">';
+  ops.forEach(function(o){ h+='<button class="'+(S.msgPara===o?'on':'')+'" onclick="S.msgPara=\''+o+'\';guardarBorrador();mensajes()">'+esc(o.replace('Área ',''))+'</button>'; });
+  h+='</div><select id="msgPersona" onchange="if(this.value){S.msgPara=this.value;guardarBorrador();mensajes();}"><option value="">O a una sola persona…</option>'+
+     gente.map(function(n){ return '<option'+(S.msgPara===n?' selected':'')+'>'+esc(n)+'</option>'; }).join('')+'</select>'+
+     '<p class="sub" style="margin-top:8px">Lo van a ver: <b>'+esc(destinatarios(S.msgPara).join(', ')||'nadie todavía')+'</b></p>'+
+     '<label>Mensaje</label><textarea id="msgTxt" rows="4" maxlength="400" placeholder="Ej. Hoy primero las casitas chocolate, luego las clásicas">'+esc(S.msgBorrador||'')+'</textarea>'+
+     '<label class="combo-op" style="margin-top:12px"><input type="checkbox" id="msgImp"'+(S.msgImp?' checked':'')+'> Importante: que les salga en grande al abrir la app</label>'+
+     '<div id="err" class="err"></div><button class="big b3" style="margin-top:12px" onclick="mandarMensaje()">'+ic('megafono',26)+'<span>Mandar mensaje</span></button>';
+  var env=(S.datos.mensajes||[]).slice().sort(function(a,b){ return b.t-a.t; });
+  h+='<h3 style="margin-top:22px">Mensajes enviados <small class="sub">(últimos 14 días)</small></h3>';
+  if(!env.length) h+='<p class="sub">Todavía no hay mensajes.</p>';
+  env.forEach(function(m){
+    var dest=destinatarios(m.para), vio=(m.leidos||[]), falta=dest.filter(function(n){ return vio.indexOf(n)<0; });
+    h+='<div class="card msg-env"'+(m.importante?' style="border-left-color:var(--red)"':'')+'><b>Para '+esc(m.para)+'</b>'+(m.importante?' <span class="nuevo" style="background:var(--red)">IMPORTANTE</span>':'')+' <small class="sub">· '+haceTxt(m.t)+'</small>'+
+       '<p style="margin:8px 0 0;font-size:17px;line-height:1.45">'+esc(m.texto).replace(/\n/g,'<br>')+'</p>'+
+       '<div class="vistos">'+ic('check',16,'var(--ok)',3)+' Lo vieron ('+vio.length+(dest.length?' de '+dest.length:'')+'): '+(vio.length?esc(vio.join(', ')):'nadie todavía')+
+       (falta.length?'<br>Faltan: '+esc(falta.join(', ')):'')+'</div>'+
+       '<button class="link" style="margin-top:6px;color:var(--red)" onclick="anularReg(\''+m.id+'\', function(){ cargarDatos(mensajes); })">Quitar mensaje</button></div>';
+  });
+  pantalla(h);
+  var t=$('msgTxt'); if(t) t.oninput=guardarBorrador;
+}
+function guardarBorrador(){ var t=$('msgTxt'), c=$('msgImp'); if(t) S.msgBorrador=t.value; if(c) S.msgImp=c.checked; }
+function mandarMensaje(){
+  guardarBorrador();
+  var texto=(S.msgBorrador||'').trim(), para=S.msgPara||'Todos', imp=!!S.msgImp;
+  if(!texto){ $('err').textContent='Escribe el mensaje.'; return; }
+  preguntar([['Para',para],['Lo van a ver',String(destinatarios(para).length)+' persona(s)'],['Mensaje',texto.length>90?texto.slice(0,90)+'…':texto]], [],
+    function(){
+      var rec={ id:uid(), tipo:'mensaje', nombre:S.nombre, ts:new Date().toISOString(), para:para, texto:texto, importante:imp };
+      S.datos.mensajes=(S.datos.mensajes||[]).concat([{ id:rec.id, t:Date.now(), de:S.nombre, para:para, texto:texto, importante:imp, leidos:[] }]);
+      S.msgBorrador=''; S.msgImp=false;
+      encolar(rec, 'Mensaje a '+para, 'mensaje');
+    }, { titulo:'¿Mandar este mensaje?', sub:'Les aparece al abrir la app', si:ic('megafono',22)+'Mandar', no:'Corregir' });
 }
 function verComoHtml(){
   if(!S.verComo || !esEncargado()) return '';
@@ -1978,6 +2109,7 @@ function confirmar(enviado,resumen){
   if(S.ultimo==='avance' && i>=0){ h+='<button class="big b1" onclick="detalle('+i+')">Registrar otra fase de este lote</button><button class="big b2" onclick="lotes()">Otro lote</button>'; }
   else if(S.ultimo==='estante'){ h+='<button class="big b1" onclick="estante()">Tomé otra pieza</button>'; }
   else if(S.ultimo==='corte'){ h+='<button class="big b1" onclick="corte()">Corté otra pieza</button>'; }
+  else if(S.ultimo==='mensaje'){ h+='<button class="big b1" onclick="mensajes()">'+ic('megafono')+'Ver mensajes</button>'; }
   else if(S.ultimo==='empacado'){ h+='<button class="big b1" onclick="empacado()">Registrar otro empacado</button>'; }
   else if(S.ultimo==='almacen'){ h+='<button class="big b1" onclick="almacen(null,\'Salida\')">Tomé otro material</button>'; }
   else if(S.ultimo==='entrada'){ h+='<button class="big b1" onclick="entrada()">Registrar otra entrada</button>'+(S.desdeEnc?'<button class="big b2" onclick="vistaEncargado()">'+ic('key')+'Vista de encargado</button>':''); }
