@@ -54,6 +54,19 @@
   .hola h2{margin:0;font-size:32px;line-height:1.1}
   .hola .area{text-align:right;font-size:14px;color:var(--mu)}
   .hola .area b{display:block;font-size:20px;color:var(--yx);line-height:1.2}
+  .hola button.area{background:none;border:0;padding:6px 0 6px 10px;min-height:48px;font:inherit;color:var(--mu)}
+  .hola button.area b{white-space:nowrap}
+  .hola button.area b svg.ic{display:inline-block;vertical-align:-2px;margin-left:4px}
+  .menu-area{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:8px;margin:-6px 0 14px}
+  .menu-area .sub{margin:4px 8px 8px}
+  .menu-area button{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:10px 12px;background:none;border:0;border-radius:10px;font-size:18px;font-weight:700;color:var(--tx);text-align:left}
+  .menu-area button.on{background:var(--silbg)}
+  .menu-area button i{width:14px;height:14px;border-radius:50%;flex:none}
+  .menu-area button .mk{margin-left:auto;line-height:0}
+  .menu-area button .mk svg.ic{display:block;margin:0}
+  .ver-como{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;border-radius:10px;margin-bottom:12px;color:#fff;font-size:15px;line-height:1.4}
+  .ver-como b{font-size:16px}
+  .ver-como button{margin-left:auto;background:#fff;color:#15304F;border:0;border-radius:8px;padding:8px 12px;font-weight:700;min-height:44px}
   .hero{width:100%;min-height:118px;background:var(--y);color:#fff;border-radius:14px;padding:18px;display:flex;align-items:center;gap:16px;text-align:left;margin-bottom:12px}
   .hero b,.hero small{display:block}
   .hero b{font-size:26px;line-height:1.2}
@@ -285,7 +298,7 @@
 /* ====== Conexión con tu hoja de Google (Apps Script) ======
    Si algún día cambias el enlace de Apps Script, cámbialo solo aquí. */
 var API_URL = 'https://script.google.com/macros/s/AKfycbxJx7SON8zk1Cg_Kz1qXxUC-HbdBosEfj27PFDOpbeavj2bDZT6XF52Gx-NRSSadoPF/exec';
-var VERSION = '4.24';
+var VERSION = '4.25';
 
 function llamarApi(accion, rec){
   var ctrl = ('AbortController' in window) ? new AbortController() : null;
@@ -583,7 +596,9 @@ function sha256(texto){
   return res;
 }
 function conPin(){ return !!(S.datos && S.datos.claves); }
-function esAdmin(){ return conPin() && (S.datos.admins||[]).indexOf(S.nombre)>=0; }
+/* esEncargado = de verdad es encargado; esAdmin = la app se comporta como encargado (no cuando está "viendo como" un área) */
+function esEncargado(){ return conPin() && (S.datos.admins||[]).indexOf(S.nombre)>=0; }
+function esAdmin(){ return esEncargado() && !S.verComo; }
 /* ¿La sesión guardada en este celular sigue siendo válida? (si Karlo cambia la contraseña, la vuelve a pedir) */
 function sesionValida(){
   if(!conPin()) return true;
@@ -629,7 +644,7 @@ function tecla(d){
   guardar('nombre',n); guardar('sesion',{nombre:n, ver:ver, firma:S.firma});
   menu();
 }
-function salir(){ guardar('sesion',null); S.firma=null; S.papel=false; elegirNombre(); }
+function salir(){ S.verComo=''; S.menuArea=false; guardar('sesion',null); S.firma=null; S.papel=false; elegirNombre(); }
 /* En modo hoja de papel, el encargado puede capturar registros de otros */
 function quienHtml(){
   if(!esAdmin()) return '';
@@ -681,7 +696,9 @@ function salirConPendientes(){
 function menu(){
   S.desdeEnc=false;
   var n=cola().length, ar=miArea();
-  var h='<div class="hola"><h2>'+esc(S.nombre)+'</h2>'+(ar!=='Todas'?'<div class="area">Área<b>'+esc(ar)+'</b></div>':(esAdmin()?'<div class="area">Área<b>Encargado</b></div>':''))+'</div>';
+  var h;
+  if(esEncargado()) h='<div class="hola"><h2 onclick="toggleMenuArea()" style="cursor:pointer">'+esc(S.nombre)+'</h2><button class="area" aria-expanded="'+!!S.menuArea+'" onclick="toggleMenuArea()">'+(S.verComo?'Viendo como':'Área')+'<b>'+esc(S.verComo||'Encargado')+ic('down',18,0,2.5)+'</b></button></div>'+menuAreaHtml()+verComoHtml();
+  else h='<div class="hola"><h2>'+esc(S.nombre)+'</h2>'+(ar!=='Todas'?'<div class="area">Área<b>'+esc(ar)+'</b></div>':'')+'</div>';
   if(S.papel) h+='<div class="warn"><b>Modo hoja de papel:</b> vas a poder poner la fecha y hora en que se hizo cada registro'+(esAdmin()?' y quién lo hizo':'')+'. <button class="link" onclick="S.papel=false;menu()">Salir de este modo</button></div>';
   h+=servidorViejoHtml();
   if(n) h+=pendHtml();
@@ -693,7 +710,7 @@ function menu(){
   h+='<div class="tiles">'+
      (puedeEstante()?'<button class="tile" onclick="estante()">'+ic('estante',28)+'<b>Tomé del estante</b></button>':'')+
      (esAdmin()?'<button class="tile" onclick="lotes()">'+ic('avance',28)+'<b>Avance de un lote</b></button>':'')+
-     (S.datos.almacen?'<button class="tile" onclick="almacen(null,\'Salida\')">'+ic('brocha',28)+'<b>Pintura y ferretería</b></button>':'')+
+     (S.datos.almacen?'<button class="tile" onclick="almacen(null,\'Salida\')">'+(areasAlm().length===1?icAlm(areasAlm()[0],28):ic('brocha',28))+'<b>'+tituloAlm()+'</b></button>':'')+
      (S.datos.terminados&&esAdmin()?'<button class="tile" onclick="terminados()">'+ic('cajaok',28)+'<b>Urnas terminadas</b></button>':'')+
      (esAdmin()?'<button class="tile" onclick="adelantadas()">'+ic('box',28)+'<b>Piezas adelantadas</b></button>':'')+
      '<button class="tile" onclick="problema()"><span class="roja">'+ic('alert',28)+'</span><b>Reportar problema</b></button>'+
@@ -814,7 +831,23 @@ function trackPieza(l,pieza){
   var n=fa.filter(function(f){ return base.indexOf(f)<=ci; }).length, p=Math.round(n/fa.length*100);
   return '<div class="barras una"><div class="barra"><span class="bn"><b>'+n+' de '+fa.length+'</b></span><span class="bt"><i style="width:'+p+'%;background:'+(n===fa.length?'var(--ok)':(ar==='Todas'?'var(--y)':COLOR_AREA[ar]))+'"></i></span></div></div>';
 }
-function miArea(){ var a=(S.datos.areaUsuarios||{})[S.nombre]; return (a && AREAS.indexOf(a)>=0) ? a : 'Todas'; }
+function miArea(){ if(S.verComo && esEncargado()) return S.verComo; var a=(S.datos.areaUsuarios||{})[S.nombre]; return (a && AREAS.indexOf(a)>=0) ? a : 'Todas'; }
+/* ---------- el encargado puede ver la app como un área (toca "Encargado" arriba a la derecha) ---------- */
+function toggleMenuArea(){ S.menuArea=!S.menuArea; menu(); }
+function verComo(a){ S.verComo=a||''; S.menuArea=false; S.area=null; menu(); window.scrollTo(0,0); }
+function menuAreaHtml(){
+  if(!esEncargado() || !S.menuArea) return '';
+  var h='<div class="menu-area" role="menu"><p class="sub">Ver la app como:</p>';
+  [['','Encargado','var(--y)']].concat(AREAS.map(function(a){ return [a,a,COLOR_AREA[a]]; })).forEach(function(o){
+    var on=(S.verComo||'')===o[0];
+    h+='<button role="menuitem" class="'+(on?'on':'')+'" onclick="verComo(\''+o[0]+'\')"><i style="background:'+o[2]+'"></i>'+(o[0]?'Área '+esc(o[1]):'Encargado (mi vista)')+(on?'<span class="mk">'+ic('check',20,0,3)+'</span>':'')+'</button>';
+  });
+  return h+'</div>';
+}
+function verComoHtml(){
+  if(!S.verComo || !esEncargado()) return '';
+  return '<div class="ver-como" style="background:'+COLOR_AREA[S.verComo]+'"><span>Estás viendo la app como <b>'+esc(S.verComo)+'</b>.<br><small>Lo que registres queda a tu nombre.</small></span><button onclick="verComo(\'\')">Volver a encargado</button></div>';
+}
 /* Área cuyas fases ve en "Avance de un lote": cada quien las de su área; el encargado, las de Corte.
    En "Pasar hoja de papel" el encargado ve todas, porque captura lo de otros. */
 function areaFases(){
@@ -1852,9 +1885,14 @@ function guardarCorte(){
 /* ---------- almacén (pintura y ferretería) ---------- */
 function articulos(){ return (S.datos.almacen&&S.datos.almacen[S.area])||[]; }
 /* Corte mats: solo el encargado lo ve (y solo si el servidor ya lo manda) */
-function areasAlm(){ var l=['Pintura','Ferretería']; if(esAdmin()&&S.datos&&S.datos.almacen&&S.datos.almacen['Corte mats']) l.push('Corte mats'); return l; }
-function areaAlmOk(){ if(areasAlm().indexOf(S.area)<0) S.area='Pintura'; }
-function icAlm(a){ return a==='Pintura'?ic('brocha',22):a==='Corte mats'?ic('tijeras',22):ic('llave',22); }
+/* Cada área ve solo su material: Pintura → pintura, Lijado → ferretería; Corte ve los dos; el encargado todo */
+function areasAlm(){
+  if(!esAdmin()){ var a=miArea(); if(a==='Pintura') return ['Pintura']; if(a==='Lijado') return ['Ferretería']; return ['Pintura','Ferretería']; }
+  var l=['Pintura','Ferretería']; if(S.datos&&S.datos.almacen&&S.datos.almacen['Corte mats']) l.push('Corte mats'); return l;
+}
+function areaAlmOk(){ var l=areasAlm(); if(l.indexOf(S.area)<0) S.area=l[0]; }
+function tituloAlm(){ var l=areasAlm(); return l.length===1 ? (l[0]==='Pintura'?'Material de pintura':'Material de ferretería') : (esAdmin()?'Almacén':'Pintura y ferretería'); }
+function icAlm(a,t){ t=t||22; return a==='Pintura'?ic('brocha',t):a==='Corte mats'?ic('tijeras',t):ic('llave',t); }
 function phAlm(){ return S.area==='Corte mats'?'Escribe: MDF, broca, acrílico…':S.area==='Ferretería'?'Escribe: lija, resanador, tornillos…':'Escribe: laca, thinner, fondo…'; }
 function segMovAlm(){
   var m=S.almMov||'Salida';
@@ -1866,9 +1904,11 @@ function almacen(area,mov){
   if(S.almMov==='Entrada') return entrada(area);
   S.area=area||S.area||'Pintura'; areaAlmOk();
   var items=articulos().map(function(x,i){ return {val:i, titulo:x.nombre, sub:'Quedan '+x.existencia+' '+x.unidad, extra:x.codigo, nivel:NIVEL[x.estado], queda:x.existencia+' '+x.unidad}; });
-  var h='<button class="back" onclick="menu()">'+ic('back',18,0,3)+'Inicio</button><h2>'+(esAdmin()?'Almacén':'Almacén de pintura y ferretería')+'</h2>'+segMovAlm()+'<label>¿De qué almacén?</label><div class="seg">';
-  areasAlm().forEach(function(a){ h+='<button class="'+(S.area===a?'on':'')+'" onclick="almacen(\''+a+'\')">'+icAlm(a)+a+'</button>'; });
-  h+='</div><label>¿Qué material?</label>'+buscador('art',phAlm(),items)+
+  var h='<button class="back" onclick="menu()">'+ic('back',18,0,3)+'Inicio</button><h2>'+tituloAlm()+'</h2>'+segMovAlm();
+  if(areasAlm().length>1){ h+='<label>¿De qué almacén?</label><div class="seg">';
+    areasAlm().forEach(function(a){ h+='<button class="'+(S.area===a?'on':'')+'" onclick="almacen(\''+a+'\')">'+icAlm(a)+a+'</button>'; });
+    h+='</div>'; }
+  h+='<label>¿Qué material?</label>'+buscador('art',phAlm(),items)+
      '<div class="sub" style="margin-top:6px">'+dot('verde')+' hay suficiente · '+dot('amarillo')+' ya casi se acaba · '+dot('rojo')+' queda poco</div>'+
      '<label>¿Cuánto tomaste?</label>'+stepper('cant',0,false,true)+
      '<label>¿Para qué? (opcional)</label><input type="text" id="uso" maxlength="120" placeholder="Ej. pedido OC1655, casitas chocolate">';
@@ -2118,7 +2158,7 @@ function entrada(area){
   if(!esAdmin()){ S.almMov='Salida'; return almacen(null,'Salida'); }
   areaAlmOk();
   var items=articulos().map(function(x,i){ return {val:i, titulo:x.nombre, sub:'Hay '+x.existencia+' '+x.unidad, extra:x.codigo, nivel:NIVEL[x.estado], queda:x.existencia+' '+x.unidad}; });
-  var h='<button class="back" onclick="'+(S.desdeEnc?'vistaEncargado()':'menu()')+'">'+ic('back',18,0,3)+''+(S.desdeEnc?'Vista de encargado':'Inicio')+'</button><h2>'+(esAdmin()?'Almacén':'Almacén de pintura y ferretería')+'</h2>'+segMovAlm()+'<p class="sub">Entrada al almacén (solo encargado)</p><label>¿De qué almacén?</label><div class="seg">';
+  var h='<button class="back" onclick="'+(S.desdeEnc?'vistaEncargado()':'menu()')+'">'+ic('back',18,0,3)+''+(S.desdeEnc?'Vista de encargado':'Inicio')+'</button><h2>Almacén</h2>'+segMovAlm()+'<p class="sub">Entrada al almacén (solo encargado)</p><label>¿De qué almacén?</label><div class="seg">';
   areasAlm().forEach(function(a){ h+='<button class="'+(S.area===a?'on':'')+'" onclick="entrada(\''+a+'\')">'+icAlm(a)+a+'</button>'; });
   h+='</div><label>¿Qué material llegó?</label>'+buscador('art',phAlm(),items)+
      '<label>¿Cuánto llegó?</label>'+stepper('cant',0,false,true)+
