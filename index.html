@@ -321,7 +321,7 @@
 /* ====== Conexión con tu hoja de Google (Apps Script) ======
    Si algún día cambias el enlace de Apps Script, cámbialo solo aquí. */
 var API_URL = 'https://script.google.com/macros/s/AKfycbxJx7SON8zk1Cg_Kz1qXxUC-HbdBosEfj27PFDOpbeavj2bDZT6XF52Gx-NRSSadoPF/exec';
-var VERSION = '4.28';
+var VERSION = '4.29';
 
 function llamarApi(accion, rec){
   var ctrl = ('AbortController' in window) ? new AbortController() : null;
@@ -1881,7 +1881,7 @@ function porTiMal(k){
 var NIVEL={ 'CRÍTICO':['rojo',dot('rojo'),'Queda poco'], 'POR AGOTARSE':['amarillo',dot('amarillo'),'Ya casi se acaba'], 'ESTABLE':['verde',dot('verde'),'Hay suficiente'] };
 var NIVEL_EST={ 'CORTAR YA':['rojo',dot('rojo'),'Hay que cortar ya'], 'CORTAR PRONTO':['amarillo',dot('amarillo'),'Falta para el pedido'], 'OK':['verde',dot('verde'),'Alcanza, no cortes'], 'Sin uso':['gris',dot('gris'),'No se ocupa ahora'] };
 /* Texto de cuánto hay y cuánto piden los pedidos activos (calculado en el servidor) */
-function necTxt(e){ if(!e) return ''; if(e.nec==null) return 'hay '+e.existencia; if(!e.nec) return 'hay '+e.existencia+' · ningún lote activo la ocupa'; return 'hay '+e.existencia+' · los pedidos piden '+e.nec+(e.falta?' · faltan '+e.falta:' · alcanza'); }
+function necTxt(e){ if(!e) return ''; if(e.nec==null) return 'quedan '+e.existencia; if(!e.nec) return 'quedan '+e.existencia+' · ningún lote activo la ocupa'; return 'quedan '+e.existencia+' · los lotes piden '+e.nec+(e.falta?' · faltan '+e.falta:' · alcanza, no cortes'); }
 /* ---------- siluetas de los modelos (dibujadas del catálogo), pintadas del color del lote ---------- */
 var COLOR_URNA={ sin:'#CDB28A', chocolate:'#2B2522', blanco:'#F6F5F1', blanca:'#F6F5F1', rosa:'#E5679A', celeste:'#6E9FE3', vintage:'#B3AE93',
   ocre:'#C98A3C', cherry:'#6E2B2B', nogal:'#8A6440', gris:'#6F6B69', arena:'#D3C7B9' };
@@ -2050,21 +2050,22 @@ function queCortarHtml(items){
   var con=items.filter(function(x){ return x.est && x.est.nec!=null; });
   if(!con.length) return '';
   var falta=con.filter(function(x){ return x.est.estado==='CORTAR YA' || x.est.estado==='CORTAR PRONTO'; }), ok=con.filter(function(x){ return x.est.estado==='OK'; }).length;
-  var h='<div class="card" style="border-left:4px solid '+(falta.length?'var(--red)':'var(--ok)')+'"><b>'+(falta.length?'Hay que cortar ('+falta.length+')':'No hay que cortar nada')+'</b>'+
-        '<p class="sub" style="margin:4px 0 6px">Comparado con lo que les falta a los lotes de los pedidos activos.'+(ok?' '+ok+' pieza(s) alcanzan con lo del estante: no las cortes.':'')+'</p>';
+  if(!falta.length) return '<div class="card" style="border-left:4px solid var(--ok)"><b>'+dot('verde')+' No hay que cortar nada</b><br><span class="sub">Lo del estante alcanza para todos los lotes de los pedidos activos.</span></div>';
+  var h='<details class="card" style="border-left:4px solid var(--red)"'+(S.qcAbierto?' open':'')+' ontoggle="S.qcAbierto=this.open"><summary><b>'+dot('rojo')+' Hay que cortar ('+falta.length+')</b>'+(ok?' <span class="sub">· '+ok+' alcanzan con el estante</span>':'')+'</summary>'+
+        '<p class="sub" style="margin:8px 0 6px">Solo salen las piezas que no alcanzan para los lotes de los pedidos activos. Las que alcanzan no hay que cortarlas.</p>';
   falta.forEach(function(x){
     var e=x.est, hojas=x.pc&&x.pc.porHoja?Math.ceil(e.falta/x.pc.porHoja):0;
-    h+='<div class="fz" style="font-size:15px">'+NIVEL_EST[e.estado][1]+'<span class="fz-n"><b>'+esc(x.titulo)+'</b> <small class="sub">'+esc(x.extra)+'</small><br><small class="sub">hay '+e.existencia+' · piden '+e.nec+(e.estado==='CORTAR YA'?' · esta semana '+e.necYa:'')+'</small></span><span class="fz-c">faltan '+e.falta+(hojas?'<br><small class="sub">'+hojas+' hoja'+(hojas===1?'':'s')+'</small>':'')+'</span></div>';
+    h+='<div class="fz" style="font-size:15px">'+NIVEL_EST[e.estado][1]+'<span class="fz-n"><b>'+esc(x.titulo)+'</b> <small class="sub">'+esc(x.extra)+'</small><br><small class="sub">quedan '+e.existencia+' en el estante · los lotes piden '+e.nec+(e.estado==='CORTAR YA'?' ('+e.necYa+' esta semana)':'')+'</small></span><span class="fz-c">cortar '+e.falta+(hojas?'<br><small class="sub">'+hojas+' hoja'+(hojas===1?'':'s')+'</small>':'')+'</span></div>';
   });
-  return h+'</div>';
+  return h+'</details>';
 }
 /* Al elegir la pieza: si alcanza con el estante, se avisa que no hace falta cortarla */
 function pcNecesidad(x){
   var el=$('pcNec'); if(!el) return; var e=x&&x.est;
   if(!e || e.nec==null){ el.innerHTML=''; return; }
-  if(e.estado==='OK') el.innerHTML='<div class="ok-lote" style="margin-top:10px"><b>'+dot('verde')+' No hace falta cortar esta pieza.</b><br>Hay <b>'+e.existencia+'</b> en el estante y los lotes activos piden <b>'+e.nec+'</b>.<small>Si la cortas de todos modos, quedará de sobra en el estante.</small></div>';
+  if(e.estado==='OK') el.innerHTML='<div class="ok-lote" style="margin-top:10px"><b>'+dot('verde')+' Hay suficientes: no hace falta cortar.</b><br>Quedan <b>'+e.existencia+'</b> en el estante y los lotes activos piden <b>'+e.nec+'</b>.<small>Si la cortas de todos modos, quedará de sobra en el estante.</small></div>';
   else if(e.estado==='Sin uso') el.innerHTML='<div class="warn" style="margin-top:10px">Ningún lote de los pedidos activos ocupa esta pieza ahora. Si la cortas, queda de adelanto en el estante.</div>';
-  else el.innerHTML='<div class="warn" style="margin-top:10px"><b>Faltan '+e.falta+'</b> para los pedidos activos (hay '+e.existencia+', piden '+e.nec+').'+(x.pc&&x.pc.porHoja?' Son unas '+Math.ceil(e.falta/x.pc.porHoja)+' hoja(s).':'')+'</div>';
+  else el.innerHTML='<div class="warn" style="margin-top:10px"><b>Hay que cortar '+e.falta+'</b>: quedan '+e.existencia+' en el estante y los lotes activos piden '+e.nec+'.'+(x.pc&&x.pc.porHoja?' Son unas '+Math.ceil(e.falta/x.pc.porHoja)+' hoja(s).':'')+'</div>';
 }
 /* Estándar de la pieza: piezas que salen de una hoja (pestaña Estante, columna "Piezas por hoja") */
 function piezaCorteSel(){ var x=elegido('pc'); return x?x.pc:null; }
