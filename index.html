@@ -332,7 +332,7 @@
 /* ====== Conexión con tu hoja de Google (Apps Script) ======
    Si algún día cambias el enlace de Apps Script, cámbialo solo aquí. */
 var API_URL = 'https://script.google.com/macros/s/AKfycbxJx7SON8zk1Cg_Kz1qXxUC-HbdBosEfj27PFDOpbeavj2bDZT6XF52Gx-NRSSadoPF/exec';
-var VERSION = '4.33';
+var VERSION = '4.34';
 
 function llamarApi(accion, rec){
   var ctrl = ('AbortController' in window) ? new AbortController() : null;
@@ -1998,7 +1998,7 @@ function verTodos(id){ var P=S.pick[id]; P.todos=!P.todos; $(id+'_q').value=''; 
 function elegir(id,i){
   var P=S.pick[id], x=P.items[i], n=x.nivel; P.sel=i;
   $(id+'_buscar').className='hide';
-  $(id+'_sel').innerHTML='<div class="elegido'+(n?' n-'+n[0]:'')+'"><div><b>'+esc(x.titulo)+'</b>'+(x.sub&&!(n&&x.queda!=null)?'<span>'+esc(x.sub)+'</span>':'')+'</div>'+
+  $(id+'_sel').innerHTML='<div class="elegido'+(n?' n-'+n[0]:'')+'">'+(x.sil?'<div class="opc-sil">'+x.sil:'')+'<div><b>'+esc(x.titulo)+'</b>'+(x.sub&&!(n&&x.queda!=null)?'<span>'+esc(x.sub)+'</span>':(x.sil&&x.extra?'<span>'+esc(x.extra)+'</span>':''))+'</div>'+(x.sil?'</div>':'')+
     (n?'<div class="semaforo">'+n[1]+' '+n[2]+(x.queda!=null?' · quedan '+esc(x.queda):'')+'</div>':'')+
     '<button class="link" onclick="cambiar(\''+id+'\')">Cambiar</button></div>';
   if($('err')) $('err').textContent='';
@@ -2036,7 +2036,7 @@ function corte(){
   var info=S.datos.estante||{};
   var ordenN={'CORTAR YA':0,'CORTAR PRONTO':1,'OK':2,'Sin uso':3};
   var items=(S.datos.piezasCorte||[]).map(function(x){ var e=info[x.codigo+' · '+x.usado];
-    return {val:x.codigo, titulo:x.codigo, sub:x.usado+(e?' · '+necTxt(e):''), extra:x.usado, grupo:x.usado, nivel:e?NIVEL_EST[e.estado]:null, queda:e?e.existencia+' piezas':null, pc:x, est:e}; })
+    return {val:x.codigo, titulo:x.codigo, sub:x.usado+(e?' · '+necTxt(e):''), extra:x.usado, grupo:x.usado, nivel:e?NIVEL_EST[e.estado]:null, queda:e?e.existencia+' piezas':null, pc:x, est:e, sil:silTile(x.usado,'Sin pintar',40)}; })
     .sort(function(a,b){ return (ordenN[a.est&&a.est.estado]==null?4:ordenN[a.est.estado])-(ordenN[b.est&&b.est.estado]==null?4:ordenN[b.est.estado]); });
   var h='<button class="back" onclick="menu()">'+ic('back',18,0,3)+'Inicio</button><h2>Corté piezas</h2><p class="sub">Piezas nuevas que dejaste en el estante</p>'+
         '<label>¿Qué pieza?</label>'+
@@ -2094,7 +2094,8 @@ function lotesCorteHtml(){
        (Object.keys(cal).length?'<div class="sub" style="margin-top:6px">Hojas de MDF: '+Object.keys(cal).map(function(c){ return '<b>'+esc(c)+'</b> '+cal[c]; }).join(' · ')+'</div>':'')+'</div>';
     ls.filter(function(l){ return S.qcTodos || sum(l,'cortar')>0; }).forEach(function(l){
       var t=sum(l,'total'), c=sum(l,'cortar');
-      h+='<div class="card"><div class="ql-cab">'+silTile(l.modelo,l.color,48)+'<div class="t"><b>'+esc(corto(l.folio))+'</b><br><small class="sub">'+l.cantidad+' urnas · semana '+esc(l.semana)+'</small></div>'+
+      /* en corte son piezas en crudo: la silueta va en color MDF, sin pintar */
+      h+='<div class="card"><div class="ql-cab">'+silTile(l.modelo,'Sin pintar',48)+'<div class="t"><b>'+esc(corto(l.folio))+'</b><br><small class="sub">'+l.cantidad+' urnas · semana '+esc(l.semana)+'</small></div>'+
          (c?'<span class="pill rojo">Cortar '+c+'</span>':'<span class="pill verde">'+ic('check',14,0,3)+' Listo</span>')+'</div>'+barraCorte(t,sum(l,'trabajadas'),sum(l,'estante'));
       if(!l.piezas.length) h+='<p class="sub">Este modelo no tiene piezas en la pestaña Receta.</p>';
       l.piezas.forEach(function(p){
