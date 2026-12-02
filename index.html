@@ -71,6 +71,8 @@
   .leyenda i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
   .pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap}
   .pill.rojo{background:var(--redbg);color:var(--red)} .pill.verde{background:var(--okbg);color:var(--ok)}
+  .qc-btn{margin:4px 0 12px}
+  .qc-btn>svg.ic:last-child{margin-left:auto;flex:none}
   .ql-cab{display:flex;align-items:center;gap:10px}
   .ql-cab .t{flex:1;min-width:0} .ql-cab b{font-size:17px}
   .fz{display:flex;align-items:center;gap:10px;padding:9px 8px;border-top:1px solid var(--line);font-size:15px;line-height:1.3}
@@ -330,7 +332,7 @@
 /* ====== Conexión con tu hoja de Google (Apps Script) ======
    Si algún día cambias el enlace de Apps Script, cámbialo solo aquí. */
 var API_URL = 'https://script.google.com/macros/s/AKfycbxJx7SON8zk1Cg_Kz1qXxUC-HbdBosEfj27PFDOpbeavj2bDZT6XF52Gx-NRSSadoPF/exec';
-var VERSION = '4.31';
+var VERSION = '4.32';
 
 function llamarApi(accion, rec){
   var ctrl = ('AbortController' in window) ? new AbortController() : null;
@@ -2062,10 +2064,13 @@ function queCortarHtml(items){
   var con=items.filter(function(x){ return x.est && x.est.nec!=null; });
   if(!con.length) return '';
   var falta=con.filter(function(x){ return x.est.estado==='CORTAR YA' || x.est.estado==='CORTAR PRONTO'; }), ok=con.filter(function(x){ return x.est.estado==='OK'; }).length;
-  if(!falta.length) return '<div class="card" style="border-left:4px solid var(--ok)"><b>'+dot('verde')+' No hay que cortar nada</b><br><span class="sub">Lo del estante alcanza para todos los lotes de los pedidos activos.</span>'+(S.datos.corteLotes?'<br><button class="link" onclick="queCortarLotes()">Ver por pedido y lote</button>':'')+'</div>';
-  var h='<details class="card" style="border-left:4px solid var(--red)"'+(S.qcAbierto?' open':'')+' ontoggle="S.qcAbierto=this.open"><summary><b>'+dot('rojo')+' Hay que cortar ('+falta.length+')</b>'+(ok?' <span class="sub">· '+ok+' alcanzan con el estante</span>':'')+'</summary>'+
-        '<p class="sub" style="margin:8px 0 6px">Solo salen las piezas que no alcanzan para los lotes de los pedidos activos. Las que alcanzan no hay que cortarlas.</p>'+
-        (S.datos.corteLotes?'<button class="b2 chico" style="margin:4px 0 8px" onclick="queCortarLotes()">'+ic('box',18)+' Ver por pedido y lote</button>':'');
+  /* botón grande y visible para ver todo por pedido y lote */
+  var lotesCortar=(S.datos.corteLotes||[]).filter(function(l){ return l.piezas.some(function(p){ return p.cortar>0; }); }).length;
+  var h=S.datos.corteLotes?'<button class="big b1 qc-btn" onclick="queCortarLotes()">'+ic('box',28)+'<span>Ver qué cortar por pedido y lote<small>'+
+        (lotesCortar?lotesCortar+' lote(s) con piezas por cortar · con siluetas y avance':'Todo alcanza con el estante · ver lotes')+'</small></span>'+ic('chev',22)+'</button>':'';
+  if(!falta.length) return h+'<div class="card" style="border-left:4px solid var(--ok)"><b>'+dot('verde')+' No hay que cortar nada</b><br><span class="sub">Lo del estante alcanza para todos los lotes de los pedidos activos.</span></div>';
+  h+='<details class="card" style="border-left:4px solid var(--red)"'+(S.qcAbierto?' open':'')+' ontoggle="S.qcAbierto=this.open"><summary><b>'+dot('rojo')+' Piezas que hay que cortar ('+falta.length+')</b>'+(ok?' <span class="sub">· '+ok+' alcanzan con el estante</span>':'')+'</summary>'+
+     '<p class="sub" style="margin:8px 0 6px">Solo salen las piezas que no alcanzan para los lotes de los pedidos activos. Las que alcanzan no hay que cortarlas.</p>';
   falta.forEach(function(x){
     var e=x.est, hojas=x.pc&&x.pc.porHoja?Math.ceil(e.falta/x.pc.porHoja):0;
     h+='<div class="fz" style="font-size:15px">'+NIVEL_EST[e.estado][1]+'<span class="fz-n"><b>'+esc(x.titulo)+'</b> <small class="sub">'+esc(x.extra)+'</small><br><small class="sub">quedan '+e.existencia+' en el estante · los lotes piden '+e.nec+(e.estado==='CORTAR YA'?' ('+e.necYa+' esta semana)':'')+'</small></span><span class="fz-c">cortar '+e.falta+(hojas?'<br><small class="sub">'+hojas+' hoja'+(hojas===1?'':'s')+'</small>':'')+'</span></div>';
