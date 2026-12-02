@@ -72,6 +72,14 @@
   .pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap}
   .pill.rojo{background:var(--redbg);color:var(--red)} .pill.verde{background:var(--okbg);color:var(--ok)}
   .qc-btn{margin:4px 0 12px}
+  .qc-lote{padding:0;overflow:hidden}
+  .qc-cab{display:block;width:100%;background:none;border:0;text-align:left;padding:14px;font:inherit;color:inherit;cursor:pointer}
+  .qc-cab .ql-cab>svg.ic:last-child{flex:none;color:var(--mu);transition:transform .2s}
+  .qc-lote.abierto .qc-cab .ql-cab>svg.ic:last-child{transform:rotate(90deg)}
+  .qc-piezas{padding:0 14px 14px}
+  .big.pc-cortar{margin:10px 0 0;min-height:64px}
+  .big.pc-cortar small{opacity:.9}
+  .qc-para{display:flex;align-items:center;gap:12px}
   .qc-btn>svg.ic:last-child{margin-left:auto;flex:none}
   .ql-cab{display:flex;align-items:center;gap:10px}
   .ql-cab .t{flex:1;min-width:0} .ql-cab b{font-size:17px}
@@ -2044,6 +2052,8 @@ function corte(){
         '<div id="pcLotes"'+(modoPc()==='lote'?'':' style="display:none"')+'>'+lotesCorteHtml()+'</div>'+
         buscador('pc','Escribe: wakal, tapa, casita…',items)+
         '<div id="pcNec"></div>'+
+        /* las hojas, la cantidad y Registrar aparecen hasta que eliges la pieza */
+        '<div id="pcForm" style="display:none">'+
         '<label>Hojas de MDF que cortaste</label>'+stepper('hojas',0,false,true)+
         '<div id="hojaInfo"></div>'+
         '<label>¿Cuántas piezas salieron?</label>'+stepper('cant',0)+
@@ -2052,10 +2062,10 @@ function corte(){
   (S.datos.ocs||[]).forEach(function(o){ h+='<option>'+esc(o)+'</option>'; });
   h+='</select>';
   if(S.papel) h+=quienHtml()+'<label>Fecha y hora (de la hoja de papel)</label><input type="datetime-local" id="fh" value="'+ahoraLocal()+'">';
-  h+='<div class="fijo"><div id="err" class="err"></div><div class="btnrow"><button class="b3" onclick="guardarCorte()">'+ic('check',24,0,3)+'Registrar</button></div></div>';
+  h+='<div class="fijo"><div id="err" class="err"></div><div class="btnrow"><button class="b3" onclick="guardarCorte()">'+ic('check',24,0,3)+'Registrar</button></div></div></div>';
   pantalla(h);
-  S.pick.pc.alElegir=function(x){ $('hojas').value=0; $('cant').value=0; if($('pcLotes')) $('pcLotes').style.display='none'; pcNecesidad(x); corteHojas(); };
-  S.pick.pc.alCambiar=function(){ pcModo(modoPc()); };
+  S.pick.pc.alElegir=function(x){ $('hojas').value=0; $('cant').value=0; if($('pcLotes')) $('pcLotes').style.display='none'; $('pcForm').style.display=''; S.qcSel=null; pcNecesidad(x); corteHojas(); };
+  S.pick.pc.alCambiar=function(){ $('pcForm').style.display='none'; S.qcSel=null; if($('pcNec')) $('pcNec').innerHTML=''; pcModo(modoPc()); };
   if(modoPc()==='lote' && $('pc_buscar')) $('pc_buscar').className='hide';
   /* al cambiar las hojas se calcula la cantidad; la cantidad se puede escribir a mano si no fue una hoja completa */
   $('hojas').oninput=corteHojas;
@@ -2072,53 +2082,75 @@ function pcModo(m){
   if($('pc_buscar')) $('pc_buscar').className=m==='lote'?'hide':'';
 }
 function queCortarLotes(){ S.pcModo='lote'; corte(); }
-/* verde = ya se trabajan · azul = las cubre el estante · rojo = hay que cortarlas. Cada pieza que falta tiene su botón "Cortar" */
+/* verde = ya se trabajan · azul = las cubre el estante · rojo = hay que cortarlas.
+   Cada lote se ve con su silueta; al tocarlo se abren sus piezas, cada una con su botón "Cortar <pieza>" */
 function lotesCorteHtml(){
-  var L=S.datos.corteLotes||[], pc={}; (S.datos.piezasCorte||[]).forEach(function(x){ pc[x.codigo]=x; });
-  var sum=function(l,k){ return l.piezas.reduce(function(a,p){ return a+(p[k]||0); },0); };
+  var L=S.datos.corteLotes||[];
   if(!L.length) return '<div class="card">No hay lotes activos.</div>';
   var ocs=[]; L.forEach(function(l){ if(ocs.indexOf(l.oc)<0) ocs.push(l.oc); });
   if(S.pcOc && ocs.indexOf(S.pcOc)<0) S.pcOc='';
-  var conCorte=L.filter(function(l){ return sum(l,'cortar')>0; });
-  var h='<div class="leyenda"><span><i style="background:var(--ok)"></i>Ya se trabajan</span><span><i style="background:var(--a-Pintura)"></i>Las cubre el estante</span><span><i style="background:var(--red)"></i>Hay que cortar</span></div>'+
-        '<div class="chips"><button class="chip'+(S.qcTodos?'':' on')+'" onclick="S.qcTodos=false;$(\'pcLotes\').innerHTML=lotesCorteHtml()">'+dot('rojo')+' Por cortar ('+conCorte.length+')</button><button class="chip'+(S.qcTodos?' on':'')+'" onclick="S.qcTodos=true;$(\'pcLotes\').innerHTML=lotesCorteHtml()">Todos los lotes ('+L.length+')</button></div>'+
-        (ocs.length>1?'<select class="filtro-sel" onchange="S.pcOc=this.value;$(\'pcLotes\').innerHTML=lotesCorteHtml()"><option value="">Todos los pedidos</option>'+ocs.map(function(o){ return '<option'+(S.pcOc===o?' selected':'')+'>'+esc(o)+'</option>'; }).join('')+'</select>':'');
+  return '<input type="text" id="qcBusca" aria-label="Buscar modelo" placeholder="Busca el modelo: casita, porta retrato…" value="'+esc(S.qcQ||'')+'" oninput="S.qcQ=this.value;pintarQc()" autocomplete="off">'+
+         '<div class="chips"><button class="chip'+(S.qcTodos?'':' on')+'" id="qcPor" onclick="S.qcTodos=false;pintarQc()">'+dot('rojo')+' Por cortar</button><button class="chip'+(S.qcTodos?' on':'')+'" id="qcTod" onclick="S.qcTodos=true;pintarQc()">Todos los lotes</button></div>'+
+         (ocs.length>1?'<select class="filtro-sel" onchange="S.pcOc=this.value;pintarQc()"><option value="">Todos los pedidos</option>'+ocs.map(function(o){ return '<option'+(S.pcOc===o?' selected':'')+'>'+esc(o)+'</option>'; }).join('')+'</select>':'')+
+         '<div class="leyenda"><span><i style="background:var(--ok)"></i>Ya se trabajan</span><span><i style="background:var(--a-Pintura)"></i>Las cubre el estante</span><span><i style="background:var(--red)"></i>Hay que cortar</span></div>'+
+         '<div id="qcLista">'+qcListaHtml()+'</div>';
+}
+function pintarQc(){
+  var a=$('qcPor'), b=$('qcTod'); if(a) a.className='chip'+(S.qcTodos?'':' on'); if(b) b.className='chip'+(S.qcTodos?' on':'');
+  if($('qcLista')) $('qcLista').innerHTML=qcListaHtml();
+}
+function qcSum(l,k){ return l.piezas.reduce(function(a,p){ return a+(p[k]||0); },0); }
+function qcListaHtml(){
+  var L=S.datos.corteLotes||[], pc={}; (S.datos.piezasCorte||[]).forEach(function(x){ pc[x.codigo]=x; });
+  var q=norm(S.qcQ||'').split(/\s+/).filter(Boolean);
+  var pasa=function(l){ if(S.pcOc && l.oc!==S.pcOc) return false; if(!S.qcTodos && !qcSum(l,'cortar')) return false;
+    var t=norm(l.folio+' '+l.modelo+' '+l.color+' '+l.piezas.map(function(p){ return p.pieza; }).join(' ')); return q.every(function(w){ return t.indexOf(w)>=0; }); };
+  var ocs=[]; L.forEach(function(l){ if(ocs.indexOf(l.oc)<0) ocs.push(l.oc); });
+  var h='', vistos=0;
   ocs.forEach(function(oc){
     if(S.pcOc && oc!==S.pcOc) return;
     var ls=L.filter(function(l){ return l.oc===oc; }), porPieza={}, cal={};
     ls.forEach(function(l){ l.piezas.forEach(function(p){ if(p.cortar) porPieza[p.pieza]=(porPieza[p.pieza]||0)+p.cortar; }); });
     var totCortar=0; Object.keys(porPieza).forEach(function(k){ totCortar+=porPieza[k]; var x=pc[k]; if(x&&x.porHoja){ var c=x.calibre||'Sin calibre'; cal[c]=(cal[c]||0)+Math.ceil(porPieza[k]/x.porHoja); } });
-    var tot=ls.reduce(function(a,l){ return a+sum(l,'total'); },0), tr=ls.reduce(function(a,l){ return a+sum(l,'trabajadas'); },0), es=ls.reduce(function(a,l){ return a+sum(l,'estante'); },0);
-    h+='<div class="card" style="border-left:4px solid '+(totCortar?'var(--red)':'var(--ok)')+'"><div class="ql-cab"><div class="t"><b>Pedido '+esc(oc)+'</b><br><small class="sub">'+ls.length+' lote(s) · '+tot+' piezas en total</small></div>'+
+    var tot=ls.reduce(function(a,l){ return a+qcSum(l,'total'); },0), tr=ls.reduce(function(a,l){ return a+qcSum(l,'trabajadas'); },0), es=ls.reduce(function(a,l){ return a+qcSum(l,'estante'); },0);
+    if(!q.length) h+='<div class="card" style="border-left:4px solid '+(totCortar?'var(--red)':'var(--ok)')+'"><div class="ql-cab"><div class="t"><b>Pedido '+esc(oc)+'</b><br><small class="sub">'+ls.length+' lote(s) · '+tot+' piezas en total</small></div>'+
        (totCortar?'<span class="pill rojo">Cortar '+totCortar+'</span>':'<span class="pill verde">'+ic('check',14,0,3)+' Nada que cortar</span>')+'</div>'+barraCorte(tot,tr,es)+
        (Object.keys(cal).length?'<div class="sub" style="margin-top:6px">Hojas de MDF: '+Object.keys(cal).map(function(c){ return '<b>'+esc(c)+'</b> '+cal[c]; }).join(' · ')+'</div>':'')+'</div>';
-    ls.filter(function(l){ return S.qcTodos || sum(l,'cortar')>0; }).forEach(function(l){
-      var t=sum(l,'total'), c=sum(l,'cortar');
-      /* en corte son piezas en crudo: la silueta va en color MDF, sin pintar */
-      h+='<div class="card"><div class="ql-cab">'+silTile(l.modelo,'Sin pintar',48)+'<div class="t"><b>'+esc(corto(l.folio))+'</b><br><small class="sub">'+l.cantidad+' urnas · semana '+esc(l.semana)+'</small></div>'+
-         (c?'<span class="pill rojo">Cortar '+c+'</span>':'<span class="pill verde">'+ic('check',14,0,3)+' Listo</span>')+'</div>'+barraCorte(t,sum(l,'trabajadas'),sum(l,'estante'));
-      if(!l.piezas.length) h+='<p class="sub">Este modelo no tiene piezas en la pestaña Receta.</p>';
-      l.piezas.forEach(function(p){
-        var x=pc[p.pieza], hojas=p.cortar&&x&&x.porHoja?Math.ceil(p.cortar/x.porHoja):0;
-        var der=p.cortar?'<button class="b1 chico pc-cortar" onclick="cortarDesdeLote(\''+esc(p.pieza)+'\','+p.cortar+',\''+esc(l.oc)+'\',\''+esc(corto(l.folio)).replace(/'/g,'')+'\')">'+ic('tijeras',18)+' Cortar '+p.cortar+(hojas?'<small> · '+hojas+' hoja'+(hojas===1?'':'s')+'</small>':'')+'</button>'
-               :(p.estante?'<span style="color:var(--a-Pintura)">en estante '+p.estante+'</span>':'<span style="color:var(--ok)">'+ic('check',14,0,3).replace('class="ic"','class="ic" style="display:inline-block;vertical-align:-2px"')+' listas</span>');
-        h+='<div class="fz" style="font-size:15px"><span class="fz-n"><b>'+esc(p.pieza)+'</b> <small class="sub">'+p.total+' en total'+(p.trabajadas?' · '+p.trabajadas+' ya se trabajan':'')+(p.estante&&p.cortar?' · '+p.estante+' en estante':'')+'</small></span><span class="fz-c">'+der+'</span></div>';
-      });
+    var vis=ls.filter(pasa); vistos+=vis.length;
+    vis.forEach(function(l){
+      var li=L.indexOf(l), t=qcSum(l,'total'), c=qcSum(l,'cortar');
+      S.qcAb=S.qcAb||{}; var ab=!!S.qcAb[l.folio];
+      h+='<div class="card qc-lote'+(ab?' abierto':'')+'"><button class="qc-cab" aria-expanded="'+ab+'" onclick="S.qcAb[\''+esc(l.folio).replace(/'/g,'')+'\']=!S.qcAb[\''+esc(l.folio).replace(/'/g,'')+'\'];pintarQc()">'+
+         '<div class="ql-cab">'+silTile(l.modelo,l.color,56)+'<div class="t"><b>'+esc(corto(l.folio))+'</b><br><small class="sub">'+l.cantidad+' urnas · semana '+esc(l.semana)+'</small><br>'+
+         (c?'<span class="pill rojo" style="margin-top:4px">Cortar '+c+'</span>':'<span class="pill verde" style="margin-top:4px">'+ic('check',14,0,3)+' Listo</span>')+'</div>'+ic('chev',22)+'</div>'+barraCorte(t,qcSum(l,'trabajadas'),qcSum(l,'estante'))+'</button>';
+      if(ab){
+        h+='<div class="qc-piezas">';
+        if(!l.piezas.length) h+='<p class="sub">Este modelo no tiene piezas en la pestaña Receta.</p>';
+        l.piezas.forEach(function(p,pi){
+          var x=pc[p.pieza], hojas=p.cortar&&x&&x.porHoja?Math.ceil(p.cortar/x.porHoja):0;
+          if(p.cortar) h+='<button class="big b1 pc-cortar" onclick="cortarDesdeLote('+li+','+pi+')">'+ic('tijeras',26)+'<span>Cortar '+esc(p.pieza)+'<small>Faltan '+p.cortar+' piezas'+(hojas?' · '+hojas+' hoja'+(hojas===1?'':'s')+(x.calibre?' de '+esc(x.calibre):''):'')+(p.estante?' · '+p.estante+' ya en estante':'')+'</small></span></button>';
+          else h+='<div class="fz" style="font-size:15px"><span class="fz-n"><b>'+esc(p.pieza)+'</b> <small class="sub">'+p.total+' en total</small></span><span class="fz-c">'+
+                  (p.estante?'<span style="color:var(--a-Pintura)">en estante '+p.estante+'</span>':'<span style="color:var(--ok)">'+ic('check',14,0,3).replace('class="ic"','class="ic" style="display:inline-block;vertical-align:-2px"')+' listas</span>')+'</span></div>';
+        });
+        h+='</div>';
+      }
       h+='</div>';
     });
   });
-  if(!S.qcTodos && !conCorte.length) h+='<div class="card" style="border-left:4px solid var(--ok)">'+dot('verde')+' Con lo del estante alcanza para todos los lotes: no hay que cortar nada. Toca <b>Todos los lotes</b> para verlos.</div>';
+  if(!vistos) h+='<div class="card">'+(q.length?'No encontré ese modelo'+(S.qcTodos?'':' entre los que hay que cortar. Toca <b>Todos los lotes</b>.'):(S.qcTodos?'No hay lotes.':dot('verde')+' Con lo del estante alcanza para todos los lotes: no hay que cortar nada.'))+'</div>';
   return h;
 }
-/* Botón "Cortar" de un lote: elige la pieza y llena las hojas y la cantidad que faltan */
-function cortarDesdeLote(cod,n,oc,lote){
-  var P=S.pick.pc, i=P.items.map(function(x){ return x.val; }).indexOf(cod);
-  if(i<0){ alert('La pieza '+cod+' no está en la pestaña Estante.'); return; }
+/* Botón "Cortar <pieza>": elige la pieza y llena las hojas y la cantidad que faltan; se sigue viendo el modelo */
+function cortarDesdeLote(li,pi){
+  var l=(S.datos.corteLotes||[])[li], p=l&&l.piezas[pi]; if(!p) return;
+  var P=S.pick.pc, i=P.items.map(function(x){ return x.val; }).indexOf(p.pieza);
+  if(i<0){ alert('La pieza '+p.pieza+' no está en la pestaña Estante.'); return; }
   elegir('pc',i);
-  var x=P.items[i];
+  var x=P.items[i], n=p.cortar;
   if(x.pc && x.pc.porHoja){ $('hojas').value=Math.ceil(n/x.pc.porHoja); corteHojas(); } else { $('cant').value=n; corteCant(); }
-  if($('oc')) $('oc').value=oc;
-  var el=$('pcNec'); if(el) el.innerHTML='<div class="ok-lote" style="margin-top:10px"><b>'+ic('tijeras',18).replace('class="ic"','class="ic" style="display:inline-block;vertical-align:-3px"')+' Para '+esc(lote)+'</b><br>Faltan <b>'+n+'</b> '+esc(cod)+'. Ya puse las hojas y la cantidad; corrígelas si cortaste otra cantidad.</div>';
+  if($('oc')) $('oc').value=l.oc;
+  S.qcSel={ li:li, pi:pi };
+  var el=$('pcNec'); if(el) el.innerHTML='<div class="card qc-para" style="margin-top:10px">'+silTile(l.modelo,l.color,64)+'<div><b>'+esc(corto(l.folio))+'</b><br><span class="sub">Vas a cortar <b>'+esc(p.pieza)+'</b> · faltan <b>'+n+'</b></span><br><small class="sub">Ya puse las hojas y la cantidad; corrígelas si cortaste otra cantidad.</small></div></div>';
   var hj=$('hojas'); if(hj && hj.scrollIntoView) hj.scrollIntoView({block:'center'});
 }
 function barraCorte(tot,tr,es){
