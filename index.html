@@ -77,8 +77,12 @@
   .qc-cab .ql-cab>svg.ic:last-child{flex:none;color:var(--mu);transition:transform .2s}
   .qc-lote.abierto .qc-cab .ql-cab>svg.ic:last-child{transform:rotate(90deg)}
   .qc-piezas{padding:0 14px 14px}
-  .big.pc-cortar{margin:10px 0 0;min-height:64px}
-  .big.pc-cortar small{opacity:.9}
+  .qc-piezas .tiles{margin:12px 0 0}
+  .tile.pc-cortar{border-color:var(--red);color:var(--red)}
+  .tile.pc-cortar small,.tile.pc-lista small{display:block;font-size:14px;line-height:1.35;color:var(--mu);margin-top:4px;font-weight:400}
+  .tile.pc-cortar:active{background:var(--redbg)}
+  .tile.pc-lista{color:var(--ok);background:var(--silbg);border-style:dashed}
+  .tile.pc-lista b{color:var(--mu)}
   .qc-para{display:flex;align-items:center;gap:12px}
   .qc-btn>svg.ic:last-child{margin-left:auto;flex:none}
   .ql-cab{display:flex;align-items:center;gap:10px}
@@ -340,7 +344,7 @@
 /* ====== Conexión con tu hoja de Google (Apps Script) ======
    Si algún día cambias el enlace de Apps Script, cámbialo solo aquí. */
 var API_URL = 'https://script.google.com/macros/s/AKfycbxJx7SON8zk1Cg_Kz1qXxUC-HbdBosEfj27PFDOpbeavj2bDZT6XF52Gx-NRSSadoPF/exec';
-var VERSION = '4.34';
+var VERSION = '4.35';
 
 function llamarApi(accion, rec){
   var ctrl = ('AbortController' in window) ? new AbortController() : null;
@@ -2126,13 +2130,14 @@ function qcListaHtml(){
       if(ab){
         h+='<div class="qc-piezas">';
         if(!l.piezas.length) h+='<p class="sub">Este modelo no tiene piezas en la pestaña Receta.</p>';
+        /* cada pieza es un botón cuadrado, como los del inicio de Lijado y Pintura */
+        h+='<div class="tiles">';
         l.piezas.forEach(function(p,pi){
           var x=pc[p.pieza], hojas=p.cortar&&x&&x.porHoja?Math.ceil(p.cortar/x.porHoja):0;
-          if(p.cortar) h+='<button class="big b1 pc-cortar" onclick="cortarDesdeLote('+li+','+pi+')">'+ic('tijeras',26)+'<span>Cortar '+esc(p.pieza)+'<small>Faltan '+p.cortar+' piezas'+(hojas?' · '+hojas+' hoja'+(hojas===1?'':'s')+(x.calibre?' de '+esc(x.calibre):''):'')+(p.estante?' · '+p.estante+' ya en estante':'')+'</small></span></button>';
-          else h+='<div class="fz" style="font-size:15px"><span class="fz-n"><b>'+esc(p.pieza)+'</b> <small class="sub">'+p.total+' en total</small></span><span class="fz-c">'+
-                  (p.estante?'<span style="color:var(--a-Pintura)">en estante '+p.estante+'</span>':'<span style="color:var(--ok)">'+ic('check',14,0,3).replace('class="ic"','class="ic" style="display:inline-block;vertical-align:-2px"')+' listas</span>')+'</span></div>';
+          if(p.cortar) h+='<button class="tile pc-cortar" onclick="cortarDesdeLote('+li+','+pi+')">'+ic('tijeras',30)+'<span><b>Cortar '+esc(p.pieza)+'</b><small>Faltan '+p.cortar+(hojas?' · '+hojas+' hoja'+(hojas===1?'':'s')+(x.calibre?' de '+esc(x.calibre):''):'')+(p.estante?' · '+p.estante+' en estante':'')+'</small></span></button>';
+          else h+='<div class="tile pc-lista">'+(p.estante?ic('box',30):ic('check',30,0,3))+'<span><b>'+esc(p.pieza)+'</b><small>'+(p.estante?'En estante '+p.estante:'Listas · '+p.total)+'</small></span></div>';
         });
-        h+='</div>';
+        h+='</div></div>';
       }
       h+='</div>';
     });
