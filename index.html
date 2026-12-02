@@ -330,7 +330,7 @@
 /* ====== Conexión con tu hoja de Google (Apps Script) ======
    Si algún día cambias el enlace de Apps Script, cámbialo solo aquí. */
 var API_URL = 'https://script.google.com/macros/s/AKfycbxJx7SON8zk1Cg_Kz1qXxUC-HbdBosEfj27PFDOpbeavj2bDZT6XF52Gx-NRSSadoPF/exec';
-var VERSION = '4.30';
+var VERSION = '4.31';
 
 function llamarApi(accion, rec){
   var ctrl = ('AbortController' in window) ? new AbortController() : null;
@@ -1985,11 +1985,14 @@ function pintarOpciones(id){
   } else if(P.todos || filtro){
     P.items.forEach(function(x,i){ if(pasaFiltro(P,x)){ h+=opcionHtml(id,x,i); n++; } });
     if(!n) h='<div class="card">No hay nada con ese filtro.</div>';
+    /* lista larga: también se puede cerrar desde arriba */
+    else if(P.todos && n>3) h='<button class="link cerrar-lista" onclick="verTodos(\''+id+'\')">Ocultar lista ▴</button>'+h;
   }
   $(id+'_res').innerHTML=h;
   $(id+'_todos').textContent = P.todos&&!q.length ? 'Ocultar lista ▴' : 'Ver toda la lista ▾';
 }
-function verTodos(id){ var P=S.pick[id]; P.todos=!P.todos; $(id+'_q').value=''; pintarOpciones(id); }
+function verTodos(id){ var P=S.pick[id]; P.todos=!P.todos; $(id+'_q').value=''; pintarOpciones(id);
+  if(!P.todos){ var q=$(id+'_q'); if(q && q.getBoundingClientRect && q.getBoundingClientRect().top<0) q.scrollIntoView({block:'center'}); } }
 function elegir(id,i){
   var P=S.pick[id], x=P.items[i], n=x.nivel; P.sel=i;
   $(id+'_buscar').className='hide';
