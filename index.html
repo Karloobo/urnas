@@ -356,7 +356,7 @@
 /* ====== Conexión con tu hoja de Google (Apps Script) ======
    Si algún día cambias el enlace de Apps Script, cámbialo solo aquí. */
 var API_URL = 'https://script.google.com/macros/s/AKfycbxJx7SON8zk1Cg_Kz1qXxUC-HbdBosEfj27PFDOpbeavj2bDZT6XF52Gx-NRSSadoPF/exec';
-var VERSION = '4.38';
+var VERSION = '4.39';
 
 function llamarApi(accion, rec){
   var ctrl = ('AbortController' in window) ? new AbortController() : null;
@@ -2152,24 +2152,24 @@ function qcListaHtml(){
             h+='<button class="tile pc-cuadro pc-cortar" onclick="cortarDesdeLote('+li+','+pi+')" aria-label="Cortar '+esc(p.pieza)+': faltan '+p.cortar+' piezas'+(hojas?', '+hojas+' hojas':'')+'">'+
                '<span class="pc-banda">CORTAR</span>'+
                '<span class="pc-tit">'+ic('tijeras',20)+esc(p.pieza)+'</span>'+
-               '<span class="pc-num">'+p.cortar+'<small>piezas faltan</small></span>'+
+               '<span class="pc-num">'+p.cortar+'<small>piezas a cortar</small></span>'+
                (hojas?'<span class="pc-hojas">'+hojas+' hoja'+(hojas===1?'':'s')+'</span>':'')+
-               (p.estante?'<span class="pc-resta">+'+p.estante+' del estante'+(p.quedan!=null?' → quedan '+p.quedan:'')+'</span>':'')+'</button>'; });
+               (p.estante?'<span class="pc-resta">Ya hay '+p.estante+' en el estante</span>':'')+'</button>'; });
           h+='</div>';
         }
         if(gEst.length){
-          h+='<div class="pc-sec pc-sec-est">'+ic('box',18)+' Del estante (no cortes)</div><div class="tiles">';
+          h+='<div class="pc-sec pc-sec-est">'+ic('box',18)+' Ya hay en el estante (no cortes)</div><div class="tiles">';
           gEst.forEach(function(a){ var p=a[0], poco=p.quedan!=null && (p.quedan===0 || p.quedan<=(p.min||0));
-            h+='<div class="tile pc-cuadro pc-est"><span class="pc-banda">DEL ESTANTE</span><span class="pc-tit">'+ic('box',20)+esc(p.pieza)+'</span>'+
-               '<span class="pc-num">'+p.estante+'<small>del estante</small></span>'+
-               (p.quedan!=null?'<span class="pc-hojas'+(poco?' pc-poco':'')+'">'+(poco?'⚠ ':'')+'Quedan '+p.quedan+(poco&&p.min?' <small>(mín. '+p.min+')</small>':'')+'</span>':'')+'</div>'; });
+            h+='<div class="tile pc-cuadro pc-est"><span class="pc-banda">EN ESTANTE</span><span class="pc-tit">'+ic('box',20)+esc(p.pieza)+'</span>'+
+               '<span class="pc-num">'+p.estante+'<small>se toman del estante</small></span>'+
+               (p.quedan!=null?'<span class="pc-hojas'+(poco?' pc-poco':'')+'">'+(poco?'⚠ Solo quedan '+p.quedan+(p.min?' <small>(mín. '+p.min+')</small>':''):(p.quedan?'Sobran '+p.quedan:'No sobran'))+'</span>':'')+'</div>'; });
           h+='</div>';
         }
         if(gLis.length){
-          h+='<div class="pc-sec pc-sec-lis">'+ic('check',18,0,3)+' Listas</div><div class="tiles">';
+          h+='<div class="pc-sec pc-sec-lis">'+ic('check',18,0,3)+' Ya en producción (no cortes)</div><div class="tiles">';
           gLis.forEach(function(a){ var p=a[0];
-            h+='<div class="tile pc-cuadro pc-lista"><span class="pc-banda">LISTO</span><span class="pc-tit">'+esc(p.pieza)+'</span>'+
-               '<span class="pc-num">'+p.total+'<small>ya se trabajan</small></span></div>'; });
+            h+='<div class="tile pc-cuadro pc-lista"><span class="pc-banda">EN PROCESO</span><span class="pc-tit">'+esc(p.pieza)+'</span>'+
+               '<span class="pc-num">'+p.total+'<small>ya se están trabajando</small></span></div>'; });
           h+='</div>';
         }
         h+='</div>';
