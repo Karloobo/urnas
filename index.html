@@ -72,6 +72,9 @@
   .pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap}
   .pill.rojo{background:var(--redbg);color:var(--red)} .pill.verde{background:var(--okbg);color:var(--ok)}
   .qc-btn{margin:4px 0 12px}
+  .inv-tot{margin:6px 0 12px}
+  .inv-tot .tile.pc-cuadro{min-height:104px}
+  .inv-total{font-size:16px;font-weight:800;color:var(--tx)}
   .qc-lote{padding:0;overflow:hidden}
   .qc-cab{display:block;width:100%;background:none;border:0;text-align:left;padding:14px;font:inherit;color:inherit;cursor:pointer}
   .qc-cab .ql-cab>svg.ic:last-child{flex:none;color:var(--mu);transition:transform .2s}
@@ -356,7 +359,7 @@
 /* ====== Conexión con tu hoja de Google (Apps Script) ======
    Si algún día cambias el enlace de Apps Script, cámbialo solo aquí. */
 var API_URL = 'https://script.google.com/macros/s/AKfycbxJx7SON8zk1Cg_Kz1qXxUC-HbdBosEfj27PFDOpbeavj2bDZT6XF52Gx-NRSSadoPF/exec';
-var VERSION = '4.40';
+var VERSION = '4.41';
 
 function llamarApi(accion, rec){
   var ctrl = ('AbortController' in window) ? new AbortController() : null;
@@ -773,6 +776,7 @@ function menu(){
      (S.datos.almacen?'<button class="tile" onclick="almacen(null,\'Salida\')">'+(areasAlm().length===1?icAlm(areasAlm()[0],28):ic('brocha',28))+'<b>'+tituloAlm()+'</b></button>':'')+
      (S.datos.terminados&&esAdmin()?'<button class="tile" onclick="terminados()">'+ic('cajaok',28)+'<b>Urnas terminadas</b></button>':'')+
      (esAdmin()?'<button class="tile" onclick="adelantadas()">'+ic('box',28)+'<b>Piezas adelantadas</b></button>':'')+
+     (esAdmin()?'<button class="tile" onclick="inventarioPiezas()">'+ic('estante',28)+'<b>Inventario de piezas</b></button>':'')+
      (esAdmin()&&S.datos.mensajes?'<button class="tile" onclick="mensajes()">'+ic('megafono',28)+'<b>Mandar mensaje</b></button>':'')+
      '<button class="tile" onclick="problema()"><span class="roja">'+ic('alert',28)+'</span><b>Reportar problema</b></button>'+
      '</div>';
@@ -1711,6 +1715,72 @@ function guardarUsoAdel(){
   preguntar([['Lote',corto(l.folio)],['Pieza',nomPieza(S.pieza)],['Adelantadas que usas',cant],['Cuentan como hechas hasta',nomFase(fase)]], av,
     function(){ encolar(rec, corto(l.folio)+' · Usó '+cant+' adelantadas · '+nomPieza(S.pieza)+' · hasta '+nomFase(fase), 'avance'); },
     { titulo:'¿Usar estas piezas?', sub:'Se descuentan del estante', si:ic('check',22,0,3)+'Sí, usar' });
+}
+/* ---------- Inventario de piezas: todo lo que hay en el estante, por modelo, pieza y fase ----------
+   Junta las piezas recién cortadas (pestaña Estante) y las adelantadas (pestaña Adelantadas: sobrantes,
+   devoluciones y adelantos sin pedido), para saber qué hay y en qué fase va cada grupo. */
+function tipoDeCodigo(c){ c=String(c).toLowerCase(); if(/^(wakal|huacal|marco)/.test(c)) return 'Wakal'; if(/^tapa/.test(c)) return 'Tapa'; if(/^centro/.test(c)) return 'Centro'; if(/^techo/.test(c)) return 'Techo'; return 'Otras'; }
+function sigFase(pieza,fase){ var L=(S.datos.fases&&S.datos.fases[pieza])||[], i=L.indexOf(fase); return i>=0&&i+1<L.length?L[i+1]:''; }
+function primeraTrasCorte(pieza){ var L=(S.datos.fases&&S.datos.fases[pieza])||[]; for(var i=0;i<L.length;i++){ if(areaDeFase(pieza,L[i])!=='Corte') return L[i]; } return ''; }
+function invEntradas(){
+  var r=[], info=S.datos.estante||{};
+  (S.datos.piezasCorte||[]).forEach(function(x){ var e=info[x.codigo+' · '+x.usado]; if(!e || !(e.existencia>0)) return;
+    var t=tipoDeCodigo(x.codigo);
+    r.push({modelo:x.usado, pieza:t, codigo:x.codigo, fase:'', orden:0, area:'Corte', color:'Sin pintar', cantidad:e.existencia, fuente:'cortada', sig:t!=='Otras'?primeraTrasCorte(t):''}); });
+  adelStock().forEach(function(a){ if(!(a.cantidad>0)) return;
+    r.push({modelo:a.modelo, pieza:a.pieza, codigo:'', fase:a.fase, orden:numFase(a.fase), area:areaDeFase(a.pieza,a.fase)||'', color:a.color||'Sin pintar', cantidad:a.cantidad, fuente:'adelantada', sig:sigFase(a.pieza,a.fase)}); });
+  return r;
+}
+function inventarioPiezas(){
+  if(!esAdmin()) return menu();
+  var E=invEntradas(), tc=0, ta=0; E.forEach(function(e){ if(e.fuente==='cortada') tc+=e.cantidad; else ta+=e.cantidad; });
+  var h='<button class="back" onclick="menu()">'+ic('back',18,0,3)+'Inicio</button><h2>Inventario de piezas</h2>'+
+        '<p class="sub">Todo lo que hay en el estante, por modelo, pieza y fase en la que va.</p>'+
+        '<div class="tiles inv-tot"><div class="tile pc-cuadro pc-inv" style="border-color:var(--a-Corte)"><span class="pc-banda" style="background:var(--a-Corte)">RECIÉN CORTADAS</span><span class="pc-num" style="color:var(--tx)">'+tc+'<small>piezas</small></span></div>'+
+        '<div class="tile pc-cuadro pc-inv" style="border-color:var(--a-Lijado)"><span class="pc-banda" style="background:var(--a-Lijado)">YA TRABAJADAS</span><span class="pc-num" style="color:var(--tx)">'+ta+'<small>piezas adelantadas</small></span></div></div>'+
+        '<input type="text" id="invBusca" aria-label="Buscar modelo" placeholder="Busca el modelo: casa pájaro, clásica…" value="'+esc(S.invQ||'')+'" oninput="S.invQ=this.value;pintarInv()" autocomplete="off">'+
+        '<div class="chips"><button class="chip" id="invF_" onclick="S.invF=\'\';pintarInv()">Todo</button><button class="chip" id="invF_cortada" onclick="S.invF=\'cortada\';pintarInv()">Recién cortadas</button><button class="chip" id="invF_adelantada" onclick="S.invF=\'adelantada\';pintarInv()">Ya trabajadas</button></div>'+
+        '<div id="invLista"></div>'+
+        '<button class="big b2" style="margin-top:14px" onclick="adelantadas()">'+ic('plus',26)+'<span>Guardar o sacar piezas del estante<small>Sobrantes, devoluciones, urnas a medio proceso</small></span></button>';
+  pantalla(h); pintarInv();
+}
+function pintarInv(){
+  ['','cortada','adelantada'].forEach(function(k){ var b=$('invF_'+k); if(b) b.className='chip'+((S.invF||'')===k?' on':''); });
+  var q=norm(S.invQ||'').split(/\s+/).filter(Boolean), E=invEntradas().filter(function(e){
+    if(S.invF && e.fuente!==S.invF) return false;
+    var t=norm(e.modelo+' '+nomPieza(e.pieza)+' '+e.codigo+' '+e.fase+' '+e.color); return q.every(function(w){ return t.indexOf(w)>=0; }); });
+  var mods={}, orden=[]; E.forEach(function(e){ if(!mods[e.modelo]){ mods[e.modelo]=[]; orden.push(e.modelo); } mods[e.modelo].push(e); });
+  orden.sort();
+  if(!orden.length){ $('invLista').innerHTML='<div class="card">'+(q.length||S.invF?'No hay nada con esa búsqueda.':'El estante está vacío: no hay piezas cortadas ni adelantadas.')+'</div>'; return; }
+  S.invAb=S.invAb||{};
+  var PZ=[['Wakal','Huacal'],['Tapa','Tapa'],['Centro','Centro'],['Techo','Techo'],['Otras','Otras piezas']];
+  var h='';
+  orden.forEach(function(m){
+    var L=mods[m], tot=L.reduce(function(a,e){ return a+e.cantidad; },0), ab=!!S.invAb[m] || orden.length===1, key=esc(m).replace(/'/g,'');
+    var porPz=PZ.map(function(p){ var n=L.filter(function(e){ return e.pieza===p[0]; }).reduce(function(a,e){ return a+e.cantidad; },0); return n?p[1]+' '+n:''; }).filter(Boolean).join(' · ');
+    h+='<div class="card qc-lote'+(ab?' abierto':'')+'"><button class="qc-cab" aria-expanded="'+ab+'" onclick="S.invAb[\''+key+'\']=!S.invAb[\''+key+'\'];pintarInv()">'+
+       '<div class="ql-cab">'+silTile(m,'Sin pintar',56)+'<div class="t"><b>'+esc(m)+'</b><br><span class="inv-total">'+tot+' piezas en el estante</span><br><small class="sub">'+esc(porPz)+'</small></div>'+ic('chev',22)+'</div></button>';
+    if(ab){
+      h+='<div class="qc-piezas">';
+      PZ.forEach(function(p){
+        var g=L.filter(function(e){ return e.pieza===p[0]; }).sort(function(a,b){ return a.orden-b.orden; }); if(!g.length) return;
+        h+='<div class="pc-sec" style="color:var(--tx)">'+esc(p[1])+' <span style="color:var(--mu)">· '+g.reduce(function(a,e){ return a+e.cantidad; },0)+' piezas</span></div><div class="tiles">';
+        g.forEach(function(e){
+          var col=e.fuente==='cortada'?'var(--a-Corte)':(COLOR_AREA[e.area]||'var(--y)');
+          var tit=e.fuente==='cortada'?esc(e.codigo):esc(nomFase(e.fase));
+          h+='<div class="tile pc-cuadro pc-inv" style="border-color:'+col+'"><span class="pc-banda" style="background:'+col+'">'+(e.fuente==='cortada'?'RECIÉN CORTADAS':esc((e.area||'').toUpperCase()||'EN ESTANTE'))+'</span>'+
+             '<span class="pc-tit">'+tit+'</span>'+
+             '<span class="pc-num" style="color:'+col+'">'+e.cantidad+'<small>piezas</small></span>'+
+             (e.color&&e.color!=='Sin pintar'?'<span class="pc-hojas">'+esc(e.color)+'</span>':'')+
+             (e.sig?'<span class="pc-resta" style="color:var(--tx)">Sigue: '+esc(nomFase(e.sig))+'</span>':'')+'</div>';
+        });
+        h+='</div>';
+      });
+      h+='</div>';
+    }
+    h+='</div>';
+  });
+  $('invLista').innerHTML=h;
 }
 /* Pantalla del encargado: lo que hay en el estante */
 function adelantadas(){
