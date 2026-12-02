@@ -75,6 +75,7 @@
   .inv-tot{margin:6px 0 12px}
   .inv-tot .tile.pc-cuadro{min-height:104px}
   .inv-total{font-size:16px;font-weight:800;color:var(--tx)}
+  .inv-sacar{margin-top:6px;min-height:40px;padding:6px 16px;border-radius:8px;border:2px solid var(--red);background:var(--card);color:var(--red);font-weight:800;font-size:14px}
   .qc-lote{padding:0;overflow:hidden}
   .qc-cab{display:block;width:100%;background:none;border:0;text-align:left;padding:14px;font:inherit;color:inherit;cursor:pointer}
   .qc-cab .ql-cab>svg.ic:last-child{flex:none;color:var(--mu);transition:transform .2s}
@@ -359,7 +360,7 @@
 /* ====== Conexión con tu hoja de Google (Apps Script) ======
    Si algún día cambias el enlace de Apps Script, cámbialo solo aquí. */
 var API_URL = 'https://script.google.com/macros/s/AKfycbxJx7SON8zk1Cg_Kz1qXxUC-HbdBosEfj27PFDOpbeavj2bDZT6XF52Gx-NRSSadoPF/exec';
-var VERSION = '4.41';
+var VERSION = '4.42';
 
 function llamarApi(accion, rec){
   var ctrl = ('AbortController' in window) ? new AbortController() : null;
@@ -775,7 +776,6 @@ function menu(){
      (esAdmin()?'<button class="tile" onclick="lotes()">'+ic('avance',28)+'<b>Avance de los lotes</b></button>':'')+
      (S.datos.almacen?'<button class="tile" onclick="almacen(null,\'Salida\')">'+(areasAlm().length===1?icAlm(areasAlm()[0],28):ic('brocha',28))+'<b>'+tituloAlm()+'</b></button>':'')+
      (S.datos.terminados&&esAdmin()?'<button class="tile" onclick="terminados()">'+ic('cajaok',28)+'<b>Urnas terminadas</b></button>':'')+
-     (esAdmin()?'<button class="tile" onclick="adelantadas()">'+ic('box',28)+'<b>Piezas adelantadas</b></button>':'')+
      (esAdmin()?'<button class="tile" onclick="inventarioPiezas()">'+ic('estante',28)+'<b>Inventario de piezas</b></button>':'')+
      (esAdmin()&&S.datos.mensajes?'<button class="tile" onclick="mensajes()">'+ic('megafono',28)+'<b>Mandar mensaje</b></button>':'')+
      '<button class="tile" onclick="problema()"><span class="roja">'+ic('alert',28)+'</span><b>Reportar problema</b></button>'+
@@ -1510,7 +1510,7 @@ function detalleFase(i,pieza){
     h+='<button class="'+(S.pieza===p[0]?'on':'')+(lista0||fin?' lista':'')+'" onclick="detalleFase('+i+',\''+p[0]+'\')"><b class="pz">'+p[1]+'</b>'+trackPieza(l,p[0])+'<small>'+esc(est)+'</small>'+(function(){ var x=llegadaDe(l,p[0])[0]; return x?'<small class="pz-lleg">Te mandaron '+x.pend+'</small>':''; })()+'</button>';
   });
   h+='</div>';
-  if(l.adelanto){ var bA=fasesBase(l,S.pieza); h+='<div class="ya-info">'+ic('box',18)+'<span><b>Adelanto sin pedido.</b> Aquí solo se registra hasta '+(bA.length?'<b>'+esc(nomFase(bA[bA.length-1]))+'</b>':'antes de mandar a fondo')+'. Al registrar esa fase, las piezas entran solas a Piezas adelantadas.</span></div>'; }
+  if(l.adelanto){ var bA=fasesBase(l,S.pieza); h+='<div class="ya-info">'+ic('box',18)+'<span><b>Adelanto sin pedido.</b> Aquí solo se registra hasta '+(bA.length?'<b>'+esc(nomFase(bA[bA.length-1]))+'</b>':'antes de mandar a fondo')+'. Al registrar esa fase, las piezas entran solas al Inventario de piezas.</span></div>'; }
   else h+=adelAvisoHtml(l,i);
   var lista=fasesDe(l,S.pieza), base=fasesBase(l,S.pieza), act=l.av[S.pieza], ci=base.indexOf(act);
   var termino = base.length && ci===base.length-1;
@@ -1727,21 +1727,24 @@ function invEntradas(){
   (S.datos.piezasCorte||[]).forEach(function(x){ var e=info[x.codigo+' · '+x.usado]; if(!e || !(e.existencia>0)) return;
     var t=tipoDeCodigo(x.codigo);
     r.push({modelo:x.usado, pieza:t, codigo:x.codigo, fase:'', orden:0, area:'Corte', color:'Sin pintar', cantidad:e.existencia, fuente:'cortada', sig:t!=='Otras'?primeraTrasCorte(t):''}); });
-  adelStock().forEach(function(a){ if(!(a.cantidad>0)) return;
-    r.push({modelo:a.modelo, pieza:a.pieza, codigo:'', fase:a.fase, orden:numFase(a.fase), area:areaDeFase(a.pieza,a.fase)||'', color:a.color||'Sin pintar', cantidad:a.cantidad, fuente:'adelantada', sig:sigFase(a.pieza,a.fase)}); });
+  adelStock().forEach(function(a,ai){ if(!(a.cantidad>0)) return;
+    r.push({idx:ai, modelo:a.modelo, pieza:a.pieza, codigo:'', fase:a.fase, orden:numFase(a.fase), area:areaDeFase(a.pieza,a.fase)||'', color:a.color||'Sin pintar', cantidad:a.cantidad, fuente:'adelantada', sig:sigFase(a.pieza,a.fase)}); });
   return r;
 }
 function inventarioPiezas(){
   if(!esAdmin()) return menu();
   var E=invEntradas(), tc=0, ta=0; E.forEach(function(e){ if(e.fuente==='cortada') tc+=e.cantidad; else ta+=e.cantidad; });
   var h='<button class="back" onclick="menu()">'+ic('back',18,0,3)+'Inicio</button><h2>Inventario de piezas</h2>'+
-        '<p class="sub">Todo lo que hay en el estante, por modelo, pieza y fase en la que va.</p>'+
+        '<p class="sub">Todo lo que hay en el estante, por modelo, pieza y fase en la que va. Cuando alguien abre un lote del mismo modelo, la app le ofrece usar las piezas ya trabajadas.</p>'+
+        (servidorConAdel()?'<button class="big b1" onclick="altaAdel()">'+ic('plus',28)+'<span>Guardar piezas en el estante<small>Sobrantes, devoluciones o urnas a medio proceso</small></span></button>':
+          '<div class="card err"><b>Primero actualiza el servidor.</b> Para guardar piezas en el estante hay que pegar el Code.gs nuevo en Apps Script y crear una Nueva versión.</div>')+
         '<div class="tiles inv-tot"><div class="tile pc-cuadro pc-inv" style="border-color:var(--a-Corte)"><span class="pc-banda" style="background:var(--a-Corte)">RECIÉN CORTADAS</span><span class="pc-num" style="color:var(--tx)">'+tc+'<small>piezas</small></span></div>'+
         '<div class="tile pc-cuadro pc-inv" style="border-color:var(--a-Lijado)"><span class="pc-banda" style="background:var(--a-Lijado)">YA TRABAJADAS</span><span class="pc-num" style="color:var(--tx)">'+ta+'<small>piezas adelantadas</small></span></div></div>'+
         '<input type="text" id="invBusca" aria-label="Buscar modelo" placeholder="Busca el modelo: casa pájaro, clásica…" value="'+esc(S.invQ||'')+'" oninput="S.invQ=this.value;pintarInv()" autocomplete="off">'+
         '<div class="chips"><button class="chip" id="invF_" onclick="S.invF=\'\';pintarInv()">Todo</button><button class="chip" id="invF_cortada" onclick="S.invF=\'cortada\';pintarInv()">Recién cortadas</button><button class="chip" id="invF_adelantada" onclick="S.invF=\'adelantada\';pintarInv()">Ya trabajadas</button></div>'+
-        '<div id="invLista"></div>'+
-        '<button class="big b2" style="margin-top:14px" onclick="adelantadas()">'+ic('plus',26)+'<span>Guardar o sacar piezas del estante<small>Sobrantes, devoluciones, urnas a medio proceso</small></span></button>';
+        '<div id="invLista"></div>'+adelantosHtml()+
+        '<p class="sub">Todo queda en las pestañas <b>Estante</b>, <b>Adelantadas</b> y <b>Adelantos</b> de la hoja.</p>';
+  S.adelLista=adelStock();
   pantalla(h); pintarInv();
 }
 function pintarInv(){
@@ -1772,7 +1775,8 @@ function pintarInv(){
              '<span class="pc-tit">'+tit+'</span>'+
              '<span class="pc-num" style="color:'+col+'">'+e.cantidad+'<small>piezas</small></span>'+
              (e.color&&e.color!=='Sin pintar'?'<span class="pc-hojas">'+esc(e.color)+'</span>':'')+
-             (e.sig?'<span class="pc-resta" style="color:var(--tx)">Sigue: '+esc(nomFase(e.sig))+'</span>':'')+'</div>';
+             (e.sig?'<span class="pc-resta" style="color:var(--tx)">Sigue: '+esc(nomFase(e.sig))+'</span>':'')+
+             (e.fuente==='adelantada'&&servidorConAdel()?'<button class="inv-sacar" onclick="altaAdel('+e.idx+',\'Baja\')">Sacar</button>':'')+'</div>';
         });
         h+='</div>';
       });
@@ -1782,41 +1786,26 @@ function pintarInv(){
   });
   $('invLista').innerHTML=h;
 }
-/* Pantalla del encargado: lo que hay en el estante */
-function adelantadas(){
-  var A=adelStock().slice().sort(function(x,y){ return x.modelo<y.modelo?-1:x.modelo>y.modelo?1:0; });
-  var h='<button class="back" onclick="menu()">'+ic('back',18,0,3)+'Inicio</button><h2>Piezas adelantadas</h2>'+
-    '<p class="sub">Piezas que sobraron o regresaron y se guardaron en el estante. Cuando alguien abre un lote del mismo modelo, la app le ofrece usarlas.</p>'+
-    (servidorConAdel()?'<button class="big b1" onclick="altaAdel()">'+ic('plus',28)+'<span>Guardar piezas en el estante<small>Sobrantes, devoluciones o urnas a medio proceso</small></span></button>':
-      '<div class="card err"><b>Primero actualiza el servidor.</b> Para usar Piezas adelantadas hay que pegar el Code.gs 4.13 en Apps Script y crear una Nueva versión.</div>');
-  if(!A.length) h+='<div class="card">No hay piezas adelantadas en el estante.</div>';
-  S.adelLista=A;
-  var ms=[]; A.forEach(function(a){ if(ms.indexOf(a.modelo)<0) ms.push(a.modelo); });
-  if(S.fModeloA && ms.indexOf(S.fModeloA)<0) S.fModeloA='';
-  if(ms.length>1) h+='<select class="filtro-sel" aria-label="Filtrar por modelo" onchange="S.fModeloA=this.value;adelantadas()"><option value="">Todos los modelos</option>'+ms.map(function(m){ return '<option'+(S.fModeloA===m?' selected':'')+'>'+esc(m)+'</option>'; }).join('')+'</select>';
-  A.forEach(function(a,k){
-    if(S.fModeloA && a.modelo!==S.fModeloA) return;
-    h+='<div class="card reg adel-fila">'+silTile(a.modelo,a.color,44)+'<div><b>'+a.cantidad+' · '+esc(nomPieza(a.pieza))+'</b> · '+esc(a.modelo)+'<br><small>Llegaron a '+esc(nomFase(a.fase))+' · '+esc(a.color)+'</small></div>'+
-       '<button class="bR chico" onclick="altaAdel('+k+',\'Baja\')">Sacar</button></div>';
+/* Piezas adelantadas ahora viven dentro de "Inventario de piezas" (una sola pantalla para todo el estante) */
+function adelantadas(){ return inventarioPiezas(); }
+/* Adelantos sin pedido: urnas que se trabajan hasta antes de mandar a fondo y luego entran al estante */
+function adelantosHtml(){
+  if(!servidorConAdelantos()) return '';
+  var abiertos=(S.datos.lotes||[]).filter(function(l){ return l.adelanto; });
+  var h='<h3 class="sec">Adelantar producción (sin pedido)</h3><p class="sub">Para trabajar urnas sin orden de compra. Se trabajan hasta antes de mandar a fondo y entran solas al estante.</p>'+
+        '<button class="big b2" onclick="abrirAdelanto()">'+ic('plus',28)+'<span>Abrir un adelanto<small>Modelo y cuántas urnas</small></span></button>';
+  S.adelAbiertos=abiertos;
+  abiertos.forEach(function(l,k){
+    var a=avanceLote(l), p=Math.round(Math.min(1,a.Lijado||0)*100);
+    h+='<div class="card reg adel-fila">'+silTile(l.modelo,'Sin pintar',44)+'<div><b>'+esc(corto(l.folio))+'</b><br><small>'+l.cantidad+' urnas · '+esc(l.estado)+' · '+p+'%</small></div>'+
+       '<button class="b2 chico" onclick="cerrarAdelanto('+k+')">Cerrar</button></div>';
   });
-  if(servidorConAdelantos()){
-    var abiertos=(S.datos.lotes||[]).filter(function(l){ return l.adelanto; });
-    h+='<h3 class="sec">Adelantar producción (sin pedido)</h3><p class="sub">Para trabajar urnas sin orden de compra. Se trabajan hasta antes de mandar a fondo y entran solas a este estante.</p>'+
-       '<button class="big b2" onclick="abrirAdelanto()">'+ic('plus',28)+'<span>Abrir un adelanto<small>Modelo y cuántas urnas</small></span></button>';
-    S.adelAbiertos=abiertos;
-    abiertos.forEach(function(l,k){
-      var a=avanceLote(l), p=Math.round(Math.min(1,a.Lijado||0)*100);
-      h+='<div class="card reg adel-fila">'+silTile(l.modelo,'Sin pintar',44)+'<div><b>'+esc(corto(l.folio))+'</b><br><small>'+l.cantidad+' urnas · '+esc(l.estado)+' · '+p+'%</small></div>'+
-         '<button class="b2 chico" onclick="cerrarAdelanto('+k+')">Cerrar</button></div>';
-    });
-  }
-  h+='<p class="sub">Todo queda en las pestañas <b>Adelantadas</b> y <b>Adelantos</b> de la hoja.</p>';
-  pantalla(h);
+  return h;
 }
 function servidorConAdelantos(){ return S.datos && !versionMenor(S.datos.version,'4.19'); }
 function abrirAdelanto(){
   var ms=(S.datos.modelos||[]).map(function(m){ return m.nombre; });
-  var h='<button class="back" onclick="adelantadas()">'+ic('back',18,0,3)+'Piezas adelantadas</button><h2>Abrir un adelanto</h2>'+
+  var h='<button class="back" onclick="adelantadas()">'+ic('back',18,0,3)+'Inventario de piezas</button><h2>Abrir un adelanto</h2>'+
     '<p class="sub">Aparece en <b>Lotes</b>, en la sección "Sin pedido · Adelantos". Se registra igual que un lote, pero solo hasta antes de mandar a fondo.</p>'+
     '<label class="paso"><i>1</i>Modelo</label><select id="aoMod">'+ms.map(function(m){ return '<option>'+esc(m)+'</option>'; }).join('')+'</select>'+
     '<label class="paso"><i>2</i>¿Cuántas urnas?</label>'+stepper('cant',0,true)+
@@ -1852,7 +1841,7 @@ function fasesPara(modelo,pieza){
 }
 function pintarAltaAdel(){
   var d=S.ad, baja=d.mov==='Baja';
-  var h='<button class="back" onclick="adelantadas()">'+ic('back',18,0,3)+'Piezas adelantadas</button><h2>'+(baja?'Sacar del estante':'Guardar piezas en el estante')+'</h2>';
+  var h='<button class="back" onclick="adelantadas()">'+ic('back',18,0,3)+'Inventario de piezas</button><h2>'+(baja?'Sacar del estante':'Guardar piezas en el estante')+'</h2>';
   if(baja){
     h+='<div class="card adel-aviso">'+silTile(d.modelo,d.color,44)+'<div><b>'+esc(nomPieza(d.pieza))+' · '+esc(d.modelo)+'</b><small>Llegaron a '+esc(nomFase(d.fase))+' · '+esc(d.color)+' · hay '+d.max+'</small></div></div>'+
        '<label class="paso"><i>1</i>¿Cuántas sacas?</label>'+stepper('cant',0,true)+'<label>¿Por qué? (se dañaron, se contaron mal…)</label><input type="text" id="adNota" maxlength="150">';
@@ -2414,7 +2403,7 @@ function confirmar(enviado,resumen){
   else if(S.ultimo==='almacen'){ h+='<button class="big b1" onclick="almacen(null,\'Salida\')">Tomé otro material</button>'; }
   else if(S.ultimo==='entrada'){ h+='<button class="big b1" onclick="entrada()">Registrar otra entrada</button>'+(S.desdeEnc?'<button class="big b2" onclick="vistaEncargado()">'+ic('key')+'Vista de encargado</button>':''); }
   else if(S.ultimo==='adelanto'){ if(enviado) cargarDatos(function(){}); h+='<button class="big b1" onclick="cargarDatos(adelantadas)">'+ic('box')+'Ver piezas adelantadas</button><button class="big b2" onclick="lotes()">Ir a Lotes</button>'; }
-  else if(S.ultimo==='adelantada'){ h+='<button class="big b1" onclick="altaAdel()">Guardar otras piezas</button><button class="big b2" onclick="adelantadas()">'+ic('estante')+'Ver piezas adelantadas</button>'; }
+  else if(S.ultimo==='adelantada'){ h+='<button class="big b1" onclick="altaAdel()">Guardar otras piezas</button><button class="big b2" onclick="adelantadas()">'+ic('estante')+'Ver inventario de piezas</button>'; }
   else if(S.ultimo==='terminado'){ h+='<button class="big b1" onclick="terminados()">Otro movimiento de terminados</button>'; }
   else if(S.ultimo==='problema'){ h+='<button class="big b1" onclick="problema()">Reportar otro problema</button>'; }
   h+='<button class="big b2" onclick="misRegistros()">'+ic('registros')+'Ver mis registros de hoy</button>';
