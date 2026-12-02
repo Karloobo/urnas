@@ -64,6 +64,18 @@
   .menu-area button i{width:14px;height:14px;border-radius:50%;flex:none}
   .menu-area button .mk{margin-left:auto;line-height:0}
   .menu-area button .mk svg.ic{display:block;margin:0}
+  .fz{display:flex;align-items:center;gap:10px;padding:9px 8px;border-top:1px solid var(--line);font-size:15px;line-height:1.3}
+  .fz i{width:10px;height:10px;border-radius:50%;flex:none}
+  .fz .fz-n{flex:1}
+  .fz .fz-c{font-weight:700;white-space:nowrap}
+  .fz.fz-ok .fz-c{color:var(--ok)}
+  .fz.fz-par .fz-c{color:var(--wtx)}
+  .fz.fz-nada{color:var(--mu)} .fz.fz-nada .fz-c{font-weight:400}
+  .fz.aqui{background:var(--silbg);border-radius:8px;border-top-color:transparent;font-weight:700}
+  .fz-area{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;margin:12px 0 2px}
+  .pz-va{font-size:15px;line-height:1.45;margin:6px 0 4px}
+  .mod-fila{display:flex;align-items:center;gap:10px;margin-top:12px}
+  .mod-fila b{font-size:16px} .mod-fila small{color:var(--mu)}
   .msg{background:var(--card);border:2px solid var(--y);border-radius:14px;padding:14px;margin-bottom:12px}
   .msg.imp{border-color:var(--red);box-shadow:0 0 0 3px rgba(200,40,40,.12)}
   .msg-cab{display:flex;align-items:center;gap:10px;color:var(--yx)}
@@ -309,7 +321,7 @@
 /* ====== Conexión con tu hoja de Google (Apps Script) ======
    Si algún día cambias el enlace de Apps Script, cámbialo solo aquí. */
 var API_URL = 'https://script.google.com/macros/s/AKfycbxJx7SON8zk1Cg_Kz1qXxUC-HbdBosEfj27PFDOpbeavj2bDZT6XF52Gx-NRSSadoPF/exec';
-var VERSION = '4.26';
+var VERSION = '4.27';
 
 function llamarApi(accion, rec){
   var ctrl = ('AbortController' in window) ? new AbortController() : null;
@@ -722,7 +734,7 @@ function menu(){
                : '<button class="hero" onclick="lotes()">'+ic('avance',34)+'<span><b>Avance de un lote</b><small>Terminé una fase</small></span></button>';
   h+='<div class="tiles">'+
      (puedeEstante()?'<button class="tile" onclick="estante()">'+ic('estante',28)+'<b>Tomé del estante</b></button>':'')+
-     (esAdmin()?'<button class="tile" onclick="lotes()">'+ic('avance',28)+'<b>Avance de un lote</b></button>':'')+
+     (esAdmin()?'<button class="tile" onclick="lotes()">'+ic('avance',28)+'<b>Avance de los lotes</b></button>':'')+
      (S.datos.almacen?'<button class="tile" onclick="almacen(null,\'Salida\')">'+(areasAlm().length===1?icAlm(areasAlm()[0],28):ic('brocha',28))+'<b>'+tituloAlm()+'</b></button>':'')+
      (S.datos.terminados&&esAdmin()?'<button class="tile" onclick="terminados()">'+ic('cajaok',28)+'<b>Urnas terminadas</b></button>':'')+
      (esAdmin()?'<button class="tile" onclick="adelantadas()">'+ic('box',28)+'<b>Piezas adelantadas</b></button>':'')+
@@ -1020,7 +1032,7 @@ function barrasAvance(){
 function lotes(filtro){
   filtro=(filtro||'').toLowerCase();
   var h='<button class="back" onclick="menu()">'+ic('back',18,0,3)+'Inicio</button>'+
-        '<h2>Elige tu lote</h2>'+
+        (verAvance()?'<h2>Avance de los lotes</h2><p class="sub">Toca un lote para ver en qué fase va cada pieza.</p>'+resumenModelos():'<h2>Elige tu lote</h2>')+
         (miArea()!=='Todas'?(function(){ var a=miArea(), n=0; S.datos.lotes.forEach(function(l){ if(avanceLote(l)[a]>=1) n++; });
           return '<div class="seg"><button class="'+(S.verListos?'':'on')+'" onclick="S.verListos=false;lotes()">Pendientes ('+(S.datos.lotes.length-n)+')</button>'+
                  '<button class="'+(S.verListos?'on':'')+'" onclick="S.verListos=true;lotes()">Terminados ('+n+')</button></div>'; })():'')+
@@ -1028,6 +1040,54 @@ function lotes(filtro){
         '<div id="listaLotes" style="margin-top:4px"></div>'+
         (S.datos.renglones?'<div class="fijo"><div class="btnrow"><button class="b2" onclick="empacado()">'+ic('pkg')+'Empacado</button></div></div>':'');
   pantalla(h); filtrarLotes(filtro);
+}
+/* ---------- el encargado en "Avance de los lotes" solo monitorea (para registrar: Hoja de papel o Ver como área) ---------- */
+function verAvance(){ return esAdmin() && !S.papel; }
+function resumenModelos(){
+  if(!S.datos.areasFases) return '';
+  var h=barrasAvance(), grupos={}, orden=[];
+  S.datos.lotes.forEach(function(l){ if(l.adelanto) return; var k=l.modelo; if(!grupos[k]){ grupos[k]=[]; orden.push(k); } grupos[k].push(l); });
+  if(!orden.length) return h;
+  h+='<details class="card" '+(S.modAbierto!==false?'open':'')+' ontoggle="S.modAbierto=this.open"><summary><b>Avance por modelo</b> <span class="sub">('+orden.length+')</span></summary>';
+  orden.forEach(function(m){
+    var ls=grupos[m], a=avanceGrupo(ls), atr=ls.filter(function(l){ return l.estado==='Atrasado'; }).length;
+    h+='<div class="mod-fila">'+silTile(m,ls[0].color,36)+'<div><b>'+esc(m)+'</b><br><small>'+a.urnas+' urnas · '+ls.length+' lote(s)'+(atr?' · <span style="color:var(--red)">'+atr+' atrasado(s)</span>':'')+'</small></div></div>'+barrasAreas(a,true,null);
+  });
+  return h+'</details>';
+}
+function verLote(i){
+  var l=S.datos.lotes[i]; if(!l) return lotes(); S.lote=l;
+  var a=avanceLote(l); a.Empacado=l.cantidad?Math.min(1,(l.empacadas||0)/l.cantidad):0;
+  var h='<button class="back" onclick="lotes()">'+ic('back',18,0,3)+'Lotes</button>'+
+        '<div class="mod-fila" style="margin-top:0">'+silTile(l.modelo,l.color,52)+'<div><h2 style="margin:0">'+esc(corto(l.folio))+'</h2><small>'+l.cantidad+' piezas · '+(l.adelanto?'adelanto':'pedido '+esc(l.oc)+' · semana '+esc(l.semana))+'</small></div></div>'+
+        '<p style="margin:10px 0">'+tagEstado(l.estado)+' <span class="sub">Empacadas: <b>'+Math.min(l.empacadas||0,l.cantidad)+' de '+l.cantidad+'</b></span></p>'+
+        (S.datos.areasFases?'<div class="card avance">'+barras(a)+'</div>':'');
+  PIEZAS.forEach(function(p){
+    var base=fasesBase(l,p[0]); if(!base.length) return;
+    var ci=base.indexOf(l.av[p[0]]), filas='', areaAnt=null, nDone=0, sig=ci+1<base.length?base[ci+1]:null;
+    /* cantidades por fase; si no hay (registros viejos), se toma la última fase registrada */
+    var cuenta=S.datos.hechas && S.datos.hechas[l.folio] && S.datos.hechas[l.folio][p[0]] && Object.keys(S.datos.hechas[l.folio][p[0]]).length;
+    base.forEach(function(f,k){
+      var n=cuenta ? hecho(l,p[0],f) : (k<=ci?l.cantidad:0);
+      var st=n>=l.cantidad?'ok':(n>0?'par':'nada'); if(st==='ok') nDone++;
+      var ar=areaDeFase(p[0],f);
+      if(ar!==areaAnt){ filas+='<div class="fz-area" style="color:'+(COLOR_AREA[ar]||'var(--mu)')+'">'+esc(ar||'Sin área')+'</div>'; areaAnt=ar; }
+      filas+='<div class="fz fz-'+st+(k===ci?' aqui':'')+'"><i style="background:'+(st==='nada'?'var(--vacio)':(COLOR_AREA[ar]||'var(--y)'))+'"></i><span class="fz-n">'+esc(nomFase(f))+(k===ci?' <small>· va aquí</small>':'')+'</span>'+
+             '<span class="fz-c">'+(st==='ok'&&n===l.cantidad?ic('check',16,0,3).replace('class="ic"','class="ic" style="display:inline-block;vertical-align:-3px"')+' ':'')+n+' / '+l.cantidad+(n>l.cantidad?' ⚠':'')+'</span></div>';
+    });
+    var va=ci>=0?nomFase(base[ci]):'sin empezar';
+    h+='<div class="card"><div class="pz-cab"><b style="font-size:19px">'+esc(p[1])+'</b> <span class="sub">'+nDone+' de '+base.length+' fases</span></div>'+
+       '<div class="pz-va">Va en: <b>'+esc(va)+'</b>'+(sig?' · Sigue: <b>'+esc(nomFase(sig))+'</b>'+(areaDeFase(p[0],sig)?' <small>('+esc(areaDeFase(p[0],sig))+')</small>':''):' · <b style="color:var(--ok)">Terminó todas sus fases</b>')+'</div>'+
+       '<details'+(S.fzAbierto&&S.fzAbierto[l.folio+p[0]]?' open':'')+' ontoggle="S.fzAbierto=S.fzAbierto||{};S.fzAbierto[\''+esc(l.folio+p[0]).replace(/'/g,'')+'\']=this.open"><summary class="sub">Ver todas las fases</summary>'+filas+'</details></div>';
+  });
+  if(Object.keys(S.datos.hechas&&S.datos.hechas[l.folio]||{}).some(function(p){ var x=S.datos.hechas[l.folio][p]; return Object.keys(x).some(function(f){ return x[f]>l.cantidad; }); }))
+    h+='<div class="warn"><b>⚠ Ojo:</b> hay fases con más piezas que las del lote. Puede ser un registro repetido: revísalo en Anular registros.</div>';
+  var rs=recientes().filter(function(x){ return x.folio===l.folio; }).sort(function(x,y){ return y.t-x.t; });
+  h+='<div class="card"><b>Últimos registros (24 h)</b>'+(rs.length?rs.slice(0,12).map(function(x){
+      return '<div class="fz" style="font-size:14px"><span class="fz-n"><b>'+esc(x.nombre)+'</b> · '+esc(({Wakal:'Huacal'})[x.pieza]||x.pieza)+' · '+esc(nomFase(x.fase))+'</span><span class="fz-c">'+x.cantidad+' <small class="sub">'+haceTxt(x.t)+'</small></span></div>'; }).join('')
+    :'<br><span class="sub">Nadie ha registrado en este lote en las últimas 24 horas.</span>')+'</div>';
+  h+='<button class="big b2" onclick="S.papel=true;detalle('+i+')">'+ic('paper',26)+'<span>Registrar en este lote<small>Como hoja de papel: eliges quién lo hizo y la fecha</small></span></button>';
+  pantalla(h);
 }
 /* Filtros de la lista de lotes: modelo, pedido y solo atrasados */
 function filtrosLotes(){
@@ -1045,7 +1105,7 @@ function filtrosLotes(){
 /* Tarjeta de un lote en la lista. destacado = le mandaron piezas a mi área: va hasta arriba, en naranja */
 function loteCard(i,destacado){
   var l=S.datos.lotes[i], x=llegadaDe(l), n=x.reduce(function(a,y){ return a+y.pend; },0), e=n?envioInfo(l.folio):null;
-  return '<button class="lote'+(destacado?' destacado':'')+'" onclick="detalle('+i+')"><div class="fila">'+silTile(l.modelo,l.color,42)+'<b>'+esc(corto(l.folio))+'</b>'+(e&&esNuevo(e.t)?'<span class="nuevo">NUEVO</span>':tagEstado(l.estado))+ic('chev',18)+'</div>'+
+  return '<button class="lote'+(destacado?' destacado':'')+'" onclick="'+(verAvance()?'verLote':'detalle')+'('+i+')"><div class="fila">'+silTile(l.modelo,l.color,42)+'<b>'+esc(corto(l.folio))+'</b>'+(e&&esNuevo(e.t)?'<span class="nuevo">NUEVO</span>':tagEstado(l.estado))+ic('chev',18)+'</div>'+
     '<span class="cant">'+l.cantidad+' piezas</span>'+
     (n?'<span class="tag t-lleg">'+ic('entra',16)+' Te mandaron '+n+' piezas'+(e?' · '+haceTxt(e.t)+(e.por.length?' · '+esc(e.por.join(', ')):''):'')+'</span>':'')+trackLote(l)+'</button>';
 }
