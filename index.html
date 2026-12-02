@@ -77,20 +77,24 @@
   .qc-cab .ql-cab>svg.ic:last-child{flex:none;color:var(--mu);transition:transform .2s}
   .qc-lote.abierto .qc-cab .ql-cab>svg.ic:last-child{transform:rotate(90deg)}
   .qc-piezas{padding:0 14px 14px}
-  .qc-piezas .tiles{margin:12px 0 0;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr}
-  .tile.pc-cuadro,.tile.pc-cuadro:last-child:nth-child(odd){min-height:150px;grid-column:auto;flex-direction:column;padding:10px 8px;align-items:center;justify-content:space-evenly;text-align:center;gap:2px}
-  .pc-cuadro .pc-tit{font-size:16px;font-weight:800;color:var(--tx);line-height:1.2;display:flex;align-items:center;gap:6px;max-width:100%}
+  .qc-piezas .tiles{margin:0;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr}
+  .tile.pc-cuadro,.tile.pc-cuadro:last-child:nth-child(odd){min-height:150px;grid-column:auto;flex-direction:column;padding:0 8px 10px;align-items:center;justify-content:space-between;text-align:center;gap:4px;overflow:hidden;border-width:2px}
+  .pc-cuadro .pc-banda{align-self:stretch;margin:0 -8px 4px;padding:4px 0;font-size:12px;font-weight:800;letter-spacing:.06em;color:#fff}
+  .pc-cuadro .pc-tit{font-size:16px;font-weight:800;color:var(--tx);line-height:1.2;display:flex;align-items:center;justify-content:center;gap:6px;max-width:100%;word-break:break-word}
   .pc-cuadro .pc-tit svg.ic{flex:none}
-  .pc-cuadro .pc-num{font-size:36px;font-weight:800;line-height:1;color:var(--red);display:block}
+  .pc-cuadro .pc-num{font-size:36px;font-weight:800;line-height:1;display:block}
   .pc-cuadro .pc-num small{display:block;font-size:13px;font-weight:700;margin-top:2px}
   .pc-cuadro .pc-hojas{font-size:17px;font-weight:800;color:var(--tx);background:var(--silbg);border-radius:8px;padding:3px 10px;line-height:1.25}
-  .pc-cuadro .pc-tit{word-break:break-word}
-  .tile.pc-cortar{border-color:var(--red);color:var(--red)}
+  .pc-cuadro .pc-resta{font-size:13px;font-weight:700;color:var(--a-Pintura);line-height:1.25}
+  .tile.pc-cortar{border-color:var(--red)} .pc-cortar .pc-banda{background:var(--red)} .pc-cortar .pc-num{color:var(--red)}
   .tile.pc-cortar:active{background:var(--redbg)}
-  .tile.pc-lista{color:var(--ok);background:var(--silbg);border-style:dashed}
-  .tile.pc-lista .pc-hojas{background:var(--card);color:var(--ok);font-size:15px}
-  .pc-cuadro .pc-resta{font-size:12px;font-weight:600;color:var(--mu);line-height:1.2}
-  .tile.pc-lista .pc-hojas.pc-poco{background:var(--wbg);color:var(--wtx)}
+  .tile.pc-est{border-color:var(--a-Pintura)} .pc-est .pc-banda{background:var(--a-Pintura)} .pc-est .pc-num{color:var(--a-Pintura)}
+  .pc-est .pc-hojas{color:var(--ok);background:var(--okbg);font-size:15px}
+  .pc-est .pc-hojas.pc-poco{background:var(--wbg);color:var(--wtx)}
+  .tile.pc-lista{border-color:var(--ok)} .pc-lista .pc-banda{background:var(--ok)} .pc-lista .pc-num{color:var(--ok)}
+  .pc-sec{display:flex;align-items:center;gap:6px;font-size:15px;font-weight:800;margin:14px 0 8px}
+  .pc-sec svg.ic{flex:none}
+  .pc-sec-cor{color:var(--red)} .pc-sec-est{color:var(--a-Pintura)} .pc-sec-lis{color:var(--ok)}
   .qc-para{display:flex;align-items:center;gap:12px}
   .qc-btn>svg.ic:last-child{margin-left:auto;flex:none}
   .ql-cab{display:flex;align-items:center;gap:10px}
@@ -352,7 +356,7 @@
 /* ====== Conexión con tu hoja de Google (Apps Script) ======
    Si algún día cambias el enlace de Apps Script, cámbialo solo aquí. */
 var API_URL = 'https://script.google.com/macros/s/AKfycbxJx7SON8zk1Cg_Kz1qXxUC-HbdBosEfj27PFDOpbeavj2bDZT6XF52Gx-NRSSadoPF/exec';
-var VERSION = '4.37';
+var VERSION = '4.38';
 
 function llamarApi(accion, rec){
   var ctrl = ('AbortController' in window) ? new AbortController() : null;
@@ -2138,24 +2142,37 @@ function qcListaHtml(){
       if(ab){
         h+='<div class="qc-piezas">';
         if(!l.piezas.length) h+='<p class="sub">Este modelo no tiene piezas en la pestaña Receta.</p>';
-        /* cada pieza es un botón cuadrado, como los del inicio de Lijado y Pintura */
-        h+='<div class="tiles">';
-        l.piezas.forEach(function(p,pi){
-          var x=pc[p.pieza], hojas=p.cortar&&x&&x.porHoja?Math.ceil(p.cortar/x.porHoja):0;
-          if(p.cortar) h+='<button class="tile pc-cuadro pc-cortar" onclick="cortarDesdeLote('+li+','+pi+')" aria-label="Cortar '+esc(p.pieza)+': faltan '+p.cortar+' piezas'+(hojas?', '+hojas+' hojas':'')+'">'+
-            '<span class="pc-tit">'+ic('tijeras',20)+esc(p.pieza)+'</span>'+
-            '<span class="pc-num">'+p.cortar+'<small>piezas faltan</small></span>'+
-            (hojas?'<span class="pc-hojas">'+hojas+' hoja'+(hojas===1?'':'s')+'</span>':'')+
-            (p.estante?'<span class="pc-resta">+'+p.estante+' del estante'+(p.quedan!=null?' → quedan '+p.quedan:'')+'</span>':'')+'</button>';
-          else if(p.estante){
-            var poco=p.quedan!=null && (p.quedan===0 || p.quedan<=(p.min||0));
-            h+='<div class="tile pc-cuadro pc-lista"><span class="pc-tit">'+ic('box',20)+esc(p.pieza)+'</span>'+
-               '<span class="pc-num" style="color:var(--a-Pintura)">'+p.estante+'<small>del estante</small></span>'+
-               (p.quedan!=null?'<span class="pc-hojas'+(poco?' pc-poco':'')+'" title="'+(p.quedan===0?'Se acaba el estante':(poco?'Llega al mínimo ('+p.min+')':''))+'">'+(poco?'⚠ ':'')+'Quedan '+p.quedan+(poco&&p.min?' <small>(mín. '+p.min+')</small>':'')+'</span>':'')+'</div>';
-          }
-          else h+='<div class="tile pc-cuadro pc-lista"><span class="pc-tit">'+esc(p.pieza)+'</span>'+ic('check',34,0,3)+'<span class="pc-hojas">Listas</span></div>';
-        });
-        h+='</div></div>';
+        /* las piezas se agrupan por lo que hay que hacer: Cortar (rojo), Del estante (azul) y Listas (verde).
+           Cada cuadro trae arriba una franja con la acción */
+        var gCor=[], gEst=[], gLis=[];
+        l.piezas.forEach(function(p,pi){ (p.cortar?gCor:(p.estante?gEst:gLis)).push([p,pi]); });
+        if(gCor.length){
+          h+='<div class="pc-sec pc-sec-cor">'+ic('tijeras',18)+' Hay que cortar</div><div class="tiles">';
+          gCor.forEach(function(a){ var p=a[0], pi=a[1], x=pc[p.pieza], hojas=x&&x.porHoja?Math.ceil(p.cortar/x.porHoja):0;
+            h+='<button class="tile pc-cuadro pc-cortar" onclick="cortarDesdeLote('+li+','+pi+')" aria-label="Cortar '+esc(p.pieza)+': faltan '+p.cortar+' piezas'+(hojas?', '+hojas+' hojas':'')+'">'+
+               '<span class="pc-banda">CORTAR</span>'+
+               '<span class="pc-tit">'+ic('tijeras',20)+esc(p.pieza)+'</span>'+
+               '<span class="pc-num">'+p.cortar+'<small>piezas faltan</small></span>'+
+               (hojas?'<span class="pc-hojas">'+hojas+' hoja'+(hojas===1?'':'s')+'</span>':'')+
+               (p.estante?'<span class="pc-resta">+'+p.estante+' del estante'+(p.quedan!=null?' → quedan '+p.quedan:'')+'</span>':'')+'</button>'; });
+          h+='</div>';
+        }
+        if(gEst.length){
+          h+='<div class="pc-sec pc-sec-est">'+ic('box',18)+' Del estante (no cortes)</div><div class="tiles">';
+          gEst.forEach(function(a){ var p=a[0], poco=p.quedan!=null && (p.quedan===0 || p.quedan<=(p.min||0));
+            h+='<div class="tile pc-cuadro pc-est"><span class="pc-banda">DEL ESTANTE</span><span class="pc-tit">'+ic('box',20)+esc(p.pieza)+'</span>'+
+               '<span class="pc-num">'+p.estante+'<small>del estante</small></span>'+
+               (p.quedan!=null?'<span class="pc-hojas'+(poco?' pc-poco':'')+'">'+(poco?'⚠ ':'')+'Quedan '+p.quedan+(poco&&p.min?' <small>(mín. '+p.min+')</small>':'')+'</span>':'')+'</div>'; });
+          h+='</div>';
+        }
+        if(gLis.length){
+          h+='<div class="pc-sec pc-sec-lis">'+ic('check',18,0,3)+' Listas</div><div class="tiles">';
+          gLis.forEach(function(a){ var p=a[0];
+            h+='<div class="tile pc-cuadro pc-lista"><span class="pc-banda">LISTO</span><span class="pc-tit">'+esc(p.pieza)+'</span>'+
+               '<span class="pc-num">'+p.total+'<small>ya se trabajan</small></span></div>'; });
+          h+='</div>';
+        }
+        h+='</div>';
       }
       h+='</div>';
     });
