@@ -374,6 +374,19 @@
   .chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px;margin:8px 0 2px;-webkit-overflow-scrolling:touch}
   .chip{flex:none;display:flex;align-items:center;gap:6px;border:2px solid var(--line);background:var(--card);color:var(--tx);border-radius:999px;padding:8px 14px;font-weight:700;font-size:15px;min-height:44px;white-space:nowrap}
   .chip.on{background:var(--y);border-color:var(--y);color:#fff}
+  .f-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;margin:8px 0 4px;border:2px solid var(--line);background:var(--card);color:var(--tx);border-radius:14px;font-size:17px;font-weight:700}
+  .f-btn.on{border-color:var(--azul,#185FA5)}.f-btn i{font-style:normal;background:var(--azul,#185FA5);color:#fff;border-radius:999px;padding:1px 9px;font-size:14px}
+  .f-chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px}
+  .f-chip{display:flex;align-items:center;gap:6px;border:2px solid var(--fc);color:var(--tx);background:var(--card);border-radius:999px;padding:6px 12px;font-size:15px;font-weight:700}
+  .f-chip b{color:var(--fc);font-size:18px;line-height:1}
+  .f-cats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 4px}
+  .f-cat{display:flex;align-items:center;gap:10px;min-height:58px;padding:10px;border:2px solid var(--fc);border-radius:14px;background:var(--card);color:var(--tx);font-size:17px;font-weight:700;text-align:left}
+  .f-cat.on{background:var(--fc);color:#fff}
+  .f-bx{width:26px;height:26px;border-radius:7px;border:2.5px solid currentColor;display:inline-flex;align-items:center;justify-content:center;flex:0 0 26px;font-size:17px;line-height:1}
+  .f-tit{font-weight:800;font-size:16px;margin:16px 0 8px;color:var(--fc)}
+  .f-ops{display:flex;flex-wrap:wrap;gap:8px}
+  .f-op{display:flex;align-items:center;gap:8px;min-height:50px;padding:8px 14px;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--tx);font-size:16px;font-weight:600}
+  .f-op .f-bx{color:var(--line)}.f-op.on{border-color:var(--fc)}.f-op.on .f-bx{background:var(--fc);border-color:var(--fc);color:#fff}
   .filtros{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.filtros select{flex:1;min-width:140px;margin:0;font-size:15px;padding-left:10px;padding-right:6px}
   select.filtro-sel{margin:8px 0}
   .porti .porti-r{border-top:1px solid var(--line);padding-top:10px;margin-top:10px;line-height:1.45}
@@ -425,7 +438,7 @@
 /* ====== Conexión con tu hoja de Google (Apps Script) ======
    Si algún día cambias el enlace de Apps Script, cámbialo solo aquí. */
 var API_URL = 'https://script.google.com/macros/s/AKfycbxJx7SON8zk1Cg_Kz1qXxUC-HbdBosEfj27PFDOpbeavj2bDZT6XF52Gx-NRSSadoPF/exec';
-var VERSION = '4.55';
+var VERSION = '4.56';
 
 function llamarApi(accion, rec){
   var ctrl = ('AbortController' in window) ? new AbortController() : null;
@@ -554,6 +567,7 @@ var ICON={
  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',
  refresh:'<path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/>',
  paper:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/>',
+ filtro:'<path d="M4 5h16l-6 8v6l-4-2v-4z"/>',
  chev:'<path d="M9 5l7 7-7 7"/>', back:'<path d="M15 5l-7 7 7 7"/>', down:'<path d="M5 9l7 7 7-7"/>', megafono:'<path d="M3 10v4a1 1 0 0 0 1 1h3l6 4V5L7 9H4a1 1 0 0 0-1 1z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19.5 5.5a9 9 0 0 1 0 13"/>',
  check:'<path d="M4 12l5 5L20 6"/>', plus:'<path d="M12 5v14M5 12h14"/>', minus:'<path d="M5 12h14"/>',
  pkg:'<path d="M4 8h16v12H4z"/><path d="M2 4h20v4H2zM10 12h4"/>',
@@ -1535,16 +1549,10 @@ function verLote(i){
   if(esAdmin()) h+='<button class="big b2" onclick="historiaLote('+i+')">'+ic('clock',26)+'<span>Historia del lote<small>Todo lo que se le hizo, por día</small></span></button>';
   pantalla(h);
 }
-/* Filtros de la lista de lotes: modelo, pedido y solo atrasados */
+/* Filtros de la lista de lotes: botón Filtros con casillas (v4.56) y solo atrasados */
 function filtrosLotes(){
-  var ms=[], ocs=[], atr=0;
-  S.datos.lotes.forEach(function(l){ if(ms.indexOf(l.modelo)<0) ms.push(l.modelo); if(ocs.indexOf(l.oc)<0) ocs.push(l.oc); if(l.estado==='Atrasado') atr++; });
-  if(S.fModeloL && ms.indexOf(S.fModeloL)<0) S.fModeloL=''; if(S.fOcL && ocs.indexOf(S.fOcL)<0) S.fOcL='';
-  var h='';
-  if(ms.length>1 || ocs.length>1){
-    h+='<div class="filtros">'+(ms.length>1?'<select id="fModeloL" aria-label="Filtrar por modelo" onchange="S.fModeloL=this.value;filtrarLotes($(\'busca\').value)"><option value="">Todos los modelos</option>'+ms.sort().map(function(m){ return '<option'+(S.fModeloL===m?' selected':'')+'>'+esc(m)+'</option>'; }).join('')+'</select>':'')+
-      (ocs.length>1?'<select id="fOcL" aria-label="Filtrar por pedido" onchange="S.fOcL=this.value;filtrarLotes($(\'busca\').value)"><option value="">Todos los pedidos</option>'+ocs.map(function(o){ return '<option'+(S.fOcL===o?' selected':'')+'>'+esc(o)+'</option>'; }).join('')+'</select>':'')+'</div>';
-  }
+  var atr=0; S.datos.lotes.forEach(function(l){ if(l.estado==='Atrasado') atr++; });
+  var h=filtrosBoton('lotes', opsLotes(S.datos.lotes), function(){ filtrarLotes($('busca')?$('busca').value:''); });
   if(atr) h+='<div class="chips"><button class="chip'+(S.fAtrL?' on':'')+'" id="fAtrL" onclick="S.fAtrL=!S.fAtrL;this.className=\'chip\'+(S.fAtrL?\' on\':\'\');filtrarLotes($(\'busca\').value)">'+dot('rojo')+' Solo atrasados ('+atr+')</button></div>';
   return h;
 }
@@ -1567,8 +1575,7 @@ function filtrarLotes(f){
   var grupos={}, orden=[], h='', arriba=[];
   S.datos.lotes.forEach(function(l,i){
     var t=norm(l.folio+' '+l.modelo+' '+l.color+' '+l.oc); if(f.length && !f.every(function(w){ return t.indexOf(w)>=0; })) return;
-    if(S.fModeloL && l.modelo!==S.fModeloL) return;
-    if(S.fOcL && l.oc!==S.fOcL) return;
+    if(!pasaLoteFiltro('lotes',l)) return;
     if(S.fAtrL && l.estado!=='Atrasado') return;
     /* Pendientes = a mi área le falta algo en ese lote; Terminados = mi área ya hizo todas sus fases */
     if(miArea()!=='Todas' && (avanceLote(l)[miArea()]>=1) !== !!S.verListos) return;
@@ -2577,14 +2584,83 @@ function silTile(modelo,color,px){ return '<span class="sil">'+silueta(modelo,co
 function norm(t){ return String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''); }
 /* items: [{val, titulo, sub, nivel:[color,icono,texto], queda}] */
 function buscador(id, placeholder, items){
-  S.pick=S.pick||{}; S.pick[id]={items:items, sel:null, todos:false, fNivel:'', fGrupo:''};
+  S.pick=S.pick||{}; S.pick[id]={id:id, items:items, sel:null, todos:false, fNivel:'', fGrupo:''};
   return '<div id="'+id+'_buscar"><input type="text" id="'+id+'_q" placeholder="'+esc(placeholder)+'" oninput="pintarOpciones(\''+id+'\')" autocomplete="off">'+
          filtrosBuscador(id,items)+
          '<div id="'+id+'_res" style="margin-top:8px"></div>'+
          '<button class="link" id="'+id+'_todos" onclick="verTodos(\''+id+'\')">Ver toda la lista ▾</button></div>'+
          '<div id="'+id+'_sel"></div>';
 }
-/* Filtros del buscador: por semáforo (si la lista lo tiene) y por modelo (si hay varios) */
+/* ---------- filtros con casillas (v4.56): se elige por qué filtrar y luego las opciones ---------- */
+var FCATS=[['Tipo','#5F5E5A'],['Fecha','#3B6D11'],['Persona','#0C447C'],['Pedido','#534AB7'],['Semana','#0F6E56'],['Modelo','#185FA5'],['Color','#993556'],['Pieza','#854F0B'],['Proceso','#993C1D']];
+function fCol(c){ for(var i=0;i<FCATS.length;i++) if(FCATS[i][0]===c) return FCATS[i][1]; return '#5F5E5A'; }
+function filt(ctx){ S.filt=S.filt||{}; return S.filt[ctx]=S.filt[ctx]||{on:{},sel:{}}; }
+function filtSel(ctx,c){ var f=filt(ctx); if(!f.on[c]) return null; var k=Object.keys(f.sel[c]||{}); return k.length?k:null; }
+function filtCuenta(ctx){ var n=0; FCATS.forEach(function(c){ var s=filtSel(ctx,c[0]); if(s) n+=s.length; }); return n; }
+function filtPasa(ctx,c,v){ var s=filtSel(ctx,c); if(!s) return true; v=[].concat(v==null?[]:v).map(String); return v.some(function(x){ return s.indexOf(x)>=0; }); }
+/* ops: {Categoría:[valor o [valor,etiqueta]]}; solo salen categorías con 2 o más opciones */
+function filtrosBoton(ctx,ops,cb){
+  S.filtOps=S.filtOps||{}; var o={};
+  FCATS.forEach(function(c){ var l=(ops[c[0]]||[]).map(function(x){ return [].concat(x).length>1?[String(x[0]),String(x[1])]:[String(x),String(x)]; });
+    if(l.length>1 || filtSel(ctx,c[0])) o[c[0]]=l; });
+  S.filtOps[ctx]={ops:o, cb:cb};
+  if(!Object.keys(o).length) return '';
+  return '<button class="f-btn'+(filtCuenta(ctx)?' on':'')+'" id="'+ctx+'_fb" onclick="abrirFiltros(\''+ctx+'\')">'+ic('filtro',22)+'Filtros<span id="'+ctx+'_fn">'+(filtCuenta(ctx)?' <i>'+filtCuenta(ctx)+'</i>':'')+'</span></button><div class="f-chips" id="'+ctx+'_fc">'+filtChips(ctx)+'</div>';
+}
+function filtEtiq(ctx,c,v){ var l=((S.filtOps[ctx]||{}).ops||{})[c]||[]; for(var i=0;i<l.length;i++) if(l[i][0]===v) return l[i][1]; return v; }
+function filtChips(ctx){
+  var h='', L=[]; FCATS.forEach(function(c){ (filtSel(ctx,c[0])||[]).forEach(function(v){ L.push([c[0],v]); }); });
+  (S.filtChipsL=S.filtChipsL||{})[ctx]=L;
+  L.forEach(function(x,k){ h+='<button class="f-chip" style="--fc:'+fCol(x[0])+'" aria-label="Quitar filtro '+esc(filtEtiq(ctx,x[0],x[1]))+'" onclick="filtQuitarChip(\''+ctx+'\','+k+')">'+esc(filtEtiq(ctx,x[0],x[1]))+'<b>×</b></button>'; });
+  return h;
+}
+function filtRefrescar(ctx){
+  var n=filtCuenta(ctx), b=$(ctx+'_fb'); if(b){ b.className='f-btn'+(n?' on':''); $(ctx+'_fn').innerHTML=n?' <i>'+n+'</i>':''; }
+  if($(ctx+'_fc')) $(ctx+'_fc').innerHTML=filtChips(ctx);
+  var o=S.filtOps&&S.filtOps[ctx]; if(o&&o.cb) o.cb();
+}
+function filtQuitarChip(ctx,k){ var x=S.filtChipsL[ctx][k], f=filt(ctx); if(x && f.sel[x[0]]) delete f.sel[x[0]][x[1]]; filtRefrescar(ctx); }
+function abrirFiltros(ctx){
+  var m=document.createElement('div'); m.className='modal'; m.id='modal'; S.filtCtx=ctx;
+  document.body.appendChild(m); pintarFiltros(); prepModal(m);
+  m.addEventListener('keydown',function(e){ if(e.key==='Escape') filtListo(); });
+}
+function pintarFiltros(){
+  var ctx=S.filtCtx, f=filt(ctx), O=S.filtOps[ctx].ops, m=$('modal'); if(!m) return;
+  var c0=m.querySelector('.caja'), top=c0?c0.scrollTop:0;
+  var cats=FCATS.filter(function(c){ return O[c[0]]; });
+  var h='<div class="caja"><h3>¿Por qué quieres filtrar?</h3><p class="sub" style="margin:0">Marca las casillas que quieras</p><div class="f-cats">'+
+    cats.map(function(c){ var on=!!f.on[c[0]]; return '<button class="f-cat'+(on?' on':'')+'" style="--fc:'+c[1]+'" aria-pressed="'+on+'" onclick="filtCat(\''+c[0]+'\')"><span class="f-bx">'+(on?'✓':'')+'</span>'+c[0]+'</button>'; }).join('')+'</div>';
+  cats.forEach(function(c){ if(!f.on[c[0]]) return; var s=f.sel[c[0]]||{};
+    h+='<div class="f-tit" style="--fc:'+c[1]+'">'+c[0]+'</div><div class="f-ops">'+O[c[0]].map(function(x,i){ var on=!!s[x[0]];
+      return '<button class="f-op'+(on?' on':'')+'" style="--fc:'+c[1]+'" aria-pressed="'+on+'" onclick="filtOp(\''+c[0]+'\','+i+')"><span class="f-bx">'+(on?'✓':'')+'</span>'+esc(x[1])+'</button>'; }).join('')+'</div>'; });
+  h+='<div class="btnrow" style="flex-direction:column;margin-top:18px"><button class="b3" id="fListo" onclick="filtListo()">'+ic('check',22,0,3)+'Ver resultados</button><button class="b2" onclick="filtQuitarTodos()">Quitar todos</button></div></div>';
+  m.innerHTML=h; var c1=m.querySelector('.caja'); if(c1) c1.scrollTop=top;
+}
+function filtCat(c){ var f=filt(S.filtCtx); f.on[c]=!f.on[c]; if(!f.on[c]) delete f.sel[c]; pintarFiltros(); }
+function filtOp(c,i){ var f=filt(S.filtCtx), v=S.filtOps[S.filtCtx].ops[c][i][0]; f.sel[c]=f.sel[c]||{}; if(f.sel[c][v]) delete f.sel[c][v]; else f.sel[c][v]=1; pintarFiltros(); }
+function filtCerrar(){ var m=$('modal'); if(m) m.parentNode.removeChild(m); }
+function filtListo(){ filtCerrar(); filtRefrescar(S.filtCtx); }
+function filtQuitarTodos(){ S.filt[S.filtCtx]={on:{},sel:{}}; filtCerrar(); filtRefrescar(S.filtCtx); }
+/* Lotes: piezas que lleva y en qué proceso (área) va cada una */
+function piezasDeLote(l){ return PIEZAS.filter(function(p){ return p[0]!=='Techo' || l.techo; }).map(function(p){ return p[0]; }); }
+function procesoDe(l,p){ var f=String((l.av||{})[p]||''); if(!f || f==='—') return 'Sin iniciar'; if(f==='No aplica') return null; return areaDeFase(p,f)||null; }
+function opsLotes(ls){
+  var o={Pedido:[],Semana:[],Modelo:[],Color:[],Pieza:[],Proceso:[]}, ad=function(c,v,l){ if(v==null||v===''||v==='—') return; v=String(v); if(!o[c].some(function(x){ return x[0]===v; })) o[c].push([v,l||v]); };
+  ls.forEach(function(l){ if(l.oc!=='ADELANTO') ad('Pedido',l.oc); if(l.semana!=='' && l.oc!=='ADELANTO') ad('Semana',l.semana,'Semana '+l.semana); ad('Modelo',l.modelo); ad('Color',l.color);
+    piezasDeLote(l).forEach(function(p){ ad('Pieza',p,(({Wakal:'Huacal'})[p]||p)); ad('Proceso',procesoDe(l,p)); }); });
+  o.Semana.sort(function(a,b){ return Number(a[0])-Number(b[0]); }); o.Modelo.sort(); o.Color.sort();
+  var ar=[]; (S.datos.areasFases||[]).forEach(function(e){ if(ar.indexOf(e.area)<0) ar.push(e.area); });
+  o.Proceso.sort(function(a,b){ var x=a[0]==='Sin iniciar'?-1:ar.indexOf(a[0]), y=b[0]==='Sin iniciar'?-1:ar.indexOf(b[0]); return x-y; });
+  return o;
+}
+function pasaLoteFiltro(ctx,l){
+  if(!filtPasa(ctx,'Modelo',l.modelo) || !filtPasa(ctx,'Color',l.color) || !filtPasa(ctx,'Pedido',l.oc) || !filtPasa(ctx,'Semana',String(l.semana))) return false;
+  var sp=filtSel(ctx,'Pieza'), sr=filtSel(ctx,'Proceso'); if(!sp && !sr) return true;
+  return piezasDeLote(l).some(function(p){ return (!sp || sp.indexOf(p)>=0) && (!sr || sr.indexOf(String(procesoDe(l,p)))>=0); });
+}
+function esListaLotes(items){ return items.length>0 && items.every(function(x){ return x.val && x.val.folio; }); }
+/* Filtros del buscador: por semáforo (si la lista lo tiene) y con casillas (modelo, color, pedido…) */
 function filtrosBuscador(id,items){
   var nv={}, gr=[], h='';
   items.forEach(function(x){ if(x.nivel) nv[x.nivel[0]]=(nv[x.nivel[0]]||0)+1; if(x.grupo && gr.indexOf(x.grupo)<0) gr.push(x.grupo); });
@@ -2593,11 +2669,10 @@ function filtrosBuscador(id,items){
     h+='<div class="chips" role="group" aria-label="Filtrar por semáforo"><button class="chip on" id="'+id+'_fn_" onclick="filtroNivel(\''+id+'\',\'\')">Todos</button>'+
       colores.map(function(c){ var t=items.filter(function(x){ return x.nivel&&x.nivel[0]===c; })[0].nivel; return '<button class="chip" id="'+id+'_fn_'+c+'" onclick="filtroNivel(\''+id+'\',\''+c+'\')">'+t[1]+' '+esc(t[2])+' ('+nv[c]+')</button>'; }).join('')+'</div>';
   }
-  if(gr.length>1){
-    gr.sort();
-    h+='<select id="'+id+'_fg" class="filtro-sel" aria-label="Filtrar por modelo" onchange="S.pick[\''+id+'\'].fGrupo=this.value;pintarOpciones(\''+id+'\')"><option value="">Todos los modelos</option>'+
-      gr.map(function(g){ return '<option>'+esc(g)+'</option>'; }).join('')+'</select>';
-  }
+  if(S.filt) delete S.filt['b_'+id];
+  var cb=function(){ pintarOpciones(id); };
+  if(esListaLotes(items)) h+=filtrosBoton('b_'+id, opsLotes(items.map(function(x){ return x.val; })), cb);
+  else if(gr.length>1) h+=filtrosBoton('b_'+id, {Modelo:gr.sort()}, cb);
   return h;
 }
 function filtroNivel(id,c){
@@ -2605,14 +2680,18 @@ function filtroNivel(id,c){
   ['','rojo','amarillo','verde'].forEach(function(k){ var b=$(id+'_fn_'+k); if(b) b.className='chip'+(k===c?' on':''); });
   pintarOpciones(id);
 }
-function pasaFiltro(P,x){ return (!P.fNivel || (x.nivel&&x.nivel[0]===P.fNivel)) && (!P.fGrupo || x.grupo===P.fGrupo); }
+function pasaFiltro(P,x){
+  if(P.fNivel && !(x.nivel&&x.nivel[0]===P.fNivel)) return false;
+  var ctx='b_'+P.id; if(!filtCuenta(ctx)) return true;
+  return (x.val && x.val.folio) ? pasaLoteFiltro(ctx,x.val) : filtPasa(ctx,'Modelo',x.grupo);
+}
 function opcionHtml(id,x,i){
   var n=x.nivel;
   var cuerpo='<b>'+(n?n[1]+' ':'')+esc(x.titulo)+'</b>'+(x.sub?'<span>'+esc(x.sub)+'</span>':'');
   return '<button class="lote opc'+(n?' n-'+n[0]:'')+'" onclick="elegir(\''+id+'\','+i+')">'+(x.sil?'<div class="opc-sil">'+x.sil+'<div>'+cuerpo+'</div></div>':cuerpo)+'</button>';
 }
 function pintarOpciones(id){
-  var P=S.pick[id], q=norm($(id+'_q').value).split(/\s+/).filter(Boolean), h='', n=0, filtro=!!(P.fNivel||P.fGrupo);
+  var P=S.pick[id], q=norm($(id+'_q').value).split(/\s+/).filter(Boolean), h='', n=0, filtro=!!(P.fNivel||filtCuenta('b_'+id));
   if(q.length){
     P.items.forEach(function(x,i){ if(!pasaFiltro(P,x)) return; var t=norm(x.titulo+' '+(x.sub||'')+' '+(x.extra||'')+' '+(x.grupo||'')); if(q.every(function(w){return t.indexOf(w)>=0;})){ if(n<8) h+=opcionHtml(id,x,i); n++; } });
     if(!n) h='<div class="card">No encontré nada con ese nombre'+(filtro?' con ese filtro':'')+'. Toca <b>Ver toda la lista</b>.</div>';
@@ -3026,30 +3105,37 @@ function ddmm(d){ return ('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).
 /* Filtros de registros: buscar texto, tipo, día y (encargado) de quién */
 function pintarRegs(){
   var el=$('regsSrv'); if(!el) return; var rs=S.regs||[], h='';
-  S.fTipo=S.fTipo||''; S.fDia=S.fDia||''; S.fTexto=S.fTexto||'';
+  S.fTexto=S.fTexto||'';
   if(rs.length>3){
     h+='<input type="text" id="fTextoR" placeholder="Buscar: lote, modelo, pieza, fase…" aria-label="Buscar en los registros" value="'+esc(S.fTexto)+'" oninput="S.fTexto=this.value;pintarListaRegs()" autocomplete="off">';
-    var tipos={}; rs.forEach(function(r){ tipos[r.tipo]=(tipos[r.tipo]||0)+1; });
-    var ks=Object.keys(tipos);
-    if(ks.length>1) h+='<div class="chips" role="group" aria-label="Filtrar por tipo"><button class="chip'+(S.fTipo?'':' on')+'" onclick="S.fTipo=\'\';pintarRegs()">Todos ('+rs.length+')</button>'+
-      ks.map(function(k){ return '<button class="chip'+(S.fTipo===k?' on':'')+'" onclick="S.fTipo=\''+k+'\';pintarRegs()">'+esc(TIPO_NOM[k]||k)+' ('+tipos[k]+')</button>'; }).join('')+'</div>';
-  }
-  if(esAdmin()){
-    var ns=[], dias=[]; rs.forEach(function(r){ if(ns.indexOf(r.nombre)<0) ns.push(r.nombre); var d=diaDe(r); if(d && dias.indexOf(d)<0) dias.push(d); });
-    var hoy=ddmm(new Date()), ayer=ddmm(new Date(Date.now()-86400000));
-    h+='<div class="filtros"><select id="fquienR" aria-label="De quién" onchange="S.fRegs=this.value;pintarListaRegs()"><option value="">Todas las personas</option>'+ns.map(function(n){ return '<option'+(S.fRegs===n?' selected':'')+'>'+esc(n)+'</option>'; }).join('')+'</select>'+
-      (dias.length>1?'<select id="fdiaR" aria-label="Qué día" onchange="S.fDia=this.value;pintarListaRegs()"><option value="">Todos los días</option>'+dias.map(function(d){ return '<option value="'+d+'"'+(S.fDia===d?' selected':'')+'>'+(d===hoy?'Hoy':d===ayer?'Ayer':d)+'</option>'; }).join('')+'</select>':'')+'</div>';
+    h+=filtrosBoton('regs', opsRegs(rs), pintarListaRegs);
   }
   h+='<div id="regsLista"></div>';
   el.innerHTML=h; pintarListaRegs();
+}
+/* Datos de cada registro para los filtros: modelo, pieza y proceso salen del lote y del texto */
+function piezaDeReg(r){ var t=' · '+String(r.texto||'')+' · '; for(var i=0;i<PIEZAS.length;i++) if(t.indexOf(' · '+PIEZAS[i][1]+' · ')>=0 || t.indexOf(' · '+PIEZAS[i][0]+' · ')>=0) return PIEZAS[i][0]; return ''; }
+function procesoDeReg(r){
+  if(r.tipo==='empacado') return 'Empacado';
+  var p=piezaDeReg(r), seg=String(r.texto||'').split(' · ').map(function(x){ return x.trim(); });
+  var e=(S.datos.areasFases||[]).filter(function(e){ return (!p || e.pieza===p) && seg.indexOf(nomFase(e.fase))>=0; })[0];
+  return e?e.area:'';
+}
+function modeloDeReg(r){ var f=folioDeReg(r); return f?infoFolio(f).modelo||'':''; }
+function opsRegs(rs){
+  var o={Tipo:[],Fecha:[],Persona:[],Modelo:[],Pieza:[],Proceso:[]}, hoy=ddmm(new Date()), ayer=ddmm(new Date(Date.now()-86400000));
+  var ad=function(c,v,l){ if(!v) return; v=String(v); if(!o[c].some(function(x){ return x[0]===v; })) o[c].push([v,l||v]); };
+  rs.forEach(function(r){ ad('Tipo',r.tipo,TIPO_NOM[r.tipo]||r.tipo); var d=diaDe(r); ad('Fecha',d,d===hoy?'Hoy':d===ayer?'Ayer':d);
+    if(esAdmin()) ad('Persona',r.nombre); ad('Modelo',modeloDeReg(r)); var p=piezaDeReg(r); ad('Pieza',p,(({Wakal:'Huacal'})[p]||p)); ad('Proceso',procesoDeReg(r)); });
+  o.Persona.sort(); o.Modelo.sort();
+  return o;
 }
 function pintarListaRegs(){
   var el=$('regsLista'); if(!el) return; var rs=S.regs||[], h='', total=rs.length;
   var q=norm(S.fTexto||'').split(/\s+/).filter(Boolean);
   rs=rs.filter(function(r){
-    if(S.fTipo && r.tipo!==S.fTipo) return false;
-    if(esAdmin() && S.fRegs && r.nombre!==S.fRegs) return false;
-    if(esAdmin() && S.fDia && diaDe(r)!==S.fDia) return false;
+    if(!filtPasa('regs','Tipo',r.tipo) || !filtPasa('regs','Fecha',diaDe(r)) || !filtPasa('regs','Persona',r.nombre)) return false;
+    if(filtCuenta('regs') && (!filtPasa('regs','Modelo',modeloDeReg(r)) || !filtPasa('regs','Pieza',piezaDeReg(r)) || !filtPasa('regs','Proceso',procesoDeReg(r)))) return false;
     if(q.length){ var t=norm(r.texto+' '+r.nombre+' '+(r.por||'')); if(!q.every(function(w){ return t.indexOf(w)>=0; })) return false; }
     return true;
   });
