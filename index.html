@@ -414,7 +414,7 @@
 /* ====== Conexión con tu hoja de Google (Apps Script) ======
    Si algún día cambias el enlace de Apps Script, cámbialo solo aquí. */
 var API_URL = 'https://script.google.com/macros/s/AKfycbxJx7SON8zk1Cg_Kz1qXxUC-HbdBosEfj27PFDOpbeavj2bDZT6XF52Gx-NRSSadoPF/exec';
-var VERSION = '4.49';
+var VERSION = '4.50';
 
 function llamarApi(accion, rec){
   var ctrl = ('AbortController' in window) ? new AbortController() : null;
@@ -844,7 +844,7 @@ function quienHtml(){
 
 /* Versión MÍNIMA de Code.gs con la que esta app funciona completa. Si el servidor es más viejo, se le avisa al encargado.
    (Solo se sube cuando la app de verdad necesita algo nuevo del servidor.) */
-var SERVIDOR_ESPERADO='4.35';
+var SERVIDOR_ESPERADO='4.36';
 function versionMenor(a,b){ a=String(a||'0').split('.'); b=String(b).split('.'); for(var i=0;i<Math.max(a.length,b.length);i++){ var x=Number(a[i]||0), y=Number(b[i]||0); if(x!==y) return x<y; } return false; }
 function servidorViejoHtml(){
   if(!esAdmin() || !S.datos || !versionMenor(S.datos.version, SERVIDOR_ESPERADO)) return '';
@@ -3049,7 +3049,7 @@ function produccion(mover){
   S.prodDatos=null;
   google.script.run
     .withSuccessHandler(function(d){ if(d.desde!==S.prodSem) return; /* respuesta de otra semana (tocaron las flechas rápido) */ S.prodDatos=d; pintarProd(); })
-    .withFailureHandler(function(err){ if($('prodSrv')) $('prodSrv').innerHTML='<div class="card">Se necesita internet para esto.<br><small>'+errTxt(err)+'</small></div>'; })
+    .withFailureHandler(function(err){ if($('prodSrv')) $('prodSrv').innerHTML='<div class="card">No se pudo cargar.<br><small>'+errTxt(err)+'</small></div>'; })
     .produccion({ nombre:S.nombre, firma:S.firma, desde:S.prodSem });
 }
 function prodTile(n,area,txt){ return '<div class="pr-t" style="border-color:'+(COLOR_AREA[area]||'var(--line)')+'"><b>'+n+'</b><span style="color:'+(COLOR_AREA[area]||'var(--tx)')+'">'+txt+'</span></div>'; }
@@ -3085,7 +3085,7 @@ function historiaLote(i){
     '<div class="pr-mod">'+silTile(l.modelo,l.color,56)+'<div><b>'+esc(corto(l.folio))+'</b><br><small class="sub">'+l.cantidad+' piezas'+(l.oc?' · '+esc(l.oc):'')+'</small></div></div><div id="histSrv"><p class="sub">Cargando…</p></div>');
   google.script.run
     .withSuccessHandler(function(d){ if($('histSrv')) $('histSrv').innerHTML=historiaHtml(d.filas||[]); })
-    .withFailureHandler(function(err){ if($('histSrv')) $('histSrv').innerHTML='<div class="card">Se necesita internet para esto.<br><small>'+errTxt(err)+'</small></div>'; })
+    .withFailureHandler(function(err){ if($('histSrv')) $('histSrv').innerHTML='<div class="card">No se pudo cargar.<br><small>'+errTxt(err)+'</small></div>'; })
     .historia({ nombre:S.nombre, firma:S.firma, folio:l.folio });
 }
 var DIAS_SEM=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
