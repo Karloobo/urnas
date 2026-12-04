@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Urnas · Escritorio</title>
+<link rel="icon" href="../icon-192.png">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  :root{--bg:#f4f3ef;--card:#fff;--chip:#efede6;--tx:#22211f;--mu:#6b6a65;--line:#dedcd4;
+    --azul:#378ADD;--verde:#1D9E75;--nar:#BA7517;--rojo:#E24B4A;--mor:#7F77DD;--rosa:#D4537E;
+    --okbg:#E1F5EE;--oktx:#085041;--wbg:#FAEEDA;--wtx:#633806;--rbg:#FCEBEB;--rtx:#791F1F;--abg:#E6F1FB;--atx:#0C447C}
+  @media (prefers-color-scheme: dark){:root{--bg:#161615;--card:#1f1f1e;--chip:#2a2a28;--tx:#ecebe6;--mu:#a5a39b;--line:#3a3936;
+    --okbg:#0f3a2e;--oktx:#9FE1CB;--wbg:#3f2c0c;--wtx:#FAC775;--rbg:#4a1b1b;--rtx:#F7C1C1;--abg:#0c2d4f;--atx:#B5D4F4}}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:16px;background:var(--bg);color:var(--tx)}
+  button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--tx);border-radius:10px;padding:8px 14px}
+  button:hover{border-color:var(--mu)}
+  input,select{font:inherit;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--tx)}
+  .app{display:grid;grid-template-columns:230px minmax(0,1fr);min-height:100vh}
+  nav{background:var(--card);border-right:1px solid var(--line);padding:18px 14px;display:flex;flex-direction:column;gap:8px;position:sticky;top:0;height:100vh}
+  nav h1{font-size:22px;margin:0 0 2px;letter-spacing:1px}
+  nav .quien{color:var(--mu);font-size:14px;margin-bottom:12px}
+  nav .ir{display:flex;align-items:center;gap:12px;text-align:left;font-size:17px;font-weight:600;padding:13px 14px;border-radius:12px;border:2px solid transparent;background:transparent}
+  nav .ir .pt{width:14px;height:14px;border-radius:4px;flex:none}
+  nav .ir.on{border-color:var(--tx);background:var(--chip)}
+  nav .abajo{margin-top:auto;display:flex;flex-direction:column;gap:8px}
+  nav .ver{font-size:13px;color:var(--mu);text-align:center}
+  main{padding:22px 28px 60px;max-width:1400px}
+  h2{font-size:26px;margin:0 0 4px}
+  .sub{color:var(--mu);margin:0 0 18px}
+  .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:18px}
+  .tile{background:var(--card);border:3px solid var(--line);border-radius:16px;padding:16px;text-align:center}
+  .tile b{display:block;font-size:40px;line-height:1.1}
+  .tile span{font-size:16px;color:var(--mu)}
+  .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(440px,1fr));gap:16px;margin-bottom:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-bottom:16px}
+  .card h3{margin:0;font-size:19px}
+  .cab{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .seg button{border:0;border-radius:0;padding:7px 14px;background:var(--card)}
+  .seg button.on{background:var(--tx);color:var(--card)}
+  .lienzo{position:relative;height:320px}
+  table{width:100%;border-collapse:collapse;font-size:15px}
+  th{text-align:left;color:var(--mu);font-weight:600;padding:9px 8px;border-bottom:2px solid var(--line);cursor:pointer;white-space:nowrap;user-select:none}
+  td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+  tr.clic{cursor:pointer} tr.clic:hover td{background:var(--chip)}
+  .num{text-align:right;font-variant-numeric:tabular-nums}
+  .tabla-env{overflow:auto;max-height:640px}
+  .pill{display:inline-block;padding:3px 10px;border-radius:20px;font-size:14px;font-weight:600;white-space:nowrap}
+  .p-ok{background:var(--okbg);color:var(--oktx)} .p-w{background:var(--wbg);color:var(--wtx)} .p-r{background:var(--rbg);color:var(--rtx)} .p-a{background:var(--abg);color:var(--atx)} .p-n{background:var(--chip);color:var(--mu)}
+  .barra{height:22px;background:var(--chip);border-radius:11px;overflow:hidden}
+  .barra i{display:block;height:100%;background:var(--verde)}
+  .ped{display:grid;grid-template-columns:110px minmax(0,1fr) 230px;gap:14px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+  .ped:first-of-type{border-top:0}
+  .filtros{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+  .filtros input[type=text]{min-width:280px}
+  .vacio{color:var(--mu);padding:16px 0}
+  .err{background:var(--rbg);color:var(--rtx);border-radius:12px;padding:12px 14px;margin-bottom:14px}
+  .velo{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-start;justify-content:center;padding:40px 20px;overflow:auto;z-index:10}
+  .modal{background:var(--card);border-radius:18px;padding:20px 22px;max-width:980px;width:100%}
+  /* entrar */
+  .entrar{max-width:760px;margin:60px auto;padding:0 20px}
+  .nombres{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;margin:18px 0}
+  .nombres button{min-height:80px;font-size:19px;font-weight:700;border-radius:16px;border:3px solid var(--line)}
+  .nombres button.on{border-color:var(--azul);background:var(--abg);color:var(--atx)}
+  .pin{display:flex;gap:12px;align-items:center}
+  .pin input{font-size:26px;width:170px;letter-spacing:10px;text-align:center}
+  .pin button{font-size:19px;font-weight:700;padding:12px 26px;background:var(--verde);color:#fff;border-color:var(--verde)}
+  .cargando{color:var(--mu);padding:30px 0;font-size:18px}
+  @media (max-width:900px){.app{grid-template-columns:1fr} nav{position:static;height:auto;flex-direction:row;flex-wrap:wrap} nav .abajo{margin:0}}
+</style>
+</head>
+<body>
+<div id="raiz"><p class="cargando" style="padding:30px">Cargando…</p></div>
+<script>
+/* ====== Panel de escritorio (solo el encargado) ======
+   Usa el mismo servidor de Apps Script que la app del celular. Parte 1: ver y gráficas. */
+var API_URL = 'https://script.google.com/macros/s/AKfycbxJx7SON8zk1Cg_Kz1qXxUC-HbdBosEfj27PFDOpbeavj2bDZT6XF52Gx-NRSSadoPF/exec';
+var VERSION_ESC = '1.0';
+var COLORES = ['#378ADD','#1D9E75','#BA7517','#D4537E','#7F77DD','#D85A30','#639922','#888780','#E24B4A','#5DCAA5'];
+var SECCIONES = [['inicio','Inicio','#1D9E75'],['lotes','Lotes','#378ADD'],['produccion','Producción','#7F77DD'],['piezas','Piezas y corte','#BA7517'],['almacen','Almacén','#D4537E'],['registros','Registros','#888780']];
+var E = { nombre:'', firma:'', datos:null, sec:'inicio', graficas:{}, prodSemana:null, almArea:'Pintura', filtros:{}, orden:{} };
+
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function $(id){ return document.getElementById(id); }
+function corto(f){ return String(f||'').replace(/\s*\([^)]*\)\s*$/,''); }
+function nomFase(f){ return String(f||'').replace(/^\s*\d+\s*-\s*/,''); }
+function ymd(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function lunes(d){ var x=new Date(d.getFullYear(),d.getMonth(),d.getDate()); x.setDate(x.getDate()-((x.getDay()+6)%7)); return x; }
+function fechaCorta(s){ if(!s) return '—'; var p=String(s).split('-'); if(p.length<3) return s; var m=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic']; return (+p[2])+' '+m[+p[1]-1]; }
+function guardarLocal(k,v){ try{ localStorage.setItem('esc_'+k, JSON.stringify(v)); }catch(e){} }
+function leerLocal(k,def){ try{ var v=localStorage.getItem('esc_'+k); return v==null?def:JSON.parse(v); }catch(e){ return def; } }
+
+/* ---------- conexión ---------- */
+function api(accion, rec){
+  var ctrl = ('AbortController' in window) ? new AbortController() : null;
+  var t = setTimeout(function(){ if(ctrl) ctrl.abort(); }, 45000);
+  return fetch(API_URL, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({accion:accion, rec:rec||{}}), signal: ctrl&&ctrl.signal})
+    .then(function(r){ return r.text(); })
+    .then(function(txt){ clearTimeout(t); var j; try{ j=JSON.parse(txt); }catch(e){ throw new Error('El servidor no respondió bien. Revisa tu internet.'); }
+      if(!j.ok) throw new Error(j.error||'Error desconocido'); return j; },
+      function(err){ clearTimeout(t); throw new Error('No hay conexión con el servidor ('+(err&&err.message||err)+')'); });
+}
+function conFirma(rec){ rec=rec||{}; rec.nombre=E.nombre; rec.firma=E.firma; return rec; }
+
+/* ---------- entrar ---------- */
+function inicio(){
+  var s=leerLocal('sesion',null);
+  if(s && s.nombre && s.firma){ E.nombre=s.nombre; E.firma=s.firma; return cargar(); }
+  pantallaEntrar();
+}
+function pantallaEntrar(msg){
+  $('raiz').innerHTML='<div class="entrar"><h2>Urnas · Escritorio</h2><p class="sub">Solo para el encargado. Toca tu nombre y escribe tu contraseña de 4 números.</p>'+
+    (msg?'<div class="err">'+esc(msg)+'</div>':'')+'<div id="nombres" class="nombres"><p class="cargando">Cargando nombres…</p></div>'+
+    '<div class="pin"><input id="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••" aria-label="Contraseña" onkeydown="if(event.key===\'Enter\')entrar()"><button onclick="entrar()">Entrar</button></div></div>';
+  api('datos',{firma:''}).then(function(j){
+    var n=(j.datos&&j.datos.conClave)||[];
+    $('nombres').innerHTML=n.map(function(x){ return '<button onclick="elegirNombre(this)" data-n="'+esc(x)+'">'+esc(x)+'</button>'; }).join('')||'<p class="vacio">No hay nombres.</p>';
+  }, function(e){ $('nombres').innerHTML='<div class="err">'+esc(e.message)+'</div>'; });
+}
+function elegirNombre(b){ [].forEach.call(document.querySelectorAll('.nombres button'),function(x){ x.classList.remove('on'); }); b.classList.add('on'); E.nombre=b.getAttribute('data-n'); $('pin').focus(); }
+function entrar(){
+  var pin=$('pin').value.trim();
+  if(!E.nombre) return pantallaEntrarMsg('Primero toca tu nombre.');
+  if(!/^\d{4}$/.test(pin)) return pantallaEntrarMsg('La contraseña son 4 números.');
+  api('entrar',{nombre:E.nombre, pin:pin}).then(function(j){ E.firma=j.firma||''; guardarLocal('sesion',{nombre:E.nombre, firma:E.firma}); cargar(); },
+    function(e){ pantallaEntrarMsg(e.message); });
+}
+function pantallaEntrarMsg(m){ var d=document.querySelector('.entrar .err'); if(!d){ d=document.createElement('div'); d.className='err'; document.querySelector('.entrar .sub').after(d); } d.textContent=m; }
+function salir(){ guardarLocal('sesion',null); E.firma=''; E.datos=null; pantallaEntrar(); }
+
+/* ---------- datos ---------- */
+function cargar(){
+  $('raiz').innerHTML='<p class="cargando" style="padding:30px">Leyendo la hoja…</p>';
+  return api('datos',{firma:E.firma}).then(function(j){
+    var d=j.datos;
+    if(!d || d.publico) { guardarLocal('sesion',null); return pantallaEntrar('Tu sesión venció. Vuelve a entrar.'); }
+    if((d.admins||[]).indexOf(E.nombre)<0){ guardarLocal('sesion',null); return pantallaEntrar('El panel de escritorio es solo para el encargado.'); }
+    E.datos=d; E.cargado=new Date(); marco(); ir(E.sec);
+  }, function(e){ $('raiz').innerHTML='<div class="entrar"><div class="err">'+esc(e.message)+'</div><button onclick="cargar()">Reintentar</button></div>'; });
+}
+function marco(){
+  $('raiz').innerHTML='<div class="app"><nav><h1>URNAS</h1><div class="quien">'+esc(E.nombre)+' · escritorio</div>'+
+    SECCIONES.map(function(s){ return '<button class="ir" id="ir_'+s[0]+'" onclick="ir(\''+s[0]+'\')"><span class="pt" style="background:'+s[2]+'"></span>'+s[1]+'</button>'; }).join('')+
+    '<div class="abajo"><button onclick="cargar()">Actualizar datos</button><button onclick="salir()">Salir</button><div class="ver">Versión '+VERSION_ESC+' · servidor '+esc(E.datos.version||'')+'<br>Datos de las '+E.cargado.toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'})+'</div></div></nav><main id="main"></main></div>';
+}
+function ir(sec){
+  E.sec=sec; Object.keys(E.graficas).forEach(function(k){ try{ E.graficas[k].destroy(); }catch(e){} }); E.graficas={};
+  [].forEach.call(document.querySelectorAll('nav .ir'),function(b){ b.classList.toggle('on', b.id==='ir_'+sec); });
+  ({inicio:verInicio, lotes:verLotes, produccion:verProduccion, piezas:verPiezas, almacen:verAlmacen, registros:verRegistros}[sec]||verInicio)();
+  window.scrollTo(0,0);
+}
+
+/* ---------- gráficas (barras o pastel) ---------- */
+/* cfg: {titulo, etiquetas:[], series:[{nombre, datos:[], color}], tipos:['bar','pie'], apilada} */
+function graficaHtml(id, titulo){
+  return '<div class="card"><div class="cab"><h3>'+esc(titulo)+'</h3><div class="seg" id="seg_'+id+'">'+
+    '<button data-t="bar" onclick="cambiarTipo(\''+id+'\',\'bar\')">Barras</button><button data-t="pie" onclick="cambiarTipo(\''+id+'\',\'pie\')">Pastel</button></div></div>'+
+    '<div class="lienzo"><canvas id="g_'+id+'"></canvas></div><div id="gv_'+id+'" class="vacio" style="display:none">Sin datos para mostrar.</div></div>';
+}
+var CFG_GRAF={};
+function cambiarTipo(id,t){ var tipos=leerLocal('tipos',{}); tipos[id]=t; guardarLocal('tipos',tipos); dibujar(id, CFG_GRAF[id]); }
+function dibujar(id, cfg){
+  CFG_GRAF[id]=cfg;
+  var tipo=(leerLocal('tipos',{})[id])||cfg.tipo||'bar';
+  [].forEach.call(document.querySelectorAll('#seg_'+id+' button'),function(b){ b.classList.toggle('on', b.getAttribute('data-t')===tipo); });
+  var cv=$('g_'+id); if(!cv) return;
+  if(E.graficas[id]){ E.graficas[id].destroy(); delete E.graficas[id]; }
+  var hay=cfg.etiquetas.length && cfg.series.some(function(s){ return s.datos.some(function(v){ return v>0; }); });
+  cv.parentNode.style.display=hay?'':'none'; $('gv_'+id).style.display=hay?'none':'';
+  if(!hay || typeof Chart==='undefined') return;
+  var tx=getComputedStyle(document.body).getPropertyValue('--tx').trim()||'#222', ln=getComputedStyle(document.body).getPropertyValue('--line').trim()||'#ddd';
+  var conf;
+  if(tipo==='pie'){
+    /* pastel: suma de todas las series por etiqueta */
+    var tot=cfg.etiquetas.map(function(_,i){ return cfg.series.reduce(function(a,s){ return a+(Number(s.datos[i])||0); },0); });
+    conf={type:'pie', data:{labels:cfg.etiquetas, datasets:[{data:tot, backgroundColor:cfg.etiquetas.map(function(_,i){ return COLORES[i%COLORES.length]; }), borderColor:getComputedStyle(document.body).getPropertyValue('--card').trim()||'#fff', borderWidth:2}]},
+      options:{maintainAspectRatio:false, plugins:{legend:{position:'right', labels:{color:tx, font:{size:15}}},
+        tooltip:{callbacks:{label:function(c){ var s=tot.reduce(function(a,b){return a+b;},0); return ' '+c.label+': '+c.raw+' ('+(s?Math.round(c.raw*100/s):0)+'%)'; }}}}}};
+  } else {
+    conf={type:'bar', data:{labels:cfg.etiquetas, datasets:cfg.series.map(function(s,i){ return {label:s.nombre, data:s.datos, backgroundColor:s.color||COLORES[i%COLORES.length], borderRadius:6}; })},
+      options:{maintainAspectRatio:false, indexAxis:cfg.horizontal?'y':'x', plugins:{legend:{display:cfg.series.length>1, labels:{color:tx, font:{size:15}}}},
+        scales:{x:{stacked:!!cfg.apilada, ticks:{color:tx, font:{size:14}}, grid:{color:ln}}, y:{stacked:!!cfg.apilada, beginAtZero:true, ticks:{color:tx, font:{size:14}}, grid:{color:ln}}}}};
+  }
+  E.graficas[id]=new Chart(cv, conf);
+}
+
+/* ---------- tablas (buscar, ordenar, bajar a Excel) ---------- */
+/* cols: [{t:'Título', k:'campo', num:true, f:function(fila){return html}}] */
+var TABLAS={};
+function tablaHtml(id, titulo, cols, filas, opc){
+  opc=opc||{}; TABLAS[id]={cols:cols, filas:filas, opc:opc, titulo:titulo};
+  return '<div class="card"><div class="cab"><h3>'+esc(titulo)+' <span class="pill p-n" id="tn_'+id+'"></span></h3><div class="filtros" style="margin:0">'+
+    (opc.buscar!==false?'<input type="text" placeholder="Buscar…" oninput="E.filtros[\''+id+'\']=this.value;pintarTabla(\''+id+'\')" value="'+esc(E.filtros[id]||'')+'" aria-label="Buscar en '+esc(titulo)+'">':'')+
+    '<button onclick="bajarExcel(\''+id+'\')">Bajar a Excel</button></div></div><div class="tabla-env" id="t_'+id+'"></div></div>';
+}
+function filasVisibles(id){
+  var T=TABLAS[id], q=String(E.filtros[id]||'').toLowerCase().trim(), o=E.orden[id];
+  var r=T.filas.filter(function(f){ return !q || T.cols.some(function(c){ return String(f[c.k]==null?'':f[c.k]).toLowerCase().indexOf(q)>=0; }); });
+  if(o){ var c=T.cols[o.i]; r=r.slice().sort(function(a,b){ var x=a[c.k], y=b[c.k]; if(c.num){ x=Number(x)||0; y=Number(y)||0; } else { x=String(x==null?'':x); y=String(y==null?'':y); } return (x<y?-1:x>y?1:0)*o.dir; }); }
+  return r;
+}
+function pintarTabla(id){
+  var T=TABLAS[id], el=$('t_'+id); if(!el) return;
+  var r=filasVisibles(id), o=E.orden[id];
+  $('tn_'+id).textContent=r.length;
+  if(!r.length){ el.innerHTML='<p class="vacio">'+(T.filas.length?'Nada coincide con la búsqueda.':(T.opc.vacio||'No hay datos.'))+'</p>'; return; }
+  el.innerHTML='<table><thead><tr>'+T.cols.map(function(c,i){ return '<th class="'+(c.num?'num':'')+'" onclick="ordenar(\''+id+'\','+i+')">'+esc(c.t)+(o&&o.i===i?(o.dir>0?' ▲':' ▼'):'')+'</th>'; }).join('')+'</tr></thead><tbody>'+
+    r.map(function(f){ var i=T.filas.indexOf(f); return '<tr'+(T.opc.clic?' class="clic" onclick="'+T.opc.clic+'('+i+')"':'')+'>'+T.cols.map(function(c){ return '<td class="'+(c.num?'num':'')+'">'+(c.f?c.f(f):esc(f[c.k]))+'</td>'; }).join('')+'</tr>'; }).join('')+'</tbody></table>';
+}
+function ordenar(id,i){ var o=E.orden[id]; E.orden[id]={i:i, dir:o&&o.i===i?-o.dir:1}; pintarTabla(id); }
+function bajarExcel(id){
+  var T=TABLAS[id], r=filasVisibles(id);
+  var celda=function(v){ v=String(v==null?'':v); return /[",\n;]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v; };
+  var csv=[T.cols.map(function(c){ return celda(c.t); }).join(',')].concat(r.map(function(f){ return T.cols.map(function(c){ return celda(f[c.k]); }).join(','); })).join('\r\n');
+  var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv;charset=utf-8'}));
+  a.download=T.titulo.replace(/[^\wáéíóúñÁÉÍÓÚÑ ]+/g,'').trim().replace(/\s+/g,'_')+'_'+ymd(new Date())+'.csv'; document.body.appendChild(a); a.click(); a.remove();
+}
+
+/* ---------- utilidades de datos ---------- */
+function lotesReales(){ return (E.datos.lotes||[]).filter(function(l){ return !l.adelanto; }); }
+function pillEstado(e){ var c={'Terminado':'p-ok','En proceso':'p-a','Atrasado':'p-r','Sin iniciar':'p-n'}[e]||'p-n'; return '<span class="pill '+c+'">'+esc(e||'—')+'</span>'; }
+function pillAlm(e){ var c={'CRÍTICO':'p-r','POR AGOTARSE':'p-w','ESTABLE':'p-ok'}[e]||'p-n'; return '<span class="pill '+c+'">'+esc(e||'—')+'</span>'; }
+function almacenTodo(){ var A=E.datos.almacen||{}, r=[]; Object.keys(A).forEach(function(area){ (A[area]||[]).forEach(function(x){ r.push(Object.assign({area:area},x)); }); }); return r; }
+function porCortar(){ var r=[]; (E.datos.corteLotes||[]).forEach(function(L){ (L.piezas||[]).forEach(function(p){ if(p.cortar>0) r.push({folio:corto(L.folio), oc:L.oc, modelo:L.modelo, color:L.color, semana:L.semana, pieza:p.pieza, total:p.total, trabajadas:p.trabajadas, falta:p.falta, estante:p.estante||0, cortar:p.cortar}); }); }); return r; }
+function diasHasta(s){ if(!s) return null; var p=s.split('-'), d=new Date(+p[0],+p[1]-1,+p[2]), h=new Date(); h.setHours(0,0,0,0); return Math.round((d-h)/86400000); }
+function avancePedido(oc){ var R=(E.datos.renglones||[]).filter(function(r){ return r.oc===oc; }); var a=R.reduce(function(s,r){ return s+r.aProducir; },0), e=R.reduce(function(s,r){ return s+Math.min(r.empacadas,r.aProducir); },0); return {aProducir:a, empacadas:e, pct:a?Math.round(e*100/a):0}; }
+
+/* ---------- INICIO ---------- */
+function verInicio(){
+  var L=lotesReales(), proc=L.filter(function(l){ return l.estado==='En proceso'||l.estado==='Atrasado'; }).length, atr=L.filter(function(l){ return l.estado==='Atrasado'; }).length;
+  var pc=porCortar(), piezasCortar={}; pc.forEach(function(p){ piezasCortar[p.pieza]=1; });
+  var rojo=almacenTodo().filter(function(x){ return x.estado==='CRÍTICO'; }).length;
+  var h='<h2>Inicio</h2><p class="sub">Cómo va el taller hoy.</p><div class="tiles">'+
+    tile(proc,'lotes en proceso','var(--azul)','lotes')+tile(atr,'lotes atrasados',atr?'var(--rojo)':'var(--line)','lotes')+
+    tile(Object.keys(piezasCortar).length,'piezas por cortar','var(--nar)','piezas')+tile(rojo,'materiales en rojo',rojo?'var(--rojo)':'var(--line)','almacen')+'</div>';
+  h+='<div class="card"><div class="cab"><h3>Pedidos contra su fecha de entrega</h3></div>'+((E.datos.pedidos||[]).map(function(p){
+    var a=avancePedido(p.oc), d=diasHasta(p.entrega), pl=d==null?'<span class="pill p-n">sin fecha</span>':(d<0?'<span class="pill p-r">venció hace '+(-d)+' días</span>':(d<=5&&a.pct<80?'<span class="pill p-w">faltan '+d+' días</span>':'<span class="pill p-ok">faltan '+d+' días</span>'));
+    return '<div class="ped"><b style="font-size:18px">'+esc(p.oc)+'</b><div><div class="barra"><i style="width:'+a.pct+'%"></i></div><small class="sub" style="margin:0">'+a.empacadas+' de '+a.aProducir+' empacadas</small></div><div style="text-align:right"><b style="font-size:20px">'+a.pct+'%</b> · entrega '+esc(fechaCorta(p.entrega))+'<br>'+pl+'</div></div>';
+  }).join('')||'<p class="vacio">No hay pedidos activos.</p>')+'</div>';
+  h+='<div class="grid2">'+graficaHtml('estados','Lotes por estado')+graficaHtml('semModelo','Esta semana por modelo (empacadas)')+'</div>';
+  $('main').innerHTML=h;
+  var cuenta={}; L.forEach(function(l){ cuenta[l.estado]=(cuenta[l.estado]||0)+1; });
+  var et=Object.keys(cuenta);
+  dibujar('estados',{tipo:'pie', etiquetas:et, series:[{nombre:'Lotes', datos:et.map(function(k){ return cuenta[k]; })}]});
+  dibujar('semModelo',{etiquetas:[], series:[]});
+  traerProduccion(lunes(new Date())).then(function(p){ if(E.sec!=='inicio') return;
+    var m=(p.modelos||[]).filter(function(x){ return x.emp>0; });
+    dibujar('semModelo',{tipo:'bar', etiquetas:m.map(function(x){ return x.modelo; }), series:[{nombre:'Empacadas', datos:m.map(function(x){ return x.emp; }), color:'#1D9E75'}]});
+  }, function(){});
+}
+function tile(n,t,color,sec){ return '<button class="tile" style="border-color:'+color+'" onclick="ir(\''+sec+'\')"><b>'+n+'</b><span>'+esc(t)+'</span></button>'; }
+
+/* ---------- LOTES ---------- */
+function verLotes(){
+  var L=lotesReales().map(function(l,i){ return {i:i, folio:corto(l.folio), oc:l.oc, semana:l.semana, modelo:l.modelo, color:l.color, cantidad:l.cantidad, estado:l.estado,
+    huacal:nomFase(l.av.Wakal), tapa:nomFase(l.av.Tapa), centro:nomFase(l.av.Centro), techo:l.techo?nomFase(l.av.Techo):'No aplica', empacadas:l.empacadas||0, _l:l}; });
+  E.lotesTabla=L;
+  var h='<h2>Lotes</h2><p class="sub">Todos los lotes de los pedidos activos. Toca un lote para ver su historia.</p>'+
+    '<div class="grid2">'+graficaHtml('lotesModelo','Urnas por modelo')+graficaHtml('lotesEmp','Empacadas contra pendientes por pedido')+'</div>'+
+    tablaHtml('lotes','Lotes',[{t:'Lote',k:'folio'},{t:'Pedido',k:'oc'},{t:'Semana',k:'semana',num:true},{t:'Cantidad',k:'cantidad',num:true},
+      {t:'Estado',k:'estado',f:function(f){ return pillEstado(f.estado); }},{t:'Huacal',k:'huacal'},{t:'Tapa',k:'tapa'},{t:'Centro',k:'centro'},{t:'Techo',k:'techo'},{t:'Empacadas',k:'empacadas',num:true}],L,{clic:'abrirLote'});
+  $('main').innerHTML=h; pintarTabla('lotes');
+  var pm={}; L.forEach(function(l){ pm[l.modelo]=(pm[l.modelo]||0)+l.cantidad; }); var km=Object.keys(pm).sort(function(a,b){ return pm[b]-pm[a]; });
+  dibujar('lotesModelo',{tipo:'pie', etiquetas:km, series:[{nombre:'Urnas', datos:km.map(function(k){ return pm[k]; })}]});
+  var ocs=E.datos.ocs||[];
+  dibujar('lotesEmp',{tipo:'bar', apilada:true, etiquetas:ocs, series:[{nombre:'Empacadas', datos:ocs.map(function(o){ return avancePedido(o).empacadas; }), color:'#1D9E75'},{nombre:'Pendientes', datos:ocs.map(function(o){ var a=avancePedido(o); return a.aProducir-a.empacadas; }), color:'#B4B2A9'}]});
+}
+function abrirLote(i){
+  var f=E.lotesTabla[i]; if(!f) return; var l=f._l;
+  var v=document.createElement('div'); v.className='velo'; v.onclick=function(e){ if(e.target===v) v.remove(); };
+  v.innerHTML='<div class="modal"><div class="cab"><h3 style="font-size:22px">'+esc(f.folio)+'</h3><button onclick="this.closest(\'.velo\').remove()">Cerrar</button></div>'+
+    '<p class="sub">'+esc(l.oc)+' · Semana '+esc(l.semana)+' · '+l.cantidad+' urnas · '+pillEstado(l.estado)+' · Empacadas '+(l.empacadas||0)+'</p><div id="hist"><p class="cargando">Leyendo la historia del lote…</p></div></div>';
+  document.body.appendChild(v);
+  api('historia',conFirma({folio:l.folio})).then(function(j){
+    var F=(j.filas||[]).map(function(x){ var d=new Date(x.t); return {cuando:d.toLocaleString('es-MX',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}), t:x.t, quien:x.quien, mov:x.mov, pieza:x.pieza==='Wakal'?'Huacal':x.pieza, fase:nomFase(x.fase), cant:x.cant, det:x.det, origen:x.origen}; });
+    var el=$('hist'); if(!el) return;
+    el.innerHTML=tablaHtml('hist','Historia',[{t:'Cuándo',k:'cuando'},{t:'Quién',k:'quien'},{t:'Movimiento',k:'mov'},{t:'Pieza',k:'pieza'},{t:'Fase',k:'fase'},{t:'Cantidad',k:'cant',num:true},{t:'Detalle',k:'det'}],F,{vacio:'Este lote todavía no tiene movimientos en el Libro de producción.'});
+    pintarTabla('hist');
+  }, function(e){ var el=$('hist'); if(el) el.innerHTML='<div class="err">'+esc(e.message)+'</div>'; });
+}
+
+/* ---------- PRODUCCIÓN ---------- */
+var CACHE_PROD={};
+function traerProduccion(lun){ var k=ymd(lun); if(CACHE_PROD[k]) return Promise.resolve(CACHE_PROD[k]);
+  return api('produccion',conFirma({desde:k})).then(function(j){ CACHE_PROD[k]=j; return j; }); }
+function verProduccion(){
+  if(!E.prodSemana) E.prodSemana=lunes(new Date());
+  var fin=new Date(E.prodSemana); fin.setDate(fin.getDate()+6);
+  var h='<h2>Producción</h2><p class="sub">Lo que se hizo por semana. Cambia entre barras y pastel en cada gráfica.</p>'+
+    '<div class="filtros"><button onclick="moverSemana(-1)">◀ Semana anterior</button><b style="font-size:18px">Semana del '+E.prodSemana.getDate()+' '+fechaCorta(ymd(E.prodSemana)).split(' ')[1]+' al '+fin.getDate()+' '+fechaCorta(ymd(fin)).split(' ')[1]+'</b><button onclick="moverSemana(1)">Semana siguiente ▶</button></div>'+
+    '<div class="grid2">'+graficaHtml('prodModelo','Por modelo (Lijado, Pintura, Empacadas)')+graficaHtml('prodPersona','Por persona (piezas trabajadas)')+'</div>'+
+    graficaHtml('prodSemanas','Últimas 6 semanas')+'<div id="prodTablas"></div>';
+  $('main').innerHTML=h;
+  ['prodModelo','prodPersona','prodSemanas'].forEach(function(id){ dibujar(id,{etiquetas:[],series:[]}); $('gv_'+id).textContent='Cargando…'; });
+  var semana=ymd(E.prodSemana);
+  traerProduccion(E.prodSemana).then(function(p){ if(E.sec!=='produccion' || ymd(E.prodSemana)!==semana) return;
+    var M=p.modelos||[], P=p.personas||[];
+    $('gv_prodModelo').textContent='Sin producción esta semana.'; $('gv_prodPersona').textContent='Sin producción esta semana.';
+    dibujar('prodModelo',{tipo:'bar', etiquetas:M.map(function(m){ return m.modelo; }), series:[{nombre:'Lijado',datos:M.map(function(m){ return m.lij; }),color:'#BA7517'},{nombre:'Pintura',datos:M.map(function(m){ return m.pin; }),color:'#D4537E'},{nombre:'Empacadas',datos:M.map(function(m){ return m.emp; }),color:'#1D9E75'}]});
+    dibujar('prodPersona',{tipo:'bar', horizontal:true, etiquetas:P.map(function(x){ return x.nombre; }), series:[{nombre:'Piezas',datos:P.map(function(x){ return x.total; }),color:'#7F77DD'}]});
+    $('prodTablas').innerHTML=tablaHtml('prodM','Por modelo',[{t:'Modelo',k:'modelo'},{t:'Color',k:'color'},{t:'Lijado',k:'lij',num:true},{t:'Pintura',k:'pin',num:true},{t:'Empacadas',k:'emp',num:true}],M,{buscar:false,vacio:'Sin producción esta semana.'})+
+      tablaHtml('prodP','Por persona',[{t:'Nombre',k:'nombre'},{t:'Área',k:'area'},{t:'Piezas',k:'total',num:true},{t:'Modelos',k:'mods'}],P.map(function(x){ return Object.assign({mods:(x.mod||[]).map(function(m){ return m.modelo+' '+m.cant; }).join(', ')},x); }),{buscar:false,vacio:'Sin producción esta semana.'});
+    pintarTabla('prodM'); pintarTabla('prodP');
+  }, function(e){ $('prodTablas').innerHTML='<div class="err">'+esc(e.message)+'</div>'; });
+  var sem=[]; for(var k=5;k>=0;k--){ var d=new Date(E.prodSemana); d.setDate(d.getDate()-7*k); sem.push(d); }
+  Promise.all(sem.map(function(d){ return traerProduccion(d).catch(function(){ return {modelos:[]}; }); })).then(function(R){ if(E.sec!=='produccion' || ymd(E.prodSemana)!==semana) return;
+    var suma=function(p,c){ return (p.modelos||[]).reduce(function(a,m){ return a+(m[c]||0); },0); };
+    $('gv_prodSemanas').textContent='Sin producción en estas semanas.';
+    dibujar('prodSemanas',{tipo:'bar', etiquetas:sem.map(function(d){ return d.getDate()+' '+fechaCorta(ymd(d)).split(' ')[1]; }),
+      series:[{nombre:'Lijado',datos:R.map(function(p){ return suma(p,'lij'); }),color:'#BA7517'},{nombre:'Pintura',datos:R.map(function(p){ return suma(p,'pin'); }),color:'#D4537E'},{nombre:'Empacadas',datos:R.map(function(p){ return suma(p,'emp'); }),color:'#1D9E75'}]});
+  });
+}
+function moverSemana(n){ var d=new Date(E.prodSemana); d.setDate(d.getDate()+7*n); E.prodSemana=d; ir('produccion'); }
+
+/* ---------- PIEZAS Y CORTE ---------- */
+function verPiezas(){
+  var pc=porCortar(), est=E.datos.estante||{};
+  var filasEst=Object.keys(est).map(function(k){ var p=k.split(' · '); return {pieza:p[0], usado:p.slice(1).join(' · '), existencia:est[k].existencia, minimo:est[k].min||'', estado:est[k].estado}; });
+  var h='<h2>Piezas y corte</h2><p class="sub">Qué hay que cortar para los lotes y cuántas piezas hay en el estante.</p>'+
+    '<div class="grid2">'+graficaHtml('cortarPieza','Piezas por cortar')+graficaHtml('estModelo','Piezas en el estante por modelo')+'</div>'+
+    tablaHtml('cortar','Por cortar',[{t:'Lote',k:'folio'},{t:'Semana',k:'semana',num:true},{t:'Pieza',k:'pieza'},{t:'Necesitan',k:'total',num:true},{t:'Ya trabajadas',k:'trabajadas',num:true},{t:'Toman del estante',k:'estante',num:true},{t:'Cortar',k:'cortar',num:true,f:function(f){ return '<b>'+f.cortar+'</b>'; }}],pc,{vacio:'No hay nada que cortar.'})+
+    tablaHtml('estante','Estante de piezas',[{t:'Pieza',k:'pieza'},{t:'Usado en',k:'usado'},{t:'Existencia',k:'existencia',num:true},{t:'Mínimo',k:'minimo',num:true},{t:'Estado',k:'estado',f:function(f){ var c=/CORTAR YA/.test(f.estado)?'p-r':(/PRONTO/.test(f.estado)?'p-w':(/OK/.test(f.estado)?'p-ok':'p-n')); return '<span class="pill '+c+'">'+esc(f.estado||'—')+'</span>'; }}],filasEst);
+  $('main').innerHTML=h; pintarTabla('cortar'); pintarTabla('estante');
+  var cp={}; pc.forEach(function(p){ cp[p.pieza]=(cp[p.pieza]||0)+p.cortar; }); var kc=Object.keys(cp).sort(function(a,b){ return cp[b]-cp[a]; }).slice(0,15);
+  dibujar('cortarPieza',{tipo:'bar', horizontal:true, etiquetas:kc, series:[{nombre:'Cortar',datos:kc.map(function(k){ return cp[k]; }),color:'#BA7517'}]});
+  var em={}; filasEst.forEach(function(f){ if(f.existencia>0) em[f.usado]=(em[f.usado]||0)+f.existencia; }); var ke=Object.keys(em).sort(function(a,b){ return em[b]-em[a]; });
+  dibujar('estModelo',{tipo:'pie', etiquetas:ke, series:[{nombre:'Piezas',datos:ke.map(function(k){ return em[k]; })}]});
+}
+
+/* ---------- ALMACÉN ---------- */
+function verAlmacen(){
+  var A=E.datos.almacen||{}, areas=Object.keys(A); if(areas.indexOf(E.almArea)<0) E.almArea=areas[0]||'';
+  var todo=almacenTodo();
+  var h='<h2>Almacén</h2><p class="sub">Material de pintura, ferretería y corte. Lo que está en rojo va primero.</p>'+
+    '<div class="tiles">'+areas.map(function(a){ var r=(A[a]||[]).filter(function(x){ return x.estado==='CRÍTICO'; }).length; return '<button class="tile" style="border-color:'+(a===E.almArea?'var(--tx)':(r?'var(--rojo)':'var(--line)'))+'" onclick="E.almArea=\''+esc(a)+'\';ir(\'almacen\')"><b>'+r+'</b><span>en rojo · '+esc(a)+'</span></button>'; }).join('')+'</div>'+
+    '<div class="grid2">'+graficaHtml('almEstado','Estado de '+E.almArea)+graficaHtml('almAreas','Materiales en rojo por área')+'</div>';
+  var orden={'CRÍTICO':0,'POR AGOTARSE':1,'ESTABLE':2};
+  var F=(A[E.almArea]||[]).slice().sort(function(a,b){ return (orden[a.estado]==null?3:orden[a.estado])-(orden[b.estado]==null?3:orden[b.estado]); });
+  h+=tablaHtml('alm',E.almArea,[{t:'Código',k:'codigo'},{t:'Artículo',k:'nombre'},{t:'Unidad',k:'unidad'},{t:'Existencia',k:'existencia',num:true},{t:'Mínimo (rojo)',k:'min',num:true},{t:'Alerta (amarillo)',k:'alerta',num:true},{t:'Estado',k:'estado',f:function(f){ return pillAlm(f.estado); }}],F);
+  $('main').innerHTML=h; pintarTabla('alm');
+  var c={}; F.forEach(function(x){ c[x.estado]=(c[x.estado]||0)+1; }); var kk=['CRÍTICO','POR AGOTARSE','ESTABLE'].filter(function(k){ return c[k]; });
+  CFG_GRAF.almEstado=null;
+  dibujar('almEstado',{tipo:'pie', etiquetas:kk, series:[{nombre:'Artículos',datos:kk.map(function(k){ return c[k]; })}]});
+  if(E.graficas.almEstado && E.graficas.almEstado.config.type==='pie'){ var cols={'CRÍTICO':'#E24B4A','POR AGOTARSE':'#EF9F27','ESTABLE':'#1D9E75'}; E.graficas.almEstado.data.datasets[0].backgroundColor=kk.map(function(k){ return cols[k]; }); E.graficas.almEstado.update(); }
+  dibujar('almAreas',{tipo:'bar', etiquetas:areas, series:[{nombre:'En rojo',datos:areas.map(function(a){ return todo.filter(function(x){ return x.area===a && x.estado==='CRÍTICO'; }).length; }),color:'#E24B4A'},{nombre:'Por agotarse',datos:areas.map(function(a){ return todo.filter(function(x){ return x.area===a && x.estado==='POR AGOTARSE'; }).length; }),color:'#EF9F27'}]});
+}
+
+/* ---------- REGISTROS ---------- */
+var TIPO_NOM={avance:'Avance',estante:'Tomó del estante',corte:'Corte',empacado:'Empacado',almacen:'Salida de almacén',entrada:'Entrada de almacén',terminado:'Terminados',recibido:'Recibió',problema:'Problema',mensaje:'Mensaje',calendario:'Calendario',asistencia:'Asistencia',confirmar:'Confirmación',adelantada:'Piezas al estante',adelanto:'Adelanto'};
+function verRegistros(){
+  $('main').innerHTML='<h2>Registros</h2><p class="sub">Todo lo que se registró en los últimos 7 días. (Corregir y anular desde aquí llega en la parte 3.)</p><div id="regs"><p class="cargando">Leyendo registros…</p></div>';
+  api('registros',conFirma({})).then(function(j){ if(E.sec!=='registros') return;
+    var R=(j.registros||[]).map(function(x){ return {cuando:x.cuando, nombre:x.nombre, tipo:TIPO_NOM[x.tipo]||x.tipo, texto:x.texto, folio:corto(x.folio), cant:x.cant==null?'':x.cant}; });
+    $('regs').innerHTML='<div class="grid2">'+graficaHtml('regPersona','Registros por persona')+graficaHtml('regTipo','Registros por tipo')+'</div>'+
+      tablaHtml('regs','Registros',[{t:'Cuándo',k:'cuando'},{t:'Quién',k:'nombre'},{t:'Tipo',k:'tipo'},{t:'Qué',k:'texto'},{t:'Cantidad',k:'cant',num:true}],R,{vacio:'No hay registros en los últimos 7 días.'});
+    pintarTabla('regs');
+    var cp={}, ct={}; R.forEach(function(r){ cp[r.nombre]=(cp[r.nombre]||0)+1; ct[r.tipo]=(ct[r.tipo]||0)+1; });
+    var kp=Object.keys(cp).sort(function(a,b){ return cp[b]-cp[a]; }), kt=Object.keys(ct).sort(function(a,b){ return ct[b]-ct[a]; });
+    dibujar('regPersona',{tipo:'bar', etiquetas:kp, series:[{nombre:'Registros',datos:kp.map(function(k){ return cp[k]; }),color:'#888780'}]});
+    dibujar('regTipo',{tipo:'pie', etiquetas:kt, series:[{nombre:'Registros',datos:kt.map(function(k){ return ct[k]; })}]});
+  }, function(e){ $('regs').innerHTML='<div class="err">'+esc(e.message)+'</div>'; });
+}
+
+inicio();
+</script>
+</body>
+</html>
