@@ -360,14 +360,13 @@
 /* ====== Conexión con tu hoja de Google (Apps Script) ======
    Si algún día cambias el enlace de Apps Script, cámbialo solo aquí. */
 var API_URL = 'https://script.google.com/macros/s/AKfycbxJx7SON8zk1Cg_Kz1qXxUC-HbdBosEfj27PFDOpbeavj2bDZT6XF52Gx-NRSSadoPF/exec';
-var VERSION = '4.42';
+var VERSION = '4.43';
 
 function llamarApi(accion, rec){
   var ctrl = ('AbortController' in window) ? new AbortController() : null;
   var t = setTimeout(function(){ if(ctrl) ctrl.abort(); }, accion==='entrega' ? 90000 : 20000);
-  var p = accion==='datos'
-    ? fetch(API_URL+'?accion=datos&t='+Date.now()+(rec&&rec.si?'&si='+encodeURIComponent(rec.si):''), {signal: ctrl&&ctrl.signal})
-    : fetch(API_URL, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'},
+  /* todo va por POST: así la firma de sesión nunca queda en la dirección (URL) */
+  var p = fetch(API_URL, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'},
                       body: JSON.stringify({accion:accion, rec:rec}), signal: ctrl&&ctrl.signal});
   return p.then(function(r){ return r.text(); })
     .then(function(txt){
@@ -383,8 +382,9 @@ Runner.prototype.withSuccessHandler=function(f){ this.ok=f; return this; };
 Runner.prototype.withFailureHandler=function(f){ this.fail=f; return this; };
 Runner.prototype._go=function(accion,rec){ var me=this;
   llamarApi(accion,rec).then(function(r){ me.ok&&me.ok(r); }, function(e){ me.fail&&me.fail(e); }); };
-Runner.prototype.getData=function(){ this._go('datos'); };
-Runner.prototype.getDataSi=function(si){ this._go('datos',{si:si}); };
+Runner.prototype.getData=function(firma){ this._go('datos',{firma:firma||''}); };
+Runner.prototype.getDataSi=function(si,firma){ this._go('datos',{si:si,firma:firma||''}); };
+Runner.prototype.entrar=function(rec){ this._go('entrar',rec); };
 Runner.prototype.registrar=function(rec){ this._go('registrar',rec); };
 Runner.prototype.anular=function(rec){ this._go('anular',rec); };
 Runner.prototype.panel=function(rec){ this._go('panel',rec); };
@@ -537,8 +537,10 @@ function hayScript(){ return typeof google!=='undefined' && google.script && goo
 var ultimaCompleta=0;
 function cargarDatos(cb, ligero){
   var cache=leer('datos',null);
-  if(cache && !S.datos){ S.datos=cache; }
+  if(cache && !S.datos){ S.datos=cache; if(S.datos.claves){ S.datos.conPin=true; S.datos.conClave=Object.keys(S.datos.claves); delete S.datos.claves; } }
+  if(!S.firma){ var ses=leer('sesion',null); if(ses && /^s1\./.test(ses.firma||'')) S.firma=ses.firma; }
   if(!hayScript()){ enLinea=false; pintarEstado(); cb&&cb(); return; }
+  var conSesion=!!S.firma;
   var si=(ligero && S.datos && S.datos.sello && Date.now()-ultimaCompleta<600000) ? S.datos.sello : '';
   var run=google.script.run
     .withSuccessHandler(function(d){
@@ -547,26 +549,47 @@ function cargarDatos(cb, ligero){
         /* nada nuevo: no se vuelve a dibujar la pantalla… salvo que el servidor ya tenga otra versión (recién actualizado) */
         if(S.datos && d.version && d.version!==S.datos.version){ S.datos.version=d.version; guardar('datos',S.datos); cb&&cb(); }
         pintarEstado(); return; }
+      if(d && d.publico){
+        /* sin sesión válida el servidor solo manda los nombres: se conservan los lotes que ya había en el celular */
+        if(S.datos && S.datos.lotes){ S.datos.nombres=d.nombres; S.datos.conClave=d.conClave; S.datos.conPin=d.conPin; S.datos.version=d.version; delete S.datos.claves; }
+        else S.datos=d;
+        guardar('datos',S.datos); pintarEstado();
+        if(conSesion && S.firma){ sesionVencida(); return; }
+        cb&&cb(); return;
+      }
       S.datos=d; guardar('datos',d); ultimaCompleta=Date.now(); aplicarPendientesALotes(); pintarEstado(); try{ revisarMensajes(); enviarLeidos(); }catch(e){} cb&&cb(); })
     .withFailureHandler(function(err){
       enLinea=false; pintarEstado();
       if(!S.datos){ var m=String(err&&err.message||err); document.getElementById('app').innerHTML='<div class="card">'+(/SIN_RED/.test(m)&&!navigator.onLine?'<b>Abre la app una vez con internet</b> para que se descarguen los lotes. Después ya funciona sin señal.<br><br>Mientras tanto usa la <b>hoja de registro en papel</b>.':'<b style="color:var(--red)">No pude leer la hoja.</b><br><br>'+esc(m)+'<br><br><small>Mándale una foto de esto a Karlo.</small>')+'<br><br><button class="big b1" onclick="actualizar()">Reintentar</button></div>'; return; }
       cb&&cb();
     });
-  if(si && run.getDataSi) run.getDataSi(si); else run.getData();
+  if(si && run.getDataSi) run.getDataSi(si, S.firma||''); else run.getData(S.firma||'');
 }
 
 var enviando=false;
 function enviarPendientes(){
   if(enviando || !hayScript()) return;
   var c=cola(); if(!c.length){ pintarEstado(); return; }
+  /* cada registro sale con la sesión actual si es de quien está usando el celular;
+     los de otra persona esperan a que esa persona vuelva a entrar */
+  var rec=null;
+  for(var i=0;i<c.length;i++){
+    var q=c[i].capturo||c[i].nombre;
+    if(S.firma && q===S.nombre){ c[i].firma=S.firma; rec=c[i]; break; }
+    if(!c[i].sesionMala){ rec=c[i]; break; }
+  }
+  if(!rec){ pintarEstado(); return; }
   enviando=true;
-  var rec=c[0];
   google.script.run
     .withSuccessHandler(function(){ var c2=cola().filter(function(r){return r.id!==rec.id;}); setCola(c2); histMarcar(rec.id,'enviado'); enLinea=true; enviando=false; enviarPendientes(); })
     .withFailureHandler(function(err){
       enviando=false;
       var msg=String(err&&err.message||err);
+      if(/^(Error: )?SESION/.test(msg)){ /* no se tira: se queda en el celular hasta que su dueño vuelva a entrar */
+        setCola(cola().map(function(r){ if(r.id===rec.id) r.sesionMala=1; return r; })); enLinea=true; pintarEstado();
+        if((rec.capturo||rec.nombre)===S.nombre) sesionVencida(); else enviarPendientes();
+        return;
+      }
       if(/cantidad|no válid|No encuentro/i.test(msg)){ /* error de datos: se descarta para no trabar la cola */
         var c3=cola().filter(function(r){return r.id!==rec.id;}); setCola(c3); histMarcar(rec.id,'rechazado');
         alert('Un registro no se pudo guardar: '+msg);
@@ -658,7 +681,22 @@ function sha256(texto){
   for(i=0;i<8;i++) for(j=3;j+1;j--){ var b=(hash[i]>>(j*8))&255; res+=((b<16)?0:'')+b.toString(16); }
   return res;
 }
-function conPin(){ return !!(S.datos && S.datos.claves); }
+function conPin(){ return !!(S.datos && (S.datos.conPin || S.datos.claves)); }
+/* ¿Esta persona ya tiene contraseña? (desde v4.43 el servidor solo dice quién tiene; el PIN ya no llega al celular) */
+function tieneClave(n){ return (S.datos.conClave || Object.keys(S.datos.claves||{})).indexOf(n)>=0; }
+/* Personas que ya entraron en este celular: sirve para volver a entrar aunque no haya internet */
+function cuentas(){ return leer('cuentas',{})||{}; }
+function errDeRed(m){ return !/incorrecta|BLOQUEO|todavía no tiene|no válid/i.test(String(m||'')); }
+/* El servidor dijo que la sesión ya no sirve (pasó mucho tiempo o Karlo cambió la contraseña) */
+function sesionVencida(){
+  var c=cuentas(); if(S.nombre && c[S.nombre]){ delete c[S.nombre]; guardar('cuentas',c); }
+  S.firma=null; guardar('sesion',null);
+  (function esperar(){
+    if($('cant') || $('modal')) return setTimeout(esperar,5000); /* no interrumpir a quien está capturando */
+    if(S.firma) return;
+    S.verComo=''; S.menuArea=false; elegirNombre('Por seguridad, vuelve a poner tu contraseña.');
+  })();
+}
 /* esEncargado = de verdad es encargado; esAdmin = la app se comporta como encargado (no cuando está "viendo como" un área) */
 function esEncargado(){ return conPin() && (S.datos.admins||[]).indexOf(S.nombre)>=0; }
 function esAdmin(){ return esEncargado() && !S.verComo; }
@@ -666,7 +704,7 @@ function esAdmin(){ return esEncargado() && !S.verComo; }
 function sesionValida(){
   if(!conPin()) return true;
   var ses=leer('sesion',null);
-  return !!(ses && ses.nombre===S.nombre && ses.ver===S.datos.claves[S.nombre]);
+  return !!(ses && ses.nombre===S.nombre && /^s1\./.test(ses.firma||''));
 }
 
 function inicio(){
@@ -674,18 +712,19 @@ function inicio(){
   if(!S.datos){ pantalla('<div class="card">No se pudieron cargar los datos. Revisa tu internet y vuelve a abrir la app.<br><br>Mientras tanto usa la <b>hoja de registro en papel</b>.</div>'); return; }
   if(!S.nombre || S.datos.nombres.indexOf(S.nombre)<0 || !sesionValida()) return elegirNombre();
   S.firma=(leer('sesion',{})||{}).firma||null;
+  if(!S.datos.lotes){ pantalla('<div class="card">Todavía no se descargan los lotes. Revisa tu internet y toca <b>Reintentar</b>.<br><br>Mientras tanto usa la <b>hoja de registro en papel</b>.</div><button class="big b1" onclick="actualizar()">Reintentar</button><button class="big b2" onclick="salir()">Cambiar de persona</button>'); return; }
   menu();
 }
 
-function elegirNombre(){
-  var h='<h2>¿Quién eres?</h2><p class="sub">Toca tu nombre</p><div class="grid2">';
+function elegirNombre(msg){
+  var h=(msg?'<div class="card">'+esc(msg)+'</div>':'')+'<h2>¿Quién eres?</h2><p class="sub">Toca tu nombre</p><div class="grid2">';
   S.datos.nombres.forEach(function(n,i){ h+='<button class="name" onclick="setNombre('+i+')">'+esc(n)+'</button>'; });
   pantalla(h+'</div>');
 }
 function setNombre(i){
   var n=S.datos.nombres[i];
   if(!conPin()){ S.nombre=n; guardar('nombre',n); menu(); return; }
-  if(!S.datos.claves[n]){ pantalla('<div class="card"><b>'+esc(n)+'</b>, todavía no tienes contraseña.<br><br>Pídele a Karlo que te la asigne y luego toca "Actualizar".</div><button class="big b1" onclick="actualizar()">Actualizar</button><button class="big b2" onclick="elegirNombre()">Volver</button>'); return; }
+  if(!tieneClave(n)){ pantalla('<div class="card"><b>'+esc(n)+'</b>, todavía no tienes contraseña.<br><br>Pídele a Karlo que te la asigne y luego toca "Actualizar".</div><button class="big b1" onclick="actualizar()">Actualizar</button><button class="big b2" onclick="elegirNombre()">Volver</button>'); return; }
   S.pinDe=n; S.pin=''; pantallaPin();
 }
 function pantallaPin(msg){
@@ -701,11 +740,35 @@ function tecla(d){
   if(S.pin.length>=4) return;
   S.pin+=d;
   if(S.pin.length<4) return pantallaPin();
-  var n=S.pinDe, ver=sha256(n+'|'+S.pin+'|ver');
-  if(ver!==S.datos.claves[n]){ S.pin=''; return pantallaPin('Contraseña incorrecta. Intenta otra vez.'); }
-  S.nombre=n; S.firma=sha256(n+'|'+S.pin+'|firma'); S.pin='';
-  guardar('nombre',n); guardar('sesion',{nombre:n, ver:ver, firma:S.firma});
-  menu();
+  /* El PIN lo revisa el servidor. Sin internet, solo puede entrar quien ya entró antes en este celular. */
+  var n=S.pinDe, pin=S.pin;
+  pantallaPin('Revisando…');
+  function listo(firma){
+    S.nombre=n; S.firma=firma; S.pin='';
+    guardar('nombre',n); guardar('sesion',{nombre:n, firma:firma});
+    if(S.datos.lotes && !S.datos.publico){ inicio(); enviarPendientes(); }
+    else { ultimaCompleta=0; cargarDatos(function(){ inicio(); enviarPendientes(); }); }
+  }
+  function sinRed(){
+    var c=cuentas()[n];
+    S.pin='';
+    if(!c) return pantallaPin('Sin internet. Para entrar la primera vez en este celular necesitas señal. Mientras, usa la hoja de papel.');
+    if(sha256(n+'|'+pin+'|'+c.s)!==c.v) return pantallaPin('Contraseña incorrecta. Intenta otra vez.');
+    listo(c.firma);
+  }
+  if(!hayScript()) return sinRed();
+  google.script.run
+    .withSuccessHandler(function(r){
+      var s=Math.random().toString(36).slice(2)+Date.now().toString(36), c=cuentas();
+      c[n]={ s:s, v:sha256(n+'|'+pin+'|'+s), firma:r.firma }; guardar('cuentas',c);
+      enLinea=true; pintarEstado(); listo(r.firma);
+    })
+    .withFailureHandler(function(e){
+      var m=String(e&&e.message||e);
+      if(errDeRed(m)) return sinRed();
+      S.pin=''; pantallaPin(m.replace(/^BLOQUEO:\s*/,''));
+    })
+    .entrar({ nombre:n, pin:pin });
 }
 function salir(){ S.verComo=''; S.menuArea=false; guardar('sesion',null); S.firma=null; S.papel=false; elegirNombre(); }
 /* En modo hoja de papel, el encargado puede capturar registros de otros */
@@ -718,7 +781,7 @@ function quienHtml(){
 
 /* Versión MÍNIMA de Code.gs con la que esta app funciona completa. Si el servidor es más viejo, se le avisa al encargado.
    (Solo se sube cuando la app de verdad necesita algo nuevo del servidor.) */
-var SERVIDOR_ESPERADO='4.28';
+var SERVIDOR_ESPERADO='4.29';
 function versionMenor(a,b){ a=String(a||'0').split('.'); b=String(b).split('.'); for(var i=0;i<Math.max(a.length,b.length);i++){ var x=Number(a[i]||0), y=Number(b[i]||0); if(x!==y) return x<y; } return false; }
 function servidorViejoHtml(){
   if(!esAdmin() || !S.datos || !versionMenor(S.datos.version, SERVIDOR_ESPERADO)) return '';
@@ -979,7 +1042,7 @@ function activarAvisos(){ try{ Notification.requestPermission().then(function(){
 /* Pantalla del encargado: escribir y ver quién ya lo vio */
 function personas(){
   var adm=S.datos.admins||[], r=[];
-  (S.datos.nombres||[]).concat(Object.keys(S.datos.claves||{})).concat(Object.keys(S.datos.areaUsuarios||{})).forEach(function(n){ n=String(n||'').trim(); if(n && adm.indexOf(n)<0 && r.indexOf(n)<0) r.push(n); });
+  (S.datos.nombres||[]).concat(S.datos.conClave||Object.keys(S.datos.claves||{})).concat(Object.keys(S.datos.areaUsuarios||{})).forEach(function(n){ n=String(n||'').trim(); if(n && adm.indexOf(n)<0 && r.indexOf(n)<0) r.push(n); });
   return r.sort();
 }
 function destinatarios(para){
@@ -2384,6 +2447,7 @@ function encolar(rec, resumen, tipo){
     .withSuccessHandler(function(){ setCola(cola().filter(function(r){return r.id!==rec.id;})); histMarcar(rec.id,'enviado'); enLinea=true; pintarEstado(); confirmar(true,resumen); enviarPendientes(); })
     .withFailureHandler(function(err){
       var msg=String(err&&err.message||err);
+      if(/^(Error: )?SESION/.test(msg)){ enLinea=true; pintarEstado(); confirmar(false,resumen); sesionVencida(); return; }
       if(/cantidad|no válid|No encuentro/i.test(msg)){ setCola(cola().filter(function(r){return r.id!==rec.id;})); histMarcar(rec.id,'rechazado'); pantalla('<div class="card err">No se guardó: '+esc(msg)+'</div><button class="big b2" onclick="menu()">Volver</button>'); return; }
       enLinea=false; pintarEstado(); confirmar(false,resumen);
     })
