@@ -305,6 +305,11 @@
   input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
   #tp{display:grid;grid-template-columns:1fr 1fr}
   .llegada{background:var(--narS);border:2px solid var(--nar);border-radius:14px;padding:14px 14px 8px;margin-bottom:14px}
+  .b-emp{background:var(--narS);color:var(--tx);border:2px solid var(--nar);border-radius:14px;margin-top:12px}.b-emp>svg{color:var(--narTx)}
+  .emp-av{background:var(--okbg);border:2px solid var(--ok);border-radius:14px;padding:12px 14px 6px;margin-bottom:14px}
+  .emp-av .lleg-cab{color:var(--ok)}.emp-av .lleg-cab span{color:var(--ok)}
+  .emp-fila{width:100%;display:flex;align-items:center;gap:10px;padding:8px 2px;text-align:left;background:none;min-height:56px;border-top:1px solid var(--line);color:var(--tx)}
+  .emp-fila .sil{width:40px;height:40px}.emp-fila b{display:block;font-size:17px}.emp-fila small{display:block;color:var(--mu);font-size:15px}.emp-fila>svg{margin-left:auto;color:var(--ok)}
   .lleg-cab{display:flex;align-items:center;gap:12px;color:var(--narTx);margin-bottom:6px}
   .lleg-cab b{display:block;font-size:19px;color:var(--tx);line-height:1.25}
   .lleg-cab span{display:block;font-size:15px;color:var(--wtx);font-weight:700}
@@ -414,7 +419,7 @@
 /* ====== Conexión con tu hoja de Google (Apps Script) ======
    Si algún día cambias el enlace de Apps Script, cámbialo solo aquí. */
 var API_URL = 'https://script.google.com/macros/s/AKfycbxJx7SON8zk1Cg_Kz1qXxUC-HbdBosEfj27PFDOpbeavj2bDZT6XF52Gx-NRSSadoPF/exec';
-var VERSION = '4.50';
+var VERSION = '4.51';
 
 function llamarApi(accion, rec){
   var ctrl = ('AbortController' in window) ? new AbortController() : null;
@@ -898,6 +903,7 @@ function menu(){
   if(n) h+=pendHtml();
   h+=porTiHtml();
   h+=llegadasHtml();
+  h+=empacarHtml();
   /* El encargado tiene como tarea principal el corte: para él el botón grande es Corté piezas */
   h+=esAdmin() ? '<button class="hero" onclick="corte()">'+ic('tijeras',34)+'<span><b>Corté piezas</b><small>Dejé piezas nuevas en el estante</small></span></button>'
                : '<button class="hero" onclick="lotes()">'+ic('avance',34)+'<span><b>Avance de un lote</b><small>Terminé una fase</small></span></button>';
@@ -1447,7 +1453,7 @@ function lotes(filtro){
                  '<button class="'+(S.verListos?'on':'')+'" onclick="S.verListos=true;lotes()">Terminados ('+n+')</button></div>'; })():'')+
         '<input type="text" id="busca" aria-label="Buscar lote" placeholder="Busca el nombre de la tarjeta" value="'+esc(filtro)+'" oninput="filtrarLotes(this.value)">'+filtrosLotes()+
         '<div id="listaLotes" style="margin-top:4px"></div>'+
-        (S.datos.renglones?'<div class="fijo"><div class="btnrow"><button class="b2" onclick="empacado()">'+ic('pkg')+'Empacado</button></div></div>':'');
+        (S.datos.renglones?'<div class="fijo"><div class="btnrow"><button class="b2" onclick="S.empVolver=null;empacado()">'+ic('pkg')+'Empacado</button></div></div>':'');
   pantalla(h); filtrarLotes(filtro);
 }
 /* ---------- el encargado en "Avance de los lotes" solo monitorea (para registrar: Hoja de papel o Ver como área) ---------- */
@@ -1598,7 +1604,8 @@ function repartir(r, cant){
 function empacado(oc){
   var ocs=(S.datos.ocs||[]); S.ocEmp=oc||S.ocEmp||ocs[0];
   if(ocs.indexOf(S.ocEmp)<0) S.ocEmp=ocs[0];
-  var h='<button class="back" onclick="lotes()">'+ic('back',18,0,3)+'Lotes</button><h2>Empacado</h2><p class="sub">Registra las urnas que empacaste para entregar</p>';
+  var vuelta=S.empVolver==='menu'?['menu()','Inicio']:(S.empVolver!=null?['detalle('+S.empVolver+')','Lote']:['lotes()','Lotes']);
+  var h='<button class="back" onclick="'+vuelta[0]+'">'+ic('back',18,0,3)+vuelta[1]+'</button><h2>Empacado</h2><p class="sub">Registra las urnas que empacaste para entregar</p>';
   if(ocs.length>1){ h+='<label>Pedido</label><div class="seg">'; ocs.forEach(function(o){ h+='<button class="'+(o===S.ocEmp?'on':'')+'" onclick="empacado(\''+esc(o)+'\')">'+esc(o)+'</button>'; }); h+='</div>'; }
   var items=(S.datos.renglones||[]).filter(function(r){ return r.oc===S.ocEmp; }).map(function(r,i){
     var falta=Math.max(0,r.aProducir-r.empacadas);
@@ -1615,6 +1622,46 @@ function empacado(oc){
   pantalla(h);
   S.pick.mod.alElegir=function(x){ $('cant').value=0; pista(); };
   S.alCambiar=pista; $('cant').oninput=pista;
+}
+/* ---------- empacar desde el lote y aviso de "listas para empacar" ---------- */
+/* Listas = urnas cuyo huacal ya terminó su última fase y todavía no se empacan */
+function listasEmpacar(l){
+  if(!l || l.adelanto || !S.datos.hechas) return 0;
+  var b=fasesBase(l,'Wakal'); if(!b.length) return 0;
+  return Math.max(0, Math.min(l.cantidad, hecho(l,'Wakal',b[b.length-1])) - Math.min(l.empacadas||0, l.cantidad));
+}
+/* El renglón del pedido al que pertenece el lote (mismo pedido, modelo y color) */
+function renglonDe(l){
+  return (S.datos.renglones||[]).filter(function(r){ return r.oc===l.oc && r.modelo===l.modelo && (l.color===r.color || (!r.color && (l.color==='—'||!l.color))); })[0]||null;
+}
+/* Botón grande dentro del lote, debajo de las piezas */
+function botonEmpacarHtml(l,i){
+  if(!l || l.adelanto || !renglonDe(l)) return '';
+  var n=listasEmpacar(l), emp=Math.min(l.empacadas||0,l.cantidad);
+  return '<button class="big b-emp" onclick="empacarLote('+i+')">'+ic('pkg',30)+'<span>Empacar este lote<small>'+
+    (emp>=l.cantidad?'Ya se empacaron las '+l.cantidad:(n?'Listas para empacar: <b>'+n+'</b> · ':'')+'Empacadas '+emp+' de '+l.cantidad)+'</small></span></button>';
+}
+/* Abre Empacado con el modelo de ese lote ya elegido. volver: a dónde regresa ("menu" o el lote) */
+function empacarLote(i,volver){
+  var l=S.datos.lotes[i]; if(!l) return lotes();
+  var r=renglonDe(l); S.empVolver=volver||i;
+  empacado(l.oc);
+  var P=S.pick&&S.pick.mod; if(!r || !P) return;
+  for(var k=0;k<P.items.length;k++) if(P.items[k].val===r){ elegir('mod',k); break; }
+}
+/* Tarjeta verde del inicio: lotes con urnas listas para empacar */
+function empacarHtml(){
+  if(!S.datos.renglones || !S.datos.hechas) return '';
+  var ls=[]; S.datos.lotes.forEach(function(l,i){ var n=listasEmpacar(l); if(n>0 && renglonDe(l)) ls.push({i:i,l:l,n:n}); });
+  if(!ls.length) return '';
+  ls.sort(function(a,b){ return b.n-a.n; });
+  var tot=ls.reduce(function(a,x){ return a+x.n; },0);
+  var h='<div class="emp-av"><div class="lleg-cab">'+ic('pkg',26)+'<div><b>Hay '+tot+' urna'+(tot===1?'':'s')+' lista'+(tot===1?'':'s')+' para empacar</b><span>Cuando las empaques, regístralo aquí</span></div></div>';
+  ls.slice(0,4).forEach(function(x){
+    h+='<button class="emp-fila" onclick="empacarLote('+x.i+',\'menu\')">'+silTile(x.l.modelo,x.l.color,40)+'<span><b>'+esc(corto(x.l.folio))+'</b><small>'+x.n+' listas · empacadas '+Math.min(x.l.empacadas||0,x.l.cantidad)+' de '+x.l.cantidad+'</small></span>'+ic('chev',20)+'</button>';
+  });
+  if(ls.length>4) h+='<div class="sub" style="margin:6px 0">…y '+(ls.length-4)+' lotes más en Avance de un lote.</div>';
+  return h+'</div>';
 }
 function pista(){
   var x=elegido('mod'), el=$('pista'); if(!el) return;
@@ -1880,6 +1927,7 @@ function detalleFase(i,pieza){
     h+='<button class="'+(S.pieza===p[0]?'on':'')+(lista0||fin?' lista':'')+'" onclick="detalleFase('+i+',\''+p[0]+'\')"><b class="pz">'+p[1]+'</b>'+trackPieza(l,p[0])+'<small>'+esc(est)+'</small>'+(function(){ var x=llegadaDe(l,p[0])[0]; return x?'<small class="pz-lleg">Te mandaron '+x.pend+'</small>':''; })()+'</button>';
   });
   h+='</div>';
+  h+=botonEmpacarHtml(l,i);
   if(l.adelanto){ var bA=fasesBase(l,S.pieza); h+='<div class="ya-info">'+ic('box',18)+'<span><b>Adelanto sin pedido.</b> Aquí solo se registra hasta '+(bA.length?'<b>'+esc(nomFase(bA[bA.length-1]))+'</b>':'antes de mandar a fondo')+'. Al registrar esa fase, las piezas entran solas al Inventario de piezas.</span></div>'; }
   else h+=adelAvisoHtml(l,i);
   var lista=fasesDe(l,S.pieza), base=fasesBase(l,S.pieza), act=l.av[S.pieza], ci=base.indexOf(act);
