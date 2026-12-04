@@ -345,6 +345,38 @@
   .filtros{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.filtros select{flex:1;min-width:140px;margin:0;font-size:15px;padding-left:10px;padding-right:6px}
   select.filtro-sel{margin:8px 0}
   .porti .porti-r{border-top:1px solid var(--line);padding-top:10px;margin-top:10px;line-height:1.45}
+  /* calendario laboral */
+  .cal-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0 10px}
+  .cal-nav b{font-size:19px;text-align:center}
+  .cal-nav button{min-width:56px;min-height:50px;font-size:28px;font-weight:700;background:var(--card);border:2px solid var(--line);border-radius:12px;color:var(--tx);line-height:1}
+  .cal-mes{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+  .cal-h{text-align:center;font-size:13px;color:var(--mu);font-weight:700}
+  .cd{min-height:48px;border-radius:10px;border:2px solid transparent;font-size:17px;font-weight:700;padding:0;color:var(--tx)}
+  .cd-tra{background:var(--okbg);color:var(--ok)}
+  .cd-sab{background:var(--okbg);color:var(--ok);border-color:var(--ok)}
+  .cd-des{background:var(--chip);color:var(--mu)}
+  .cd-no{background:var(--redbg);color:var(--red)}
+  .cd-ley{background:var(--redbg);color:var(--red);border:2px dashed var(--red)}
+  .cd-med{background:var(--wbg);color:var(--wtx)}
+  .cd-hoy{box-shadow:0 0 0 3px var(--y)}
+  .cal-tit{font-size:17px;font-weight:700;margin:14px 0 8px}
+  .cal-sem{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .cal-sem .cd{min-height:78px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+  .cal-sem .cd small{font-size:13px;font-weight:700}
+  .cal-sem .cd span{font-size:25px}
+  .cal-tot{margin:12px 0;font-size:16px}
+  .cal-ley{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;font-size:14px;color:var(--mu);margin:4px 0 14px}
+  .cal-ley i{display:inline-block;width:18px;height:18px;border-radius:5px;vertical-align:-4px;margin-right:6px}
+  .cb-tra{background:var(--okbg);color:var(--ok);border:2px solid var(--ok)}
+  .cb-med{background:var(--wbg);color:var(--wtx);border:2px solid var(--wtx)}
+  .cb-no{background:var(--redbg);color:var(--red);border:2px solid var(--red)}
+  .cb-des{background:var(--chip);color:var(--tx);border:2px solid var(--line)}
+  .cal-est{display:flex;align-items:center;gap:8px;margin-top:10px;padding:9px 11px;border-radius:10px;font-size:15px;line-height:1.3}
+  .est-verde{background:var(--okbg);color:var(--ok)}.est-amar{background:var(--wbg);color:var(--wtx)}.est-rojo{background:var(--redbg);color:var(--red)}
+  .cal-preg{border:2px solid var(--ok)}
+  .cal-preg .sub{display:block;margin:2px 0 10px}
+  .cal-preg-bt{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+  .cal-preg-bt button{min-height:68px;border-radius:12px;font-weight:700;font-size:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
   .hide{display:none}
   .ver{font-size:12px;color:var(--mu);text-align:center;margin-top:14px}
 </style>
@@ -360,7 +392,7 @@
 /* ====== Conexión con tu hoja de Google (Apps Script) ======
    Si algún día cambias el enlace de Apps Script, cámbialo solo aquí. */
 var API_URL = 'https://script.google.com/macros/s/AKfycbxJx7SON8zk1Cg_Kz1qXxUC-HbdBosEfj27PFDOpbeavj2bDZT6XF52Gx-NRSSadoPF/exec';
-var VERSION = '4.43';
+var VERSION = '4.44';
 
 function llamarApi(accion, rec){
   var ctrl = ('AbortController' in window) ? new AbortController() : null;
@@ -515,7 +547,11 @@ var ICON={
  camion:'<path d="M2 5h13v11H2z"/><path d="M15 9h4l3 3.5V16h-7z"/><circle cx="6" cy="18" r="2.2"/><circle cx="18" cy="18" r="2.2"/>',
  pdf:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/><path d="M12 11v6M9.5 14.5L12 17l2.5-2.5"/>',
  share:'<circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/>',
- mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>'
+ mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
+ cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M7.5 14h2M11 14h2M14.5 14h2M7.5 17.5h2M11 17.5h2"/>',
+ martillo:'<path d="M14 5l5 5-2.5 2.5-5-5z"/><path d="M11.5 7.5L4 15a2.1 2.1 0 003 3l7.5-7.5"/><path d="M16 3l5 5"/>',
+ puerta:'<path d="M5 21V4a1 1 0 011-1h9l3 3v15"/><path d="M3 21h18"/><path d="M5 5l13 14"/>',
+ reloj:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5h-3.5"/>'
 };
 function ic(n,s,c,w){ s=s||22; return '<svg class="ic" aria-hidden="true" width="'+s+'" height="'+s+'" viewBox="0 0 24 24" fill="none" stroke="'+(c||'currentColor')+'" stroke-width="'+(w||2)+'" stroke-linecap="round" stroke-linejoin="round">'+(ICON[n]||'')+'</svg>'; }
 function dot(c){ return '<i class="dot '+c+'"></i>'; }
@@ -649,6 +685,7 @@ function aplicarRecLocal(r){
   }
   if(r.tipo==='avance' && r.adel) sumarAdelLocal(r.adel.modelo,r.pieza,r.adel.faseOrigen,r.adel.color,-(Number(r.cantidad)||0));
   if(r.tipo==='adelantada') sumarAdelLocal(r.modelo,r.pieza,r.fase,r.color,(r.mov==='Baja'?-1:1)*(Number(r.cantidad)||0));
+  if(r.tipo==='calendario') aplicarCalLocal(r);
 }
 function avanzarLocal(folio,pieza,fase){
   var l=(S.datos.lotes||[]).filter(function(x){return x.folio===folio;})[0];
@@ -781,7 +818,7 @@ function quienHtml(){
 
 /* Versión MÍNIMA de Code.gs con la que esta app funciona completa. Si el servidor es más viejo, se le avisa al encargado.
    (Solo se sube cuando la app de verdad necesita algo nuevo del servidor.) */
-var SERVIDOR_ESPERADO='4.29';
+var SERVIDOR_ESPERADO='4.30';
 function versionMenor(a,b){ a=String(a||'0').split('.'); b=String(b).split('.'); for(var i=0;i<Math.max(a.length,b.length);i++){ var x=Number(a[i]||0), y=Number(b[i]||0); if(x!==y) return x<y; } return false; }
 function servidorViejoHtml(){
   if(!esAdmin() || !S.datos || !versionMenor(S.datos.version, SERVIDOR_ESPERADO)) return '';
@@ -827,6 +864,7 @@ function menu(){
   else h='<div class="hola"><h2>'+esc(S.nombre)+'</h2>'+(ar!=='Todas'?'<div class="area">Área<b>'+esc(ar)+'</b></div>':'')+'</div>';
   if(S.papel) h+='<div class="warn"><b>Modo hoja de papel:</b> vas a poder poner la fecha y hora en que se hizo cada registro'+(esAdmin()?' y quién lo hizo':'')+'. <button class="link" onclick="S.papel=false;menu()">Salir de este modo</button></div>';
   h+=servidorViejoHtml();
+  h+=preguntaSabado();
   h+=mensajesHtml();
   if(n) h+=pendHtml();
   h+=porTiHtml();
@@ -842,6 +880,7 @@ function menu(){
      (esAdmin()?'<button class="tile" onclick="inventarioPiezas()">'+ic('estante',28)+'<b>Inventario de piezas</b></button>':'')+
      (esAdmin()&&S.datos.mensajes?'<button class="tile" onclick="mensajes()">'+ic('megafono',28)+'<b>Mandar mensaje</b></button>':'')+
      '<button class="tile" onclick="problema()"><span class="roja">'+ic('alert',28)+'</span><b>Reportar problema</b></button>'+
+     (esAdmin()?'<button class="tile" onclick="calendario()">'+ic('cal',28)+'<b>Calendario</b></button>':'')+
      '</div>';
   h+=barrasAvance();
   h+='<div class="herr">'+
@@ -1124,12 +1163,173 @@ function avancePedido(oc){
 }
 function barrasAvance(){
   if(!S.datos.areasFases) return '';
-  var h='', yo=miArea();
+  var h='', yo=miArea(), est=esAdmin()?estimados():{};
   (S.datos.ocs||[]).forEach(function(oc){
     var a=avancePedido(oc); if(!a.urnas) return;
-    h+='<div class="card avance"><div class="av-tit">Avance del pedido <b>'+esc(oc)+'</b> · '+a.urnas+' urnas</div>'+barras(a,false,yo,yo!=='Todas'?[yo]:null)+'</div>';
+    h+='<div class="card avance"><div class="av-tit">Avance del pedido <b>'+esc(oc)+'</b> · '+a.urnas+' urnas</div>'+barras(a,false,yo,yo!=='Todas'?[yo]:null)+estimadoHtml(est[oc])+'</div>';
   });
   return h;
+}
+
+/* ---------- calendario laboral (desde v4.44) ----------
+   De lunes a viernes se trabaja y sábado/domingo es descanso, salvo lo que diga S.datos.calendario.dias
+   ({ 'aaaa-mm-dd': {t:'trabajo'|'no'|'medio', m:motivo} }, pestaña "Calendario de trabajo"). */
+var MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+var DIAS_C=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'], DIAS_L=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+function ymd(d){ return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
+function deYmd(s){ var m=String(s||'').match(/^(\d{4})-(\d\d)-(\d\d)$/); return m?new Date(+m[1],+m[2]-1,+m[3]):null; }
+function hoy0(){ var d=new Date(); d.setHours(0,0,0,0); return d; }
+function calDias(){ return (S.datos && S.datos.calendario && S.datos.calendario.dias)||{}; }
+function finde(d){ return d.getDay()===0 || d.getDay()===6; }
+function factorDia(d){ var e=calDias()[ymd(d)]; if(e) return e.t==='trabajo'?1:(e.t==='medio'?0.5:0); return finde(d)?0:1; }
+function cap1(s){ s=String(s||''); return s.charAt(0).toUpperCase()+s.slice(1); }
+function fechaLarga(d){ return DIAS_L[d.getDay()]+' '+d.getDate()+' de '+MESES[d.getMonth()]; }
+function fechaCorta(d){ return DIAS_C[d.getDay()]+' '+d.getDate()+' '+MESES[d.getMonth()].slice(0,3); }
+function infoDia(d){
+  var e=calDias()[ymd(d)];
+  if(e && e.t==='trabajo') return { c:finde(d)?'cd-sab':'cd-tra', t:'Se trabaja', m:e.m||'' };
+  if(e && e.t==='medio') return { c:'cd-med', t:'Medio día', m:e.m||'' };
+  if(e && e.t==='no') return { c:/^Festivo de ley/.test(e.m||'')?'cd-ley':'cd-no', t:'No se trabaja', m:e.m||'' };
+  return finde(d)?{ c:'cd-des', t:'Descanso', m:'' }:{ c:'cd-tra', t:'Se trabaja', m:'' };
+}
+function fmtDias(x){ var e=Math.floor(x), med=x-e>0.01; if(!med) return x+(x===1?' día':' días'); return (e?e+' días y medio':'Medio día'); }
+function lunesDe(d){ var r=new Date(d); r.setDate(r.getDate()-((r.getDay()+6)%7)); return r; }
+
+function calendario(){
+  var atras='<button class="back" onclick="menu()">'+ic('back',18,0,3)+'Inicio</button>';
+  if(!S.datos.calendario){ pantalla(atras+'<div class="card">Para usar el calendario primero hay que actualizar el servidor (Code.gs) a la versión 4.30.</div>'); return; }
+  var vista=leer('calVista','mes'); if(!S.calRef) S.calRef=ymd(hoy0());
+  var ref=deYmd(S.calRef);
+  var h=atras+'<h2>Calendario</h2>'+
+    '<div class="seg"><button class="'+(vista!=='semana'?'on':'')+'" onclick="calVista(\'mes\')">Mes</button><button class="'+(vista==='semana'?'on':'')+'" onclick="calVista(\'semana\')">Semana</button></div>'+
+    (vista==='semana'?calSemanas(ref):calMes(ref))+
+    '<div class="cal-ley"><span><i class="cd-tra"></i>Se trabaja</span><span><i class="cd-des"></i>Descanso</span><span><i class="cd-sab"></i>Sábado trabajado</span>'+
+    '<span><i class="cd-med"></i>Medio día</span><span><i class="cd-no"></i>No se trabaja</span><span><i class="cd-ley"></i>Festivo de ley</span></div>'+
+    '<p class="sub">Toca un día para cambiarlo.</p>'+
+    '<button class="big b2" onclick="variosDias()">'+ic('cal',28)+'<span>Marcar varios días<small>Vacaciones, cierres o temporadas</small></span></button>';
+  pantalla(h);
+}
+function calVista(v){ guardar('calVista',v); S.calRef=ymd(hoy0()); calendario(); }
+function calMover(n){
+  var r=deYmd(S.calRef)||hoy0();
+  if(leer('calVista','mes')==='semana') r.setDate(r.getDate()+14*n); else r=new Date(r.getFullYear(),r.getMonth()+n,1);
+  S.calRef=ymd(r); calendario();
+}
+function botonDia(f,clase,cont){
+  var inf=infoDia(f), k=ymd(f);
+  return '<button class="cd '+inf.c+(k===ymd(hoy0())?' cd-hoy':'')+(clase||'')+'" onclick="diaCal(\''+k+'\')" aria-label="'+esc(cap1(fechaLarga(f))+': '+inf.t+(inf.m?', '+inf.m:''))+'">'+cont+'</button>';
+}
+function calMes(ref){
+  var y=ref.getFullYear(), m=ref.getMonth(), n=new Date(y,m+1,0).getDate(), tot=0, i;
+  var h='<div class="cal-nav"><button onclick="calMover(-1)" aria-label="Mes anterior">‹</button><b>'+cap1(MESES[m])+' '+y+'</b><button onclick="calMover(1)" aria-label="Mes siguiente">›</button></div><div class="cal-mes">';
+  ['L','M','M','J','V','S','D'].forEach(function(x){ h+='<span class="cal-h" aria-hidden="true">'+x+'</span>'; });
+  for(i=0;i<(new Date(y,m,1).getDay()+6)%7;i++) h+='<span></span>';
+  for(i=1;i<=n;i++){ var f=new Date(y,m,i); tot+=factorDia(f); h+=botonDia(f,'',String(i)); }
+  return h+'</div><div class="card cal-tot">'+cap1(MESES[m])+': <b>'+fmtDias(tot)+' de trabajo</b></div>';
+}
+function calSemanas(ref){
+  var l=lunesDe(ref), esta=ymd(lunesDe(hoy0())), sig=new Date(lunesDe(hoy0())); sig.setDate(sig.getDate()+7);
+  var fin=new Date(l); fin.setDate(fin.getDate()+13);
+  var h='<div class="cal-nav"><button onclick="calMover(-1)" aria-label="Semanas anteriores">‹</button><b>'+l.getDate()+' '+MESES[l.getMonth()].slice(0,3)+' – '+fin.getDate()+' '+MESES[fin.getMonth()].slice(0,3)+'</b><button onclick="calMover(1)" aria-label="Semanas siguientes">›</button></div>';
+  for(var w=0;w<2;w++){
+    var lu=new Date(l); lu.setDate(lu.getDate()+7*w); var tot=0, cuadros='';
+    for(var i=0;i<7;i++){ var f=new Date(lu); f.setDate(f.getDate()+i); tot+=factorDia(f); cuadros+=botonDia(f,'','<small>'+DIAS_C[f.getDay()]+'</small><span>'+f.getDate()+'</span>'); }
+    var tit=ymd(lu)===esta?'Esta semana':(ymd(lu)===ymd(sig)?'La próxima':'Semana del '+lu.getDate()+' de '+MESES[lu.getMonth()]);
+    h+='<div class="cal-tit">'+tit+' · <span style="color:var(--mu)">'+fmtDias(tot)+'</span></div><div class="cal-sem">'+cuadros+'</div>';
+  }
+  return h;
+}
+/* Ventana al tocar un día */
+function diaCal(k){
+  var f=deYmd(k), inf=infoDia(f), e=calDias()[k];
+  var bt=function(est,cls,icn,txt){ return '<button class="big '+cls+'" onclick="elegirDia(\''+k+'\',\''+est+'\')">'+ic(icn,26)+txt+'</button>'; };
+  var d=document.createElement('div'); d.className='modal'; d.id='modal';
+  d.innerHTML='<div class="caja"><h3>'+esc(cap1(fechaLarga(f)))+' '+f.getFullYear()+'</h3><p class="sub">Ahora: <b>'+esc(inf.t)+'</b>'+(inf.m?' · '+esc(inf.m):'')+'</p>'+
+    bt('trabajo','cb-tra','martillo','Sí se trabaja')+bt('medio','cb-med','reloj','Medio día')+bt('no','cb-no','puerta','No se trabaja')+
+    (e?bt('normal','b2','refresh','Dejar normal ('+(finde(f)?'descanso':'se trabaja')+')'):'')+
+    '<label for="calMot">Motivo (opcional)</label><input type="text" id="calMot" maxlength="120" placeholder="Pedido urgente" value="'+esc(e&&e.m&&!/^Festivo de ley/.test(e.m)?e.m:'')+'">'+
+    '<div class="btnrow"><button class="b2" id="mNo">Cancelar</button></div></div>';
+  document.body.appendChild(d); prepModal(d);
+  $('mNo').onclick=function(){ d.parentNode.removeChild(d); };
+}
+function elegirDia(k,est){
+  var m=$('calMot')?$('calMot').value.trim():'', md=$('modal'); if(md) md.parentNode.removeChild(md);
+  guardarCal(k,k,est,m);
+}
+function guardarCal(desde,hasta,est,mot){
+  var rec={ id:uid(), tipo:'calendario', nombre:S.nombre, ts:new Date().toISOString(), desde:desde, hasta:hasta, estado:est, motivo:mot||'' };
+  var a=deYmd(desde), b=deYmd(hasta);
+  var txt={trabajo:'Se trabaja',medio:'Medio día',no:'No se trabaja',normal:'Normal'}[est];
+  encolar(rec,'Calendario · '+txt+' · '+fechaCorta(a)+(hasta!==desde?' a '+fechaCorta(b):''),'calendario');
+}
+/* Lo mismo que hace el servidor, para verlo al momento aunque no haya internet */
+function aplicarCalLocal(r){
+  if(!S.datos.calendario) return;
+  var dias=S.datos.calendario.dias=S.datos.calendario.dias||{}, a=deYmd(r.desde), b=deYmd(r.hasta||r.desde);
+  if(!a||!b) return; if(b<a){ var t=a; a=b; b=t; }
+  var uno=a.getTime()===b.getTime();
+  for(var d=new Date(a); d<=b; d.setDate(d.getDate()+1)){
+    var k=ymd(d), fd=finde(d); delete dias[k];
+    if(r.estado==='trabajo' && fd) dias[k]={ t:'trabajo', m:r.motivo||'' };
+    else if(r.estado==='no' && (!fd||uno)) dias[k]={ t:'no', m:r.motivo||'' };
+    else if(r.estado==='medio' && (!fd||uno)) dias[k]={ t:'medio', m:r.motivo||'' };
+  }
+}
+function variosDias(){
+  var hoy=ymd(hoy0());
+  pantalla('<button class="back" onclick="calendario()">'+ic('back',18,0,3)+'Calendario</button><h2>Marcar varios días</h2><p class="sub">Para vacaciones, cierres o temporadas. Los sábados y domingos se quedan como descanso.</p>'+
+    '<label for="cDe">Desde</label><input type="date" id="cDe" value="'+hoy+'">'+
+    '<label for="cA">Hasta</label><input type="date" id="cA" value="'+hoy+'">'+
+    '<label for="cMot">Motivo (opcional)</label><input type="text" id="cMot" maxlength="120" placeholder="Vacaciones de fin de año">'+
+    '<div class="err" id="err" role="alert"></div>'+
+    '<button class="big cb-no" onclick="guardarVarios(\'no\')">'+ic('puerta',26)+'No se trabaja</button>'+
+    '<button class="big cb-med" onclick="guardarVarios(\'medio\')">'+ic('reloj',26)+'Medio día</button>'+
+    '<button class="big b2" onclick="guardarVarios(\'normal\')">'+ic('refresh',26)+'Dejar normales</button>');
+}
+function guardarVarios(est){
+  var a=$('cDe').value, b=$('cA').value, mot=$('cMot').value.trim();
+  if(!deYmd(a)||!deYmd(b)){ $('err').textContent='Elige las dos fechas.'; return; }
+  if(b<a){ var t=a; a=b; b=t; }
+  var n=Math.round((deYmd(b)-deYmd(a))/86400000)+1;
+  if(n>367){ $('err').textContent='Máximo un año a la vez.'; return; }
+  preguntar([['Desde',cap1(fechaLarga(deYmd(a)))],['Hasta',cap1(fechaLarga(deYmd(b)))],['Quedan como',{no:'No se trabaja',medio:'Medio día',normal:'Normales'}[est]]].concat(mot?[['Motivo',mot]]:[]),
+    [], function(){ guardarCal(a,b,est,mot); }, { titulo:'¿Cambiar estos días?', sub:n+' días en el calendario', si:ic('check',22,0,3)+'Sí, cambiar' });
+}
+/* El encargado decide cada semana: jueves y viernes la app pregunta por el sábado (una sola vez) */
+function preguntaSabado(){
+  if(!esAdmin() || !S.datos.calendario) return '';
+  var h0=hoy0(), dw=h0.getDay(); if(dw!==4 && dw!==5) return '';
+  var sab=new Date(h0); sab.setDate(sab.getDate()+(6-dw)); var k=ymd(sab);
+  if(calDias()[k] || leer('sabPreg','')===k) return '';
+  return '<div class="card cal-preg"><b>¿Se trabaja este sábado?</b><span class="sub">'+cap1(fechaLarga(sab))+'</span><div class="cal-preg-bt">'+
+    '<button class="cb-tra" onclick="respSabado(\''+k+'\',\'trabajo\')">'+ic('martillo',24)+'Sí</button>'+
+    '<button class="cb-med" onclick="respSabado(\''+k+'\',\'medio\')">'+ic('reloj',24)+'Medio día</button>'+
+    '<button class="cb-des" onclick="respSabado(\''+k+'\',\'\')">'+ic('puerta',24)+'No</button></div></div>';
+}
+function respSabado(k,est){ guardar('sabPreg',k); if(!est){ menu(); return; } S.calVolver='menu'; guardarCal(k,k,est,''); }
+/* Fecha aproximada en que se termina de empacar cada pedido: urnas que faltan ÷ capacidad diaria (Config ÷ 5),
+   contando solo los días de trabajo. Los pedidos comparten la capacidad, en orden de fecha de entrega. */
+function diaQueAlcanza(n,porDia){ var d=hoy0(), hecho=0; for(var i=0;i<730;i++){ hecho+=factorDia(d)*porDia; if(hecho>=n-1e-9) return new Date(d); d.setDate(d.getDate()+1); } return null; }
+function estimados(){
+  var cal=S.datos.calendario; if(!cal) return {};
+  var porDia=(Number(cal.cap)||300)/5, lista=[], r={}, acum=0;
+  (S.datos.ocs||[]).forEach(function(oc){ var a=avancePedido(oc); if(!a.urnas) return;
+    var p=(S.datos.pedidos||[]).filter(function(x){ return x.oc===oc; })[0]||{};
+    lista.push({ oc:oc, falta:Math.max(0,Math.round(a.urnas-a.Empacado*a.urnas)), entrega:p.entrega||'' }); });
+  lista.sort(function(x,y){ return (x.entrega||'9999').localeCompare(y.entrega||'9999'); });
+  lista.forEach(function(x){ acum+=x.falta; r[x.oc]={ falta:x.falta, entrega:deYmd(x.entrega), fin:x.falta?diaQueAlcanza(acum,porDia):null }; });
+  return r;
+}
+function estimadoHtml(e){
+  if(!e) return '';
+  if(!e.falta) return '<div class="cal-est est-verde">'+ic('check',18,0,3)+'Todo empacado</div>';
+  if(!e.fin) return '';
+  var cls='est-verde', nota='';
+  if(e.entrega){
+    if(e.fin>e.entrega){ cls='est-rojo'; nota=' · se pasa de la entrega'; }
+    else { var mg=0; for(var d=new Date(e.fin); d<e.entrega;){ d.setDate(d.getDate()+1); if(d<=e.entrega) mg+=factorDia(d); } if(mg<2){ cls='est-amar'; nota=' · muy justo'; } }
+  }
+  return '<div class="cal-est '+cls+'">'+ic('cal',18)+'<span>Termina aprox. <b>'+fechaCorta(e.fin)+'</b>'+(e.entrega?' · entrega '+fechaCorta(e.entrega):'')+nota+'</span></div>';
 }
 
 function lotes(filtro){
@@ -2455,6 +2655,7 @@ function encolar(rec, resumen, tipo){
 }
 function confirmar(enviado,resumen){
   if(S.ultimo==='recibido' && enviado){ menu(); return; }
+  if(S.ultimo==='calendario'){ var v=S.calVolver; S.calVolver=null; (v==='menu'?menu:calendario)(); return; } /* se ve el cambio al momento */
   var h='<div class="ok"><div class="icon" style="color:'+(enviado?'var(--ok)':'var(--y)')+'">'+(enviado?ic('check',80,0,3):ic('phone',72,0,1.6))+'</div><h2>'+(enviado?'¡Listo, registrado!':'Guardado en tu celular')+'</h2>'+
         '<p class="sub">'+esc(resumen)+'</p>'+
         (enviado?'':'<div class="warn">No hay internet. Se va a enviar solo cuando regrese la señal. <b>No lo vuelvas a capturar.</b></div>')+'</div>';
