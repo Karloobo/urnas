@@ -395,7 +395,7 @@
 /* ====== Conexión con tu hoja de Google (Apps Script) ======
    Si algún día cambias el enlace de Apps Script, cámbialo solo aquí. */
 var API_URL = 'https://script.google.com/macros/s/AKfycbxJx7SON8zk1Cg_Kz1qXxUC-HbdBosEfj27PFDOpbeavj2bDZT6XF52Gx-NRSSadoPF/exec';
-var VERSION = '4.47';
+var VERSION = '4.48';
 
 function llamarApi(accion, rec){
   var ctrl = ('AbortController' in window) ? new AbortController() : null;
@@ -823,7 +823,7 @@ function quienHtml(){
 
 /* Versión MÍNIMA de Code.gs con la que esta app funciona completa. Si el servidor es más viejo, se le avisa al encargado.
    (Solo se sube cuando la app de verdad necesita algo nuevo del servidor.) */
-var SERVIDOR_ESPERADO='4.33';
+var SERVIDOR_ESPERADO='4.34';
 function versionMenor(a,b){ a=String(a||'0').split('.'); b=String(b).split('.'); for(var i=0;i<Math.max(a.length,b.length);i++){ var x=Number(a[i]||0), y=Number(b[i]||0); if(x!==y) return x<y; } return false; }
 function servidorViejoHtml(){
   if(!esAdmin() || !S.datos || !versionMenor(S.datos.version, SERVIDOR_ESPERADO)) return '';
@@ -872,6 +872,7 @@ function menu(){
   h+=preguntaSabado();
   h+=asistenciaHtml();
   h+=asistenciaEncHtml();
+  h+=desacuerdosHtml();
   h+=mensajesHtml();
   if(n) h+=pendHtml();
   h+=porTiHtml();
@@ -1348,6 +1349,35 @@ function respAsistencia(k,va){
   var rec={ id:uid(), tipo:'asistencia', nombre:S.nombre, ts:new Date().toISOString(), sabado:k, va:!!va };
   encolar(rec,'Sábado '+deYmd(k).getDate()+' '+MESES[deYmd(k).getMonth()].slice(0,3)+': '+(va?'sí voy':'no puedo'),'asistencia');
 }
+/* ---------- Confirmar tu parte de "entre varios" (desde v4.48) ---------- */
+function misPorConfirmar(){
+  var pc=(S.datos&&S.datos.porConfirmar)||{}, hechas=leer('confHechas',{});
+  return (pc.pend||[]).filter(function(x){ return x.nombre===S.nombre && !hechas[x.id]; });
+}
+function noEstaBien(id){
+  var d=document.createElement('div'); d.className='modal'; d.id='modal';
+  d.innerHTML='<div class="caja"><h3>¿Qué está mal?</h3><p class="sub">Le avisamos al encargado para que lo revise.</p>'+
+    '<label for="confNota">Escribe cuántas hiciste o qué pasó</label><input id="confNota" type="text" maxlength="200" placeholder="Ej.: yo hice 3, no 5">'+
+    '<div class="btnrow"><button class="b2" id="mNo">Cancelar</button><button class="bR" id="mSi">Avisar</button></div></div>';
+  document.body.appendChild(d); prepModal(d);
+  $('mNo').onclick=function(){ d.parentNode.removeChild(d); };
+  $('mSi').onclick=function(){ var n=$('confNota').value.trim(); d.parentNode.removeChild(d); respConfirmar(id,false,n); };
+}
+function respConfirmar(id,ok,nota){
+  var x=misPorConfirmar().filter(function(p){ return p.id===id; })[0]; if(!x) { menu(); return; }
+  var h=leer('confHechas',{}), viejo=Date.now()-10*86400000; for(var k in h){ if(h[k]<viejo) delete h[k]; } h[id]=Date.now(); guardar('confHechas',h);
+  var rec={ id:uid(), tipo:'confirmar', nombre:S.nombre, ts:new Date().toISOString(), ref:id, ok:!!ok, nota:nota||'' };
+  encolar(rec,(ok?'Confirmé':'No está bien')+': '+x.texto,'confirmar');
+}
+/* Para el encargado: quién dijo que su parte no está bien (se quita al corregir o anular el registro, o a los 7 días) */
+function desacuerdosHtml(){
+  if(!esAdmin()) return '';
+  var no=((S.datos&&S.datos.porConfirmar)||{}).no||[]; if(!no.length) return '';
+  return '<div class="card warn"><b>'+ic('alert',20)+' No están de acuerdo con su parte ('+no.length+')</b>'+
+    no.map(function(x){ return '<div style="margin-top:8px"><b>'+esc(x.quien)+'</b>: '+esc(x.texto)+' <small>(lo registró '+esc(x.por)+')</small>'+(x.nota?'<br><i>"'+esc(x.nota)+'"</i>':'')+'</div>'; }).join('')+
+    '<p class="sub" style="margin-top:8px">Corrígelo o anúlalo en Registros de todos.</p></div>';
+}
+
 /* Para el encargado: quién viene, quién no y quién no ha respondido */
 function asistenciaLista(k){
   var r=(S.datos.asistencia||{})[k]||{}, si=[], no=[], falta=[];
@@ -2272,18 +2302,24 @@ function yaRegistro(nombre,folio,pieza,fase){
 function porOtros(){ return recientes().filter(function(x){ return x.nombre===S.nombre && x.por!==S.nombre; }); }
 /* Tarjeta en el inicio: lo que otro registró a tu nombre */
 function porTiHtml(){
-  var vistos=leer('vistosPorTi',[]), xs=porOtros().filter(function(x){ return vistos.indexOf(x.id+'|'+x.fase)<0; });
+  /* "Entre varios" (desde v4.48): se confirma en el servidor y queda en la pestaña Confirmaciones (7 días).
+     Lo demás que alguien registró a tu nombre (por ejemplo, capturado de la hoja de papel) sigue como antes. */
+  var vistos=leer('vistosPorTi',[]), hechas=leer('confHechas',{}), pend=esAdmin()?[]:misPorConfirmar(), ids={};
+  pend.forEach(function(p){ ids[p.id]=1; });
+  var xs=pend.map(function(p){ return { conf:true, id:p.id, por:p.por, cantidad:p.cantidad, folio:p.folio, pieza:p.pieza, fase:p.fase }; })
+    .concat(porOtros().filter(function(x){ return vistos.indexOf(x.id+'|'+x.fase)<0 && !ids[x.id] && !hechas[x.id]; }));
   if(!xs.length) return '';
   S.porTi=xs;
   return '<div class="card porti"><b>'+ic('users',20)+' Registraron por ti</b>'+xs.slice(0,4).map(function(x,k){
-    return '<div class="porti-r"><div><b>'+esc(x.por)+'</b> registró que hiciste <b>'+x.cantidad+'</b> · '+esc(corto(x.folio))+' · '+esc(({Wakal:'Huacal'})[x.pieza]||x.pieza)+' · '+esc(nomFase(x.fase))+'</div>'+
+    return '<div class="porti-r'+(x.conf?' conf-parte':'')+'"><div><b>'+esc(x.por)+'</b> registró que hiciste <b>'+x.cantidad+'</b> · '+esc(corto(x.folio))+' · '+esc(({Wakal:'Huacal'})[x.pieza]||x.pieza)+' · '+esc(nomFase(x.fase))+'</div>'+
       '<div class="btnrow" style="margin-top:8px"><button class="b2" onclick="porTiMal('+k+')">No es cierto</button><button class="b3" onclick="porTiOk('+k+')">'+ic('check',20,0,3)+'Está bien</button></div></div>';
-  }).join('')+'</div>';
+  }).join('')+(xs.length>4?'<p class="sub">Y '+(xs.length-4)+' más</p>':'')+'</div>';
 }
 function porTiVisto(x){ var v=leer('vistosPorTi',[]); v.push(x.id+'|'+x.fase); guardar('vistosPorTi',v.slice(-200)); }
-function porTiOk(k){ var x=S.porTi[k]; if(!x) return; porTiVisto(x); menu(); }
+function porTiOk(k){ var x=S.porTi[k]; if(!x) return; if(x.conf){ respConfirmar(x.id,true); return; } porTiVisto(x); menu(); }
 function porTiMal(k){
   var x=S.porTi[k]; if(!x) return;
+  if(x.conf){ noEstaBien(x.id); return; }
   var d=x.por+' registró a mi nombre '+x.cantidad+' de '+nomFase(x.fase)+' ('+(({Wakal:'Huacal'})[x.pieza]||x.pieza)+') en '+corto(x.folio)+' y no es correcto.';
   preguntar([['Registró',x.por],['A tu nombre',x.cantidad+' · '+nomFase(x.fase)],['Lote',corto(x.folio)]], [],
     function(){ porTiVisto(x); encolar({ id:uid(), tipo:'problema', nombre:S.nombre, ts:new Date().toISOString(), tipoProblema:'Registro equivocado', lote:x.folio, descripcion:d, foto:'' }, 'Problema: registro equivocado de '+x.por, 'problema'); },
@@ -2710,7 +2746,7 @@ function encolar(rec, resumen, tipo){
 }
 function confirmar(enviado,resumen){
   if(S.ultimo==='recibido' && enviado){ menu(); return; }
-  if(S.ultimo==='asistencia' && enviado){ menu(); return; }
+  if((S.ultimo==='asistencia' || S.ultimo==='confirmar') && enviado){ menu(); return; }
   if(S.ultimo==='calendario'){ var v=S.calVolver; S.calVolver=null; (v==='menu'?menu:calendario)(); return; } /* se ve el cambio al momento */
   var h='<div class="ok"><div class="icon" style="color:'+(enviado?'var(--ok)':'var(--y)')+'">'+(enviado?ic('check',80,0,3):ic('phone',72,0,1.6))+'</div><h2>'+(enviado?'¡Listo, registrado!':'Guardado en tu celular')+'</h2>'+
         '<p class="sub">'+esc(resumen)+'</p>'+
@@ -2787,7 +2823,7 @@ function corregirReg(id, alTerminar){
       .corregir({ id:id, nombre:S.nombre, firma:S.firma, cantidad:c, motivo:m });
   };
 }
-var TIPO_NOM={adelanto:'Adelantos',avance:'Avance',estante:'Estante',corte:'Corte',empacado:'Empacado',almacen:'Pintura y ferretería',entrada:'Entradas',terminado:'Terminados',recibido:'Recibí',problema:'Problemas',adelantada:'Adelantadas'};
+var TIPO_NOM={adelanto:'Adelantos',avance:'Avance',estante:'Estante',corte:'Corte',empacado:'Empacado',almacen:'Pintura y ferretería',entrada:'Entradas',terminado:'Terminados',recibido:'Recibí',problema:'Problemas',adelantada:'Adelantadas',confirmar:'Confirmaciones',asistencia:'Sábados'};
 function diaDe(r){ var m=String(r.cuando||'').match(/^(\d\d\/\d\d)/); return m?m[1]:''; }
 function ddmm(d){ return ('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2); }
 /* Filtros de registros: buscar texto, tipo, día y (encargado) de quién */
