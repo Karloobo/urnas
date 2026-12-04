@@ -374,6 +374,14 @@
   .chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px;margin:8px 0 2px;-webkit-overflow-scrolling:touch}
   .chip{flex:none;display:flex;align-items:center;gap:6px;border:2px solid var(--line);background:var(--card);color:var(--tx);border-radius:999px;padding:8px 14px;font-weight:700;font-size:15px;min-height:44px;white-space:nowrap}
   .chip.on{background:var(--y);border-color:var(--y);color:#fff}
+  .campana{position:relative;background:none;border:0;color:#fff;padding:4px 6px;min-height:0;display:flex;align-items:center}
+  .campana i{position:absolute;top:-2px;right:-4px;background:#E24B4A;color:#fff;font-style:normal;font-size:12px;font-weight:800;border-radius:999px;min-width:20px;height:20px;line-height:20px;text-align:center;padding:0 5px}
+  .notif{width:100%;display:flex;align-items:center;gap:12px;text-align:left;background:var(--card);border:2px solid var(--line);border-left:6px solid var(--nc);border-radius:14px;padding:14px;margin-bottom:10px;color:var(--tx)}
+  .notif .ico{color:var(--nc);flex:none}.notif b{display:block;font-size:17px}.notif small{display:block;color:var(--mu);font-size:14px;margin-top:2px}.notif .ic:last-child{margin-left:auto;flex:none}
+  details.emp-av>summary{list-style:none;cursor:pointer}details.emp-av>summary::-webkit-details-marker{display:none}
+  details.emp-av>summary .lleg-cab{margin:0}details.emp-av .abre{margin-left:auto;transition:transform .2s}details.emp-av[open] .abre{transform:rotate(180deg)}details.emp-av[open]>summary{margin-bottom:8px}
+  .det-box{border:2px solid #BA7517;border-radius:14px;padding:12px;margin-top:14px}
+  .rep-card .btnrow{margin-top:10px}.rep-card .btnrow button{min-height:52px;font-size:15px}
   .f-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;margin:8px 0 4px;border:2px solid var(--line);background:var(--card);color:var(--tx);border-radius:14px;font-size:17px;font-weight:700}
   .f-btn.on{border-color:var(--azul,#185FA5)}.f-btn i{font-style:normal;background:var(--azul,#185FA5);color:#fff;border-radius:999px;padding:1px 9px;font-size:14px}
   .f-chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px}
@@ -430,6 +438,7 @@
 <body>
 <header>
   <h1 onclick="toqueTitulo()" style="-webkit-user-select:none;user-select:none;cursor:default">URNAS</h1>
+  <button id="campana" class="campana" onclick="notificaciones()" aria-label="Notificaciones" style="display:none"></button>
   <span id="estado" class="pill" role="status" aria-live="polite">Conectando…</span>
 </header>
 <main id="app"><p>Cargando…</p></main>
@@ -438,7 +447,7 @@
 /* ====== Conexión con tu hoja de Google (Apps Script) ======
    Si algún día cambias el enlace de Apps Script, cámbialo solo aquí. */
 var API_URL = 'https://script.google.com/macros/s/AKfycbxJx7SON8zk1Cg_Kz1qXxUC-HbdBosEfj27PFDOpbeavj2bDZT6XF52Gx-NRSSadoPF/exec';
-var VERSION = '4.56';
+var VERSION = '4.57';
 
 function llamarApi(accion, rec){
   var ctrl = ('AbortController' in window) ? new AbortController() : null;
@@ -522,7 +531,7 @@ function histAgregar(rec,resumen){
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
 function uid(){ return Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,9); }
 function $(id){ return document.getElementById(id); }
-function pantalla(html){ S.alCambiar=null; $('app').innerHTML=html; window.scrollTo(0,0); accesible($('app')); armarAtras(); }
+function pantalla(html){ S.alCambiar=null; $('app').innerHTML=html; window.scrollTo(0,0); accesible($('app')); armarAtras(); try{ pintarCampana(); }catch(e){} }
 /* Liga cada título (label) con su campo y marca los mensajes de error como avisos */
 function accesible(raiz){
   [].forEach.call(raiz.querySelectorAll('label'), function(lb){
@@ -568,6 +577,8 @@ var ICON={
  refresh:'<path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/>',
  paper:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/>',
  filtro:'<path d="M4 5h16l-6 8v6l-4-2v-4z"/>',
+ campana:'<path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 8 2.5 8h-17S6 15 6 9z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/>',
+ llave:'<path d="M14.5 6.5a4 4 0 0 0 5 5l-8.5 8.5a2.1 2.1 0 0 1-3-3l8.5-8.5"/><path d="M14.5 6.5l3-3 3 3-3 3"/>',
  chev:'<path d="M9 5l7 7-7 7"/>', back:'<path d="M15 5l-7 7 7 7"/>', down:'<path d="M5 9l7 7 7-7"/>', megafono:'<path d="M3 10v4a1 1 0 0 0 1 1h3l6 4V5L7 9H4a1 1 0 0 0-1 1z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19.5 5.5a9 9 0 0 1 0 13"/>',
  check:'<path d="M4 12l5 5L20 6"/>', plus:'<path d="M12 5v14M5 12h14"/>', minus:'<path d="M5 12h14"/>',
  pkg:'<path d="M4 8h16v12H4z"/><path d="M2 4h20v4H2zM10 12h4"/>',
@@ -614,6 +625,7 @@ function pintarEstado(){
   if(!enLinea){ el.className='pill off'; el.textContent='Sin internet'+(n?' · '+n+' pendientes':''); }
   else if(n){ el.className='pill pend'; el.textContent=n+' por enviar…'; }
   else { el.className='pill'; el.textContent='En línea'; }
+  try{ pintarCampana(); }catch(e){}
 }
 function hayScript(){ return typeof google!=='undefined' && google.script && google.script.run; }
 
@@ -730,6 +742,12 @@ function fasesDeRec(r){
 /* Mientras no llega al servidor, el registro ya se refleja en este celular */
 function aplicarRecLocal(r){
   if(!S.datos) return;
+  if(r.tipo==='detalle' && S.datos.reparaciones){ var lt=S.datos.lotes.filter(function(x){ return x.folio===r.folio; })[0]||{};
+    [['r',r.reparar,'Por reparar'],['s',r.scrap,'Para scrap']].forEach(function(z){ if(z[1]>0) S.datos.reparaciones.push({id:r.id+'-'+z[0], t:Date.now(), quien:r.nombre, oc:r.oc, folio:r.folio, modelo:lt.modelo||'', color:lt.color||'', pieza:r.pieza||'', cant:z[1], detalle:r.detalle||'', estado:z[2]}); }); }
+  if((r.tipo==='reparacion' || (r.tipo==='merma' && r.repId)) && S.datos.reparaciones){ var ref=r.ref||r.repId, it=S.datos.reparaciones.filter(function(x){ return x.id===ref; })[0];
+    if(it){ var k=Math.min(it.cant,Number(r.cantidad)||0); it.cant-=k; var nuevo=r.tipo==='merma'?'':r.accion==='scrap'?'Para scrap':r.accion==='regresar'?'Por reparar':'';
+      if(nuevo) S.datos.reparaciones.push({id:r.id, t:Date.now(), quien:it.quien, oc:it.oc, folio:it.folio, modelo:it.modelo, color:it.color, pieza:it.pieza, cant:k, detalle:it.detalle, estado:nuevo});
+      S.datos.reparaciones=S.datos.reparaciones.filter(function(x){ return x.cant>0; }); } }
   if(r.tipo==='avance') fasesDeRec(r).forEach(function(x){ avanzarLocal(r.folio,x.pieza,x.fase); sumarHecho(r.folio,x.pieza,x.fase,x.cant); });
   if(r.tipo==='avance' && !r.adel){
     var la=(S.datos.lotes||[]).filter(function(x){ return x.folio===r.folio && x.adelanto; })[0];
@@ -891,7 +909,7 @@ function quienHtml(){
 
 /* Versión MÍNIMA de Code.gs con la que esta app funciona completa. Si el servidor es más viejo, se le avisa al encargado.
    (Solo se sube cuando la app de verdad necesita algo nuevo del servidor.) */
-var SERVIDOR_ESPERADO='4.38';
+var SERVIDOR_ESPERADO='4.39';
 function versionMenor(a,b){ a=String(a||'0').split('.'); b=String(b).split('.'); for(var i=0;i<Math.max(a.length,b.length);i++){ var x=Number(a[i]||0), y=Number(b[i]||0); if(x!==y) return x<y; } return false; }
 function servidorViejoHtml(){
   if(!esAdmin() || !S.datos || !versionMenor(S.datos.version, SERVIDOR_ESPERADO)) return '';
@@ -956,6 +974,7 @@ function menu(){
      (S.datos.terminados&&esAdmin()?'<button class="tile" onclick="terminados()">'+ic('cajaok',28)+'<b>Urnas terminadas</b></button>':'')+
      (esAdmin()?'<button class="tile" onclick="inventarioPiezas()">'+ic('estante',28)+'<b>Inventario de piezas</b></button>':'')+
      (esAdmin()&&S.datos.mensajes?'<button class="tile" onclick="mensajes()">'+ic('megafono',28)+'<b>Mandar mensaje</b></button>':'')+
+     (S.datos.reparaciones&&S.datos.reparaciones.length?'<button class="tile" onclick="reparaciones()">'+ic('llave',28)+'<b>Por reparar ('+S.datos.reparaciones.reduce(function(a,x){ return a+x.cant; },0)+')</b></button>':'')+
      '<button class="tile" onclick="problema()"><span class="roja">'+ic('alert',28)+'</span><b>Reportar problema</b></button>'+
      (esAdmin()&&S.datos.mermas?'<button class="tile" onclick="mermas()"><span class="roja">'+ic('trash',28)+'</span><b>Mermas · scrap</b></button>':'')+
      (S.datos.calendario?'<button class="tile" onclick="calendario()">'+ic('cal',28)+'<b>Calendario</b></button>':'')+
@@ -1652,13 +1671,48 @@ function empacado(oc){
      '<label>¿Cuántas empacaste?</label>'+stepper('cant',0)+
      '<div id="pista" class="pista"></div>'+
      (sem?'<div class="sub" style="margin-top:8px">Se entrega en la <b>Semana '+sem+'</b> del pedido '+esc(S.ocEmp)+'</div>':'')+
+     (S.datos.reparaciones?'<div id="detBox" class="det-box"></div>':'')+
      '<label>Comentario (opcional)</label><input type="text" id="com" maxlength="200">';
   if(S.papel) h+=quienHtml()+'<label>Fecha y hora (de la hoja de papel)</label><input type="datetime-local" id="fh" value="'+ahoraLocal()+'">';
   h+='<div class="fijo"><div id="err" class="err"></div><div class="btnrow"><button class="b3" onclick="guardarEmpacado()">'+ic('check',24,0,3)+'Registrar</button></div></div>';
+  S.det={si:false, pieza:'', detalle:''};
   pantalla(h);
-  S.pick.mod.alElegir=function(x){ $('cant').value=0; pista(); };
-  S.alCambiar=pista; $('cant').oninput=pista;
+  S.pick.mod.alElegir=function(x){ $('cant').value=0; pista(); pintarDet(); };
+  S.alCambiar=pista; $('cant').oninput=pista; pintarDet();
 }
+/* v4.57: urnas que no se empacaron por detalles: unas a reparar y otras a scrap */
+function pintarDet(){
+  var el=$('detBox'); if(!el) return; var d=S.det, x=elegido('mod');
+  var vR=$('cRep')?$('cRep').value:0, vS=$('cScr')?$('cScr').value:0;
+  var h='<b style="font-size:17px">¿Quedaron urnas sin empacar por detalles?</b><div class="seg" style="margin-top:8px"><button class="'+(d.si?'':'on')+'" onclick="S.det.si=false;pintarDet()">No</button><button class="'+(d.si?'on':'')+'" onclick="S.det.si=true;pintarDet()">Sí</button></div>';
+  if(d.si){
+    var l=x?loteDetalle(x.val):null, ps=PIEZAS.filter(function(p){ return p[0]!=='Techo' || (l&&l.techo); });
+    h+='<label>¿Cuántas van a reparar?</label>'+stepper('cRep',0)+'<label>¿Cuántas van a scrap? <small class="sub">(muy dañadas)</small></label>'+stepper('cScr',0)+
+       '<label>¿Qué pieza tiene el detalle?</label><div class="seg piezas"><button class="'+(d.pieza?'':'on')+'" onclick="S.det.pieza=\'\';pintarDet()">Toda la urna</button>'+ps.map(function(p){ return '<button class="'+(d.pieza===p[0]?'on':'')+'" onclick="S.det.pieza=\''+p[0]+'\';pintarDet()"><b class="pz">'+p[1]+'</b></button>'; }).join('')+'</div>'+
+       '<label>¿Qué tienen? (opcional)</label><input type="text" id="detTxt" maxlength="200" placeholder="Ej. rayón en la tapa" value="'+esc(d.detalle||'')+'" oninput="S.det.detalle=this.value">'+
+       (l?'<div class="sub" style="margin-top:6px">Se anotan en el lote <b>'+esc(corto(l.folio))+'</b>. El scrap lo confirma el encargado.</div>':'');
+  }
+  el.innerHTML=h; if($('cRep')) $('cRep').value=vR; if($('cScr')) $('cScr').value=vS;
+}
+/* Lote donde se anotan los detalles: el lote desde donde se abrió, o el que sigue por empacar de ese modelo */
+function loteDetalle(r){
+  if(typeof S.empVolver==='number'){ var l0=S.datos.lotes[S.empVolver]; if(l0 && renglonDe(l0)===r) return l0; }
+  var p=repartir(r,1e9).partes[0]; if(p) return p.lote;
+  return S.datos.lotes.filter(function(l){ return !l.adelanto && renglonDe(l)===r; })[0]||null;
+}
+/* Pone un registro en la cola sin cambiar de pantalla (se manda junto con el siguiente) */
+function encolarCallado(rec,resumen){
+  if(S.papel && $('quien') && $('quien').value && $('quien').value!==S.nombre){ rec.capturo=S.nombre; rec.nombre=$('quien').value; resumen=rec.nombre+' · '+resumen; }
+  if(S.firma) rec.firma=S.firma;
+  var c=cola(); c.push(rec); setCola(c); histAgregar(rec,resumen); aplicarRecLocal(rec);
+}
+function recDetalle(x,fecha){
+  var d=S.det; if(!d || !d.si || !x) return null;
+  var nr=parseInt(($('cRep')||{}).value,10)||0, ns=parseInt(($('cScr')||{}).value,10)||0; if(nr+ns<=0) return null;
+  var l=loteDetalle(x.val); if(!l) return {error:'No encontré el lote de este modelo para anotar los detalles.'};
+  return { id:uid(), tipo:'detalle', nombre:S.nombre, ts:fecha, folio:l.folio, oc:l.oc, pieza:d.pieza||'', reparar:nr, scrap:ns, cantidad:nr+ns, detalle:String(d.detalle||'').trim() };
+}
+function txtDetalle(rd){ return corto(rd.folio)+' · Con detalles: '+(rd.reparar?rd.reparar+' a reparar':'')+(rd.reparar&&rd.scrap?', ':'')+(rd.scrap?rd.scrap+' a scrap':'')+(rd.pieza?' · '+(({Wakal:'Huacal'})[rd.pieza]||rd.pieza):''); }
 /* ---------- empacar desde el lote y aviso de "listas para empacar" ---------- */
 /* Listas = urnas cuyo huacal ya terminó su última fase y todavía no se empacan */
 function listasEmpacar(l){
@@ -1692,12 +1746,12 @@ function empacarHtml(){
   if(!ls.length) return '';
   ls.sort(function(a,b){ return b.n-a.n; });
   var tot=ls.reduce(function(a,x){ return a+x.n; },0);
-  var h='<div class="emp-av"><div class="lleg-cab">'+ic('pkg',26)+'<div><b>Hay '+tot+' urna'+(tot===1?'':'s')+' lista'+(tot===1?'':'s')+' para empacar</b><span>Cuando las empaques, regístralo aquí</span></div></div>';
+  var h='<details class="emp-av"'+(S.empAbierto?' open':'')+' ontoggle="S.empAbierto=this.open"><summary><div class="lleg-cab">'+ic('pkg',26)+'<div><b>Hay '+tot+' urna'+(tot===1?'':'s')+' lista'+(tot===1?'':'s')+' para empacar</b><span>Toca para ver cuáles</span></div><span class="abre">'+ic('down',24,0,2.5)+'</span></div></summary>';
   ls.slice(0,4).forEach(function(x){
     h+='<button class="emp-fila" onclick="empacarLote('+x.i+',\'menu\')">'+silTile(x.l.modelo,x.l.color,40)+'<span><b>'+esc(corto(x.l.folio))+'</b><small>'+x.n+' listas · empacadas '+Math.min(x.l.empacadas||0,x.l.cantidad)+' de '+x.l.cantidad+'</small></span>'+ic('chev',20)+'</button>';
   });
   if(ls.length>4) h+='<div class="sub" style="margin:6px 0">…y '+(ls.length-4)+' lotes más en Avance de un lote.</div>';
-  return h+'</div>';
+  return h+'</details>';
 }
 function pista(){
   var x=elegido('mod'), el=$('pista'); if(!el) return;
@@ -1718,13 +1772,20 @@ function pista(){
 function guardarEmpacado(){
   var x=elegido('mod'), cant=parseInt($('cant').value,10)||0;
   if(!x){ $('err').textContent='Elige el modelo que empacaste.'; return; }
+  var fecha=fechaRegistro(), rd=recDetalle(x,fecha);
+  if(rd && rd.error){ $('err').textContent=rd.error; return; }
+  if(S.det && S.det.si && !rd){ $('err').textContent='Escribe cuántas van a reparar o a scrap, o marca "No".'; return; }
+  if(cant<=0 && rd){
+    preguntar([['Lote',corto(rd.folio)],['A reparar',rd.reparar],['A scrap',rd.scrap]].concat(rd.pieza?[['Pieza',(({Wakal:'Huacal'})[rd.pieza]||rd.pieza)]]:[]),[],function(){ encolar(rd, txtDetalle(rd), 'detalle'); },{titulo:'¿Anotar las urnas con detalles?'});
+    return;
+  }
   if(cant<=0){ $('err').textContent='Escribe cuántas empacaste (más de 0).'; return; }
   var r=x.val, rp=repartir(r,cant);
-  var fecha=fechaRegistro();
   var rec={ id:uid(), tipo:'empacado', nombre:S.nombre, ts:fecha, oc:r.oc, codigo:r.codigo, desc:r.desc, cantidad:cant,
             lote:rp.partes.map(function(q){ return q.lote.folio; }).join(', '), semana:semanaHoy(r.oc,fecha), comentario:$('com').value.trim() };
   preguntar([['Modelo',(r.desc||r.modelo)+' ('+r.codigo+')'],['Urnas empacadas',cant]].concat(rec.lote?[['Lote',rp.partes.map(function(q){ return corto(q.lote.folio); }).join(', ')]]:[]).concat(rec.semana?[['Se entrega en','Semana '+rec.semana]]:[]),
-    [rp.sobra>0 ? 'Pusiste '+cant+' pero solo faltan '+(cant-rp.sobra)+' por empacar de este modelo.' : ''], function(){
+    [rp.sobra>0 ? 'Pusiste '+cant+' pero solo faltan '+(cant-rp.sobra)+' por empacar de este modelo.' : '', rd ? 'Además se anotan '+(rd.reparar?rd.reparar+' a reparar':'')+(rd.reparar&&rd.scrap?' y ':'')+(rd.scrap?rd.scrap+' a scrap':'')+'.' : ''], function(){
+    if(rd) encolarCallado(rd, txtDetalle(rd));
     r.empacadas+=cant; rp.partes.forEach(function(q){ q.lote.empacadas=(q.lote.empacadas||0)+q.toma; if(q.lote.empacadas>=q.lote.cantidad) q.lote.estado='Terminado'; });
     guardar('datos',S.datos);
     encolar(rec, (r.desc||r.modelo)+' · '+cant+' empacadas'+(rec.semana?' · Semana '+rec.semana:''), 'empacado');
@@ -1741,7 +1802,9 @@ function mermas(){
   M.forEach(function(m){ var p=por[m.oc]=por[m.oc]||{urnas:0,piezas:0,n:0}; p.n++; if(m.que==='urna') p.urnas+=m.cant; else p.piezas+=m.cant; });
   var ocs=(S.datos.ocs||[]).concat(Object.keys(por).filter(function(o){ return (S.datos.ocs||[]).indexOf(o)<0; }));
   var h='<button class="back" onclick="menu()">'+ic('back',18,0,3)+'Inicio</button><h2>Mermas · scrap</h2><p class="sub">Urnas o piezas que se rompieron o ya no se pudieron reparar.</p>'+
-    '<button class="big b1" onclick="altaMerma()">'+ic('plus',28)+'<span>Registrar merma<small>Urna completa o una pieza</small></span></button>';
+    '<button class="big b1" onclick="altaMerma()">'+ic('plus',28)+'<span>Registrar merma<small>Urna completa o una pieza</small></span></button>'+
+    (function(){ var n=(S.datos.reparaciones||[]).filter(function(x){ return x.estado==='Para scrap'; }).reduce(function(a,x){ return a+x.cant; },0);
+      return n?'<button class="big b2" onclick="reparaciones()">'+ic('trash',28)+'<span>Para confirmar scrap ('+n+')<small>Las mandaron desde empacar o reparación</small></span></button>':''; })();
   h+='<label class="paso">Informe por pedido</label>';
   h+=ocs.map(function(o){ var p=por[o]||{urnas:0,piezas:0,n:0};
     return '<button class="card mm-ped" style="width:100%;text-align:left" onclick="informeMermas(\''+esc(o)+'\')"><span><b style="font-size:18px">'+esc(o)+'</b><br><small class="sub">'+(p.n?p.urnas+' urnas completas · '+p.piezas+' piezas tiradas':'Sin mermas')+'</small></span>'+ic('chev',22)+'</button>';
@@ -1785,6 +1848,7 @@ function guardarMerma(){
   if(d.motivo==='Otro' && !det){ $('err').textContent='Escribe cuál fue el motivo.'; return; }
   var l=x.val, fase=d.que==='pieza'?($('mmFase')?$('mmFase').value:d.fase):'';
   var rec={id:uid(), tipo:'merma', nombre:S.nombre, ts:fechaRegistro(), folio:l.folio, oc:l.oc, que:d.que, pieza:d.que==='pieza'?d.pieza:'', fase:fase, cantidad:cant, motivo:d.motivo, detalle:det};
+  if(d.repId) rec.repId=d.repId;
   var txt=corto(l.folio)+' · Merma: '+cant+' '+(d.que==='urna'?'urnas completas':(({Wakal:'Huacal'})[d.pieza]||d.pieza)+' (desde '+nomFase(fase)+')')+' · '+d.motivo;
   var lineas=[['Lote',corto(l.folio)],['Qué se perdió',d.que==='urna'?'Urna completa':(({Wakal:'Huacal'})[d.pieza]||d.pieza)+' · '+nomFase(fase)],['Cantidad',cant],['Motivo',d.motivo+(det?': '+det:'')]];
   if(d.que!=='urna'){ preguntar(lineas,[],function(){ mandarMerma(rec,txt); },{titulo:'¿Registrar la merma?'}); return; }
@@ -1828,6 +1892,73 @@ function informeMermas(oc){
   pantalla(h);
 }
 
+/* ---------- Por reparar (v4.57) ---------- */
+function reparaciones(){
+  var R=(S.datos.reparaciones||[]).slice().sort(function(a,b){ return a.t-b.t; });
+  var pr=R.filter(function(x){ return x.estado==='Por reparar'; }), ps=R.filter(function(x){ return x.estado==='Para scrap'; });
+  S.repLista=R;
+  var tarjeta=function(x){ var k=R.indexOf(x);
+    return '<div class="card rep-card"><div style="display:flex;align-items:center;gap:10px">'+silTile(x.modelo,x.color,44)+'<div><b style="font-size:18px">'+esc(corto(x.folio))+'</b><br><small class="sub">'+x.cant+' urna'+(x.cant===1?'':'s')+(x.pieza?' · '+esc(({Wakal:'Huacal'})[x.pieza]||x.pieza):'')+(x.detalle?' · '+esc(x.detalle):'')+' · '+haceTxt(x.t)+'</small></div></div>'+
+      (x.estado==='Por reparar'
+        ? '<div class="btnrow"><button class="b3" onclick="accionRep('+k+',\'reparada\')">'+ic('check',22,0,3)+'Ya se reparó</button><button class="bR" onclick="accionRep('+k+',\'scrap\')">'+ic('trash',22)+'No se pudo</button></div>'
+        : (esAdmin()?'<div class="btnrow"><button class="bR" onclick="confirmarScrap('+k+')">'+ic('trash',22)+'Confirmar scrap</button><button class="b2" onclick="accionRep('+k+',\'regresar\')">Regresar a reparar</button></div>':'<div class="sub" style="margin-top:8px">Esperando que el encargado confirme el scrap.</div>'))+'</div>'; };
+  var h='<button class="back" onclick="menu()">'+ic('back',18,0,3)+'Inicio</button><h2>Por reparar</h2><p class="sub">Urnas que al empacar salieron con detalles.</p>';
+  h+='<label class="paso">Por reparar ('+pr.reduce(function(a,x){ return a+x.cant; },0)+')</label>'+(pr.map(tarjeta).join('')||'<div class="card">No hay urnas por reparar.</div>');
+  if(ps.length) h+='<label class="paso">Para scrap ('+ps.reduce(function(a,x){ return a+x.cant; },0)+')</label>'+ps.map(tarjeta).join('');
+  pantalla(h);
+}
+function accionRep(k,acc){
+  var x=S.repLista[k]; if(!x) return reparaciones();
+  var tit={reparada:'¿Cuántas ya se repararon?', scrap:'¿Cuántas ya no se pudieron reparar?', regresar:'¿Cuántas regresan a reparar?'}[acc];
+  var m=document.createElement('div'); m.className='modal'; m.id='modal';
+  m.innerHTML='<div class="caja"><h3>'+tit+'</h3><p class="sub">'+esc(corto(x.folio))+' · hay '+x.cant+'</p>'+stepper('repCant',x.cant)+(acc==='scrap'?'<div class="sub" style="margin-top:8px">Pasan a "Para scrap" y el encargado lo confirma.</div>':'')+
+    '<div id="repErr" class="err"></div><div class="btnrow"><button class="b2" id="mNo">Cancelar</button><button class="'+(acc==='scrap'?'bR':'b3')+'" id="mSi">'+ic('check',22,0,3)+'Listo</button></div></div>';
+  document.body.appendChild(m); prepModal(m);
+  var cerrar=function(){ if(m.parentNode) m.parentNode.removeChild(m); };
+  $('mNo').onclick=cerrar;
+  $('mSi').onclick=function(){ var n=parseInt($('repCant').value,10)||0;
+    if(n<=0 || n>x.cant){ $('repErr').textContent='Pon un número de 1 a '+x.cant+'.'; return; }
+    cerrar(); S.repLote=x.folio;
+    var rec={id:uid(), tipo:'reparacion', nombre:S.nombre, ts:fechaRegistro(), ref:x.id, accion:acc, folio:x.folio, pieza:x.pieza, cantidad:n};
+    encolar(rec, corto(x.folio)+' · '+(acc==='reparada'?'Reparadas':acc==='scrap'?'No se pudieron reparar (para scrap)':'Regresan a reparar')+': '+n, 'reparacion'); };
+}
+/* El encargado confirma el scrap: abre Mermas con todo ya puesto (pieza → se trabaja de nuevo; toda la urna → pregunta si baja el pedido) */
+function confirmarScrap(k){
+  var x=S.repLista[k]; if(!x || !esAdmin()) return reparaciones();
+  altaMerma();
+  var P=S.pick.ml, i=-1; for(var j=0;j<P.items.length;j++) if(P.items[j].val.folio===x.folio){ i=j; break; }
+  if(i<0){ $('mmForm').style.display=''; $('mmForm').innerHTML='<div class="card err">No encontré ese lote. Toca Actualizar.</div>'; return; }
+  var l=P.items[i].val, fs=x.pieza?fasesBase(l,x.pieza):[];
+  S.mm={que:x.pieza?'pieza':'urna', pieza:x.pieza||'Wakal', fase:fs.length?fs[fs.length-1]:'', motivo:'No se pudo reparar', detalle:x.detalle||'', repId:x.id};
+  elegir('ml',i); $('cant').value=x.cant;
+  $('ml_sel').insertAdjacentHTML('afterend','<div class="warn" style="margin-top:8px">Scrap de "Por reparar": '+x.cant+' urna'+(x.cant===1?'':'s')+(x.pieza?' · '+esc(({Wakal:'Huacal'})[x.pieza]||x.pieza):'')+'</div>');
+}
+/* ---------- Notificaciones: la campana de arriba ---------- */
+function notifs(){
+  var L=[]; if(!S.datos || !S.datos.lotes || !S.nombre) return L;
+  var ms=msgsMios(); if(ms.length) L.push({c:'#185FA5', ic:'megafono', t:ms.length===1?'Mensaje de '+ms[0].de:ms.length+' mensajes nuevos', s:ms[0].texto, a:'menu()'});
+  try{ var ll=llegadas(miArea()).filter(function(x){ return x.conf>0; }); if(ll.length) L.push({c:'#BA7517', ic:'entra', t:'Te mandaron '+ll.reduce(function(a,x){ return a+x.conf; },0)+' piezas', s:'Confírmalas en Inicio', a:'menu()'}); }catch(e){}
+  try{ if(porTiHtml()) L.push({c:'#534AB7', ic:'user', t:'Registros con tu nombre', s:'Revisa si estás de acuerdo con tu parte', a:'menu()'}); }catch(e){}
+  try{ var ne=0; S.datos.lotes.forEach(function(l){ if(renglonDe(l)) ne+=listasEmpacar(l); }); if(ne) L.push({c:'#0F6E56', ic:'pkg', t:ne+(ne===1?' urna lista':' urnas listas')+' para empacar', s:'Toca para ver cuáles', a:'S.empAbierto=true;menu()'}); }catch(e){}
+  var R=S.datos.reparaciones||[], nr=0, ns=0; R.forEach(function(x){ if(x.estado==='Por reparar') nr+=x.cant; else ns+=x.cant; });
+  if(nr) L.push({c:'#185FA5', ic:'llave', t:nr+(nr===1?' urna':' urnas')+' por reparar', s:'Cuando queden, márcalas como reparadas', a:'reparaciones()'});
+  if(ns && esAdmin()) L.push({c:'#E24B4A', ic:'trash', t:ns+(ns===1?' urna':' urnas')+' para confirmar scrap', s:'Confírmalas o regrésalas a reparar', a:'reparaciones()'});
+  var n=cola().length; if(n) L.push({c:'#BA7517', ic:'clock', t:n+(n===1?' registro':' registros')+' sin enviar', s:'Se mandan solos cuando haya internet', a:'misRegistros()'});
+  if(esAdmin()){ var no=((S.datos.porConfirmar)||{}).no||[]; if(no.length) L.push({c:'#E24B4A', ic:'alert', t:no.length+(no.length===1?' persona no está':' personas no están')+' de acuerdo con su parte', s:'Corrígelo en Registros de todos', a:'menu()'});
+    if(versionMenor(S.datos.version, SERVIDOR_ESPERADO)) L.push({c:'#E24B4A', ic:'alert', t:'Falta actualizar el servidor', s:'Pega el Code.gs nuevo en Apps Script', a:'menu()'}); }
+  return L;
+}
+function pintarCampana(){
+  var b=$('campana'); if(!b) return;
+  if(!S.datos || !S.datos.lotes || !S.nombre){ b.style.display='none'; return; }
+  var n=notifs().length; b.style.display='';
+  b.innerHTML=ic('campana',26)+(n?'<i>'+n+'</i>':''); b.setAttribute('aria-label','Notificaciones'+(n?' ('+n+')':''));
+}
+function notificaciones(){
+  var L=notifs(), h='<button class="back" onclick="menu()">'+ic('back',18,0,3)+'Inicio</button><h2>Notificaciones</h2>';
+  h+=L.map(function(x){ return '<button class="notif" style="--nc:'+x.c+'" onclick="'+x.a+'"><span class="ico">'+ic(x.ic,30)+'</span><span><b>'+esc(x.t)+'</b><small>'+esc(x.s||'')+'</small></span>'+ic('chev',20)+'</button>'; }).join('')||'<div class="card">No tienes notificaciones.</div>';
+  pantalla(h);
+}
 /* ---------- almacén de urnas terminadas ---------- */
 var TM_MOTIVOS={
   Entrada:[['Sobrantes de un pedido','Sobrantes de un pedido','Las extras que el cliente no se llevó. Se restan de los extras de ese pedido.'],
@@ -3032,6 +3163,7 @@ function confirmar(enviado,resumen){
   else if(S.ultimo==='corte'){ h+='<button class="big b1" onclick="corte()">Corté otra pieza</button>'; }
   else if(S.ultimo==='mensaje'){ h+='<button class="big b1" onclick="mensajes()">'+ic('megafono')+'Ver mensajes</button>'; }
   else if(S.ultimo==='empacado'){ h+='<button class="big b1" onclick="empacado()">Registrar otro empacado</button>'; }
+  else if(S.ultimo==='reparacion' || S.ultimo==='detalle'){ var iR=-1; S.datos.lotes.forEach(function(l,i){ if(l.folio===S.repLote) iR=i; }); h+=(iR>=0&&S.ultimo==='reparacion'?'<button class="big b1" onclick="empacarLote('+iR+',\'menu\')">'+ic('pkg')+'Empacar ahora</button>':'')+'<button class="big b2" onclick="reparaciones()">Ver por reparar</button>'; }
   else if(S.ultimo==='almacen'){ h+='<button class="big b1" onclick="almacen(null,\'Salida\')">Tomé otro material</button>'; }
   else if(S.ultimo==='entrada'){ h+='<button class="big b1" onclick="entrada()">Registrar otra entrada</button>'+(S.desdeEnc?'<button class="big b2" onclick="vistaEncargado()">'+ic('key')+'Vista de encargado</button>':''); }
   else if(S.ultimo==='adelanto'){ if(enviado) cargarDatos(function(){}); h+='<button class="big b1" onclick="cargarDatos(adelantadas)">'+ic('box')+'Ver piezas adelantadas</button><button class="big b2" onclick="lotes()">Ir a Lotes</button>'; }
@@ -3099,7 +3231,7 @@ function corregirReg(id, alTerminar){
       .corregir({ id:id, nombre:S.nombre, firma:S.firma, cantidad:c, motivo:m });
   };
 }
-var TIPO_NOM={merma:'Mermas',adelanto:'Adelantos',avance:'Avance',estante:'Estante',corte:'Corte',empacado:'Empacado',almacen:'Pintura y ferretería',entrada:'Entradas',terminado:'Terminados',recibido:'Recibí',problema:'Problemas',adelantada:'Adelantadas',confirmar:'Confirmaciones',asistencia:'Sábados'};
+var TIPO_NOM={merma:'Mermas',detalle:'Con detalles',reparacion:'Reparaciones',adelanto:'Adelantos',avance:'Avance',estante:'Estante',corte:'Corte',empacado:'Empacado',almacen:'Pintura y ferretería',entrada:'Entradas',terminado:'Terminados',recibido:'Recibí',problema:'Problemas',adelantada:'Adelantadas',confirmar:'Confirmaciones',asistencia:'Sábados'};
 function diaDe(r){ var m=String(r.cuando||'').match(/^(\d\d\/\d\d)/); return m?m[1]:''; }
 function ddmm(d){ return ('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2); }
 /* Filtros de registros: buscar texto, tipo, día y (encargado) de quién */
