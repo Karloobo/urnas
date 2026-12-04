@@ -49,6 +49,12 @@
   .b2{background:var(--card);color:var(--tx);border:2px solid var(--line)}
   .b4{background:var(--card);color:var(--tx);border:2px dashed var(--y)}
   .bR{background:var(--red);color:#fff}
+  .mm-mot{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+  .mm-mot button{min-height:58px;border:2px solid var(--line);background:var(--card);font-weight:700;font-size:16px;border-radius:14px}
+  .mm-mot button.on{background:var(--red);border-color:var(--red);color:#fff}
+  .mm-ped{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .mm-num{font-size:34px;font-weight:800;line-height:1}
+  .mm-nuevo{border:3px solid var(--y);border-radius:16px;padding:12px;text-align:center;margin:10px 0}
   /* inicio */
   .hola{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin:2px 0 16px}
   .hola h2{margin:0;font-size:32px;line-height:1.1}
@@ -419,7 +425,7 @@
 /* ====== Conexión con tu hoja de Google (Apps Script) ======
    Si algún día cambias el enlace de Apps Script, cámbialo solo aquí. */
 var API_URL = 'https://script.google.com/macros/s/AKfycbxJx7SON8zk1Cg_Kz1qXxUC-HbdBosEfj27PFDOpbeavj2bDZT6XF52Gx-NRSSadoPF/exec';
-var VERSION = '4.53';
+var VERSION = '4.54';
 
 function llamarApi(accion, rec){
   var ctrl = ('AbortController' in window) ? new AbortController() : null;
@@ -849,7 +855,7 @@ function quienHtml(){
 
 /* Versión MÍNIMA de Code.gs con la que esta app funciona completa. Si el servidor es más viejo, se le avisa al encargado.
    (Solo se sube cuando la app de verdad necesita algo nuevo del servidor.) */
-var SERVIDOR_ESPERADO='4.37';
+var SERVIDOR_ESPERADO='4.38';
 function versionMenor(a,b){ a=String(a||'0').split('.'); b=String(b).split('.'); for(var i=0;i<Math.max(a.length,b.length);i++){ var x=Number(a[i]||0), y=Number(b[i]||0); if(x!==y) return x<y; } return false; }
 function servidorViejoHtml(){
   if(!esAdmin() || !S.datos || !versionMenor(S.datos.version, SERVIDOR_ESPERADO)) return '';
@@ -915,6 +921,7 @@ function menu(){
      (esAdmin()?'<button class="tile" onclick="inventarioPiezas()">'+ic('estante',28)+'<b>Inventario de piezas</b></button>':'')+
      (esAdmin()&&S.datos.mensajes?'<button class="tile" onclick="mensajes()">'+ic('megafono',28)+'<b>Mandar mensaje</b></button>':'')+
      '<button class="tile" onclick="problema()"><span class="roja">'+ic('alert',28)+'</span><b>Reportar problema</b></button>'+
+     (esAdmin()&&S.datos.mermas?'<button class="tile" onclick="mermas()"><span class="roja">'+ic('trash',28)+'</span><b>Mermas · scrap</b></button>':'')+
      (S.datos.calendario?'<button class="tile" onclick="calendario()">'+ic('cal',28)+'<b>Calendario</b></button>':'')+
      '</div>';
   h+=barrasAvance();
@@ -1693,6 +1700,103 @@ function guardarEmpacado(){
     guardar('datos',S.datos);
     encolar(rec, (r.desc||r.modelo)+' · '+cant+' empacadas'+(rec.semana?' · Semana '+rec.semana:''), 'empacado');
   });
+}
+
+/* ---------- mermas / scrap (desde 4.54, solo encargado) ----------
+   Urna completa: te pregunta si el renglón del pedido baja (con extras incluidos).
+   Pieza: se tira y se trabaja desde 0 (el servidor la resta de las fases que ya llevaba). */
+var MOTIVOS_MERMA=['Se rompió','No se pudo reparar','Defecto del MDF','Otro'];
+function mermas(){
+  if(!esAdmin()) return menu();
+  var M=S.datos.mermas||[], por={};
+  M.forEach(function(m){ var p=por[m.oc]=por[m.oc]||{urnas:0,piezas:0,n:0}; p.n++; if(m.que==='urna') p.urnas+=m.cant; else p.piezas+=m.cant; });
+  var ocs=(S.datos.ocs||[]).concat(Object.keys(por).filter(function(o){ return (S.datos.ocs||[]).indexOf(o)<0; }));
+  var h='<button class="back" onclick="menu()">'+ic('back',18,0,3)+'Inicio</button><h2>Mermas · scrap</h2><p class="sub">Urnas o piezas que se rompieron o ya no se pudieron reparar.</p>'+
+    '<button class="big b1" onclick="altaMerma()">'+ic('plus',28)+'<span>Registrar merma<small>Urna completa o una pieza</small></span></button>';
+  h+='<label class="paso">Informe por pedido</label>';
+  h+=ocs.map(function(o){ var p=por[o]||{urnas:0,piezas:0,n:0};
+    return '<button class="card mm-ped" style="width:100%;text-align:left" onclick="informeMermas(\''+esc(o)+'\')"><span><b style="font-size:18px">'+esc(o)+'</b><br><small class="sub">'+(p.n?p.urnas+' urnas completas · '+p.piezas+' piezas tiradas':'Sin mermas')+'</small></span>'+ic('chev',22)+'</button>';
+  }).join('')||'<div class="card">No hay pedidos.</div>';
+  pantalla(h);
+}
+function altaMerma(){
+  if(!esAdmin()) return menu();
+  S.mm={que:'urna', pieza:'Wakal', motivo:''};
+  var items=S.datos.lotes.filter(function(l){ return !l.adelanto; }).map(function(l){ return {val:l, titulo:corto(l.folio), sub:'Semana '+l.semana+' · '+l.cantidad+' urnas · '+l.estado, grupo:l.modelo, extra:l.modelo+' '+l.color+' '+l.oc, sil:silTile(l.modelo,l.color,40)}; });
+  var h='<button class="back" onclick="mermas()">'+ic('back',18,0,3)+'Mermas</button><h2>Registrar merma</h2>'+
+    '<label class="paso"><i>1</i>¿De qué lote?</label>'+buscador('ml','Escribe: casita, clásica, OC…',items)+
+    '<div id="mmForm" style="display:none"></div>';
+  pantalla(h);
+  S.pick.ml.alElegir=function(){ pintarMerma(); };
+}
+function pintarMerma(){
+  var x=elegido('ml'), el=$('mmForm'); if(!el) return; if(!x){ el.style.display='none'; return; }
+  var l=x.val, d=S.mm; el.style.display='';
+  var piezas=PIEZAS.filter(function(p){ return !(p[0]==='Techo' && !l.techo); });
+  var h='<label class="paso"><i>2</i>¿Qué se perdió?</label><div class="seg"><button class="'+(d.que==='urna'?'on':'')+'" onclick="S.mm.que=\'urna\';pintarMerma()">Urna completa</button><button class="'+(d.que==='pieza'?'on':'')+'" onclick="S.mm.que=\'pieza\';pintarMerma()">Una pieza</button></div>';
+  if(d.que==='pieza'){
+    if(!piezas.some(function(p){ return p[0]===d.pieza; })) d.pieza=piezas[0][0];
+    var fs=fasesBase(l,d.pieza), act=l.av[d.pieza]; if(fs.indexOf(d.fase)<0) d.fase=fs.indexOf(act)>=0?act:(fs[0]||'');
+    h+='<div class="seg piezas">'+piezas.map(function(p){ return '<button class="'+(d.pieza===p[0]?'on':'')+'" onclick="S.mm.pieza=\''+p[0]+'\';pintarMerma()"><b class="pz">'+p[1]+'</b></button>'; }).join('')+'</div>'+
+       '<label>¿Hasta qué fase había llegado?</label><select id="mmFase" onchange="S.mm.fase=this.value">'+fs.map(function(f){ return '<option value="'+esc(f)+'"'+(f===d.fase?' selected':'')+'>'+esc(nomFase(f))+'</option>'; }).join('')+'</select>'+
+       '<div class="sub" style="margin:8px 0 0">Se tira y se trabaja una nueva desde 0. El pedido no cambia.</div>';
+  }
+  h+='<label class="paso"><i>3</i>¿Cuántas?</label>'+stepper('cant',0);
+  h+='<label class="paso"><i>4</i>Motivo</label><div class="mm-mot">'+MOTIVOS_MERMA.map(function(m){ return '<button class="'+(d.motivo===m?'on':'')+'" onclick="S.mm.motivo=\''+m+'\';pintarMerma()">'+esc(m)+'</button>'; }).join('')+'</div>'+
+     '<label>'+(d.motivo==='Otro'?'¿Cuál fue el motivo?':'Detalle (opcional)')+'</label><input type="text" id="mmDet" maxlength="200" value="'+esc(d.detalle||'')+'" oninput="S.mm.detalle=this.value">';
+  h+='<div class="fijo"><div id="err" class="err"></div><div class="btnrow"><button class="bR" onclick="guardarMerma()">'+ic('check',24,0,3)+'Registrar merma</button></div></div>';
+  var cant=$('cant')?$('cant').value:0;
+  el.innerHTML=h; if($('cant')) $('cant').value=cant;
+}
+function guardarMerma(){
+  var x=elegido('ml'), d=S.mm, cant=parseInt($('cant').value,10)||0, det=String(d.detalle||'').trim();
+  if(!x){ $('err').textContent='Elige el lote.'; return; }
+  if(cant<=0){ $('err').textContent='Escribe cuántas se perdieron (más de 0).'; return; }
+  if(!d.motivo){ $('err').textContent='Elige el motivo.'; return; }
+  if(d.motivo==='Otro' && !det){ $('err').textContent='Escribe cuál fue el motivo.'; return; }
+  var l=x.val, fase=d.que==='pieza'?($('mmFase')?$('mmFase').value:d.fase):'';
+  var rec={id:uid(), tipo:'merma', nombre:S.nombre, ts:fechaRegistro(), folio:l.folio, oc:l.oc, que:d.que, pieza:d.que==='pieza'?d.pieza:'', fase:fase, cantidad:cant, motivo:d.motivo, detalle:det};
+  var txt=corto(l.folio)+' · Merma: '+cant+' '+(d.que==='urna'?'urnas completas':(({Wakal:'Huacal'})[d.pieza]||d.pieza)+' (desde '+nomFase(fase)+')')+' · '+d.motivo;
+  var lineas=[['Lote',corto(l.folio)],['Qué se perdió',d.que==='urna'?'Urna completa':(({Wakal:'Huacal'})[d.pieza]||d.pieza)+' · '+nomFase(fase)],['Cantidad',cant],['Motivo',d.motivo+(det?': '+det:'')]];
+  if(d.que!=='urna'){ preguntar(lineas,[],function(){ mandarMerma(rec,txt); },{titulo:'¿Registrar la merma?'}); return; }
+  var r=renglonDe(l);
+  if(!r){ preguntar(lineas,['No encontré el renglón del pedido; la merma queda anotada sin cambiar el pedido.'],function(){ rec.ajustar=false; mandarMerma(rec,txt); },{titulo:'¿Registrar la merma?'}); return; }
+  var nuevo=r.aProducir-cant;
+  var m=document.createElement('div'); m.className='modal'; m.id='modal';
+  m.innerHTML='<div class="caja"><h3>¿Cambia el pedido?</h3>'+lineas.map(function(y){ return '<div class="linea"><span>'+esc(y[0])+'</span><b>'+esc(y[1])+'</b></div>'; }).join('')+
+    '<div class="mm-nuevo"><div class="sub" style="margin:0">'+esc(r.oc)+' · '+esc(r.desc||r.modelo)+' ('+esc(r.codigo)+')</div><div class="sub" style="margin:6px 0 0">El renglón quedará en</div><div class="mm-num">'+Math.max(0,nuevo)+'</div><div class="sub" style="margin:0">antes '+r.aProducir+' (con extras)</div></div>'+
+    (nuevo<0?'<div class="warn">Son más urnas de las que tiene el renglón. Solo se puede registrar sin cambiar el pedido.</div>':'')+
+    '<div class="btnrow" style="flex-direction:column">'+(nuevo>=0?'<button class="b3" id="mmSi">'+ic('check',22,0,3)+'Sí, el pedido queda en '+nuevo+'</button>':'')+
+    '<button class="b2" id="mmNo">No cambiar el pedido</button><button class="link" id="mmCan">Cancelar</button></div></div>';
+  document.body.appendChild(m); prepModal(m);
+  var cerrar=function(){ if(m.parentNode) m.parentNode.removeChild(m); };
+  if($('mmSi')) $('mmSi').onclick=function(){ cerrar(); rec.ajustar=true; r.aProducir=nuevo; mandarMerma(rec,txt+' · pedido ajustado'); };
+  $('mmNo').onclick=function(){ cerrar(); rec.ajustar=false; mandarMerma(rec,txt); };
+  $('mmCan').onclick=cerrar;
+  m.addEventListener('keydown',function(e){ if(e.key==='Escape') cerrar(); });
+}
+function mandarMerma(rec,txt){
+  var l=elegido('ml').val, r=renglonDe(l);
+  (S.datos.mermas=S.datos.mermas||[]).push({t:Date.now(), quien:S.nombre, oc:l.oc, folio:l.folio, modelo:l.modelo, color:l.color, codigo:r?r.codigo:'', que:rec.que, pieza:rec.que==='urna'?'':(({Wakal:'Huacal'})[rec.pieza]||rec.pieza), fase:rec.fase, cant:rec.cantidad, motivo:rec.motivo, detalle:rec.detalle,
+    antes:rec.ajustar&&r?r.aProducir+rec.cantidad:null, despues:rec.ajustar&&r?r.aProducir:null, id:rec.id});
+  guardar('datos',S.datos);
+  encolar(rec, txt, 'merma');
+}
+function informeMermas(oc){
+  var M=(S.datos.mermas||[]).filter(function(m){ return m.oc===oc; }).sort(function(a,b){ return b.t-a.t; });
+  var urnas=0, piezas=0, por={};
+  M.forEach(function(m){ if(m.que==='urna') urnas+=m.cant; else piezas+=m.cant; por[m.motivo]=(por[m.motivo]||0)+m.cant; });
+  var h='<button class="back" onclick="mermas()">'+ic('back',18,0,3)+'Mermas</button><h2>Informe de mermas · '+esc(oc)+'</h2>'+
+    '<div class="tiles"><div class="tile"><b style="font-size:34px">'+urnas+'</b><span>urnas completas</span></div><div class="tile"><b style="font-size:34px">'+piezas+'</b><span>piezas tiradas</span></div></div>';
+  if(!M.length){ pantalla(h+'<div class="card">Este pedido no tiene mermas.</div>'); return; }
+  h+='<div class="card"><b>Por motivo</b>'+Object.keys(por).sort(function(a,b){ return por[b]-por[a]; }).map(function(k){ return '<div class="linea"><span>'+esc(k)+'</span><b>'+por[k]+'</b></div>'; }).join('')+'</div>';
+  h+=M.map(function(m){ var d=new Date(m.t);
+    return '<div class="card"><div class="conSil" style="display:flex;align-items:center;gap:10px">'+silTile(m.modelo,m.color,44)+'<div><b>'+esc(corto(m.folio))+'</b><br><small class="sub">'+d.toLocaleDateString('es-MX',{day:'2-digit',month:'2-digit'})+' · '+esc(m.quien)+'</small></div></div>'+
+      '<div class="linea"><span>'+(m.que==='urna'?'Urnas completas':esc(m.pieza)+' · '+esc(nomFase(m.fase)))+'</span><b>'+m.cant+'</b></div>'+
+      '<div class="linea"><span>Motivo</span><b>'+esc(m.motivo)+(m.detalle?': '+esc(m.detalle):'')+'</b></div>'+
+      (m.que==='urna'?'<div class="linea"><span>Pedido</span><b>'+(m.despues!=null?m.antes+' → '+m.despues:'sin cambio')+'</b></div>':'')+'</div>';
+  }).join('');
+  pantalla(h);
 }
 
 /* ---------- almacén de urnas terminadas ---------- */
@@ -2833,6 +2937,7 @@ function confirmar(enviado,resumen){
   else if(S.ultimo==='adelantada'){ h+='<button class="big b1" onclick="altaAdel()">Guardar otras piezas</button><button class="big b2" onclick="adelantadas()">'+ic('estante')+'Ver inventario de piezas</button>'; }
   else if(S.ultimo==='terminado'){ h+='<button class="big b1" onclick="terminados()">Otro movimiento de terminados</button>'; }
   else if(S.ultimo==='problema'){ h+='<button class="big b1" onclick="problema()">Reportar otro problema</button>'; }
+  else if(S.ultimo==='merma'){ h+='<button class="big b1" onclick="altaMerma()">Registrar otra merma</button><button class="big b2" onclick="mermas()">'+ic('trash')+'Ver mermas</button>'; }
   h+='<button class="big b2" onclick="misRegistros()">'+ic('registros')+'Ver mis registros de hoy</button>';
   h+='<button class="big b2" onclick="menu()">Inicio</button>';
   pantalla(h);
@@ -2893,7 +2998,7 @@ function corregirReg(id, alTerminar){
       .corregir({ id:id, nombre:S.nombre, firma:S.firma, cantidad:c, motivo:m });
   };
 }
-var TIPO_NOM={adelanto:'Adelantos',avance:'Avance',estante:'Estante',corte:'Corte',empacado:'Empacado',almacen:'Pintura y ferretería',entrada:'Entradas',terminado:'Terminados',recibido:'Recibí',problema:'Problemas',adelantada:'Adelantadas',confirmar:'Confirmaciones',asistencia:'Sábados'};
+var TIPO_NOM={merma:'Mermas',adelanto:'Adelantos',avance:'Avance',estante:'Estante',corte:'Corte',empacado:'Empacado',almacen:'Pintura y ferretería',entrada:'Entradas',terminado:'Terminados',recibido:'Recibí',problema:'Problemas',adelantada:'Adelantadas',confirmar:'Confirmaciones',asistencia:'Sábados'};
 function diaDe(r){ var m=String(r.cuando||'').match(/^(\d\d\/\d\d)/); return m?m[1]:''; }
 function ddmm(d){ return ('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2); }
 /* Filtros de registros: buscar texto, tipo, día y (encargado) de quién */

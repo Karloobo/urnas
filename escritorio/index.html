@@ -67,6 +67,19 @@
   .pin{display:flex;gap:12px;align-items:center}
   .pin input{font-size:26px;width:170px;letter-spacing:10px;text-align:center}
   .pin button{font-size:19px;font-weight:700;padding:12px 26px;background:var(--verde);color:#fff;border-color:var(--verde)}
+  .sil{display:inline-flex;vertical-align:middle;margin-right:8px;background:var(--chip);border-radius:10px;padding:2px}
+  .conSil{display:flex;align-items:center}
+  .mot{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 14px}
+  .mot button,.dos button{min-height:54px;font-size:17px;font-weight:700;border:2px solid var(--line);border-radius:14px}
+  .mot button.on{background:var(--rojo);border-color:var(--rojo);color:#fff}
+  .dos{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 14px}
+  .dos button.on{background:var(--tx);border-color:var(--tx);color:var(--card)}
+  label.l{display:block;font-weight:700;margin:12px 0 6px}
+  .nuevo{border:3px solid var(--azul);border-radius:16px;padding:14px;text-align:center;margin:12px 0}
+  .nuevo b{display:block;font-size:44px}
+  .acciones{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+  .acciones .si{background:var(--verde);color:#fff;border-color:var(--verde);font-weight:700}
+  .acciones .rojo{background:var(--rojo);color:#fff;border-color:var(--rojo);font-weight:700}
   .cargando{color:var(--mu);padding:30px 0;font-size:18px}
   @media (max-width:900px){.app{grid-template-columns:1fr} nav{position:static;height:auto;flex-direction:row;flex-wrap:wrap} nav .abajo{margin:0}}
 </style>
@@ -77,9 +90,59 @@
 /* ====== Panel de escritorio (solo el encargado) ======
    Usa el mismo servidor de Apps Script que la app del celular. Parte 1: ver y gráficas. */
 var API_URL = 'https://script.google.com/macros/s/AKfycbxJx7SON8zk1Cg_Kz1qXxUC-HbdBosEfj27PFDOpbeavj2bDZT6XF52Gx-NRSSadoPF/exec';
-var VERSION_ESC = '1.0';
+var VERSION_ESC = '1.2';
+/* Siluetas de los modelos: build_pwa.py pega aquí las mismas funciones de la app del celular */
+var COLOR_URNA={ sin:'#CDB28A', chocolate:'#2B2522', blanco:'#F6F5F1', blanca:'#F6F5F1', rosa:'#E5679A', celeste:'#6E9FE3', vintage:'#B3AE93',
+  ocre:'#C98A3C', cherry:'#6E2B2B', nogal:'#8A6440', gris:'#6F6B69', arena:'#D3C7B9' };
+function tono(hex,f){ /* f<0 oscurece, f>0 aclara */
+  var n=parseInt(hex.slice(1),16), r=n>>16, g=(n>>8)&255, b=n&255;
+  var m=function(c){ return Math.round(f<0?c*(1+f):c+(255-c)*f); };
+  return '#'+((1<<24)+(m(r)<<16)+(m(g)<<8)+m(b)).toString(16).slice(1);
+}
+function formaModelo(modelo){
+  var m=norm(modelo);
+  var tam=/\bxl\b|extra/.test(m)?1:/grande/.test(m)?0.92:/mediana/.test(m)?0.84:/chic|mini/.test(m)?0.74:0.84;
+  if(/pajaro/.test(m)) return {f:'pajaro',t:1};
+  if(/casa nueva/.test(m)) return {f:'nueva',t:1};
+  if(/casita|^casa/.test(m)) return {f:'casita',t:1};
+  if(/arte/.test(m)) return {f:'arte',t:tam};
+  if(/porta ?retrato vertical/.test(m)) return {f:'vertical',t:1};
+  if(/porta ?retrato/.test(m)) return {f:'cubo',t:1};
+  if(/huella/.test(m)) return {f:'huella',t:1};
+  if(/clasica chica|sencilla/.test(m)) return {f:'clasica',t:/mini/.test(m)?0.8:1};
+  if(/clasica/.test(m)) return {f:'rect',t:tam};
+  return {f:'clasica',t:1};
+}
+function silueta(modelo,color,px){
+  var c=COLOR_URNA[norm(color).split(' ')[0]]||'#9AA6B2', o=tono(c,-0.38), cl=tono(c,0.22), cd=tono(c,-0.14);
+  if(norm(color).indexOf('blanc')===0){ o='#8E99A6'; cd='#E6E4DE'; }
+  var F=formaModelo(modelo), t=F.t, s='';
+  var R=function(x,y,w,h,f,r){ return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+(r||1)+'" fill="'+(f||c)+'" stroke="'+o+'" stroke-width="1.4"/>'; };
+  var P=function(pts,f){ return '<polygon points="'+pts+'" fill="'+(f||c)+'" stroke="'+o+'" stroke-width="1.4" stroke-linejoin="round"/>'; };
+  var foto=function(x,y,w,h,arco){ var d=arco?'M'+x+' '+(y+h)+'V'+(y+w/2)+'a'+(w/2)+' '+(w/2)+' 0 0 1 '+w+' 0V'+(y+h)+'Z':'M'+x+' '+y+'h'+w+'v'+h+'h-'+w+'Z';
+    return '<path d="'+d+'" fill="#DCE6EF" stroke="'+o+'" stroke-width="1.2"/><circle cx="'+(x+w/2)+'" cy="'+(y+h*0.62)+'" r="'+Math.min(w,h)*0.17+'" fill="#B7C6D4"/>'; };
+  var base=function(w){ return R(32-w/2,57,w,4,cd,1); };
+  if(F.f==='clasica'){ var w=34*t,h=32*t; s=base(w+6)+R(32-w/2,57-h,w,h)+R(32-w/2-1.5,57-h-2,w+3,3,cl,1); }
+  else if(F.f==='rect'){ var w=52*t,h=34*t; s=base(w+6)+R(32-w/2,57-h,w,h)+R(32-w/2-1.5,57-h-2,w+3,3,cl,1); }
+  else if(F.f==='casita'||F.f==='pajaro'){ var w=34,h=F.f==='pajaro'?26:24,top=57-h;
+    s=base(w+8)+R(32-w/2,top,w,h,c,0)+P((32-w/2-5)+','+(top+2)+' 32,'+(top-20)+' '+(32+w/2+5)+','+(top+2)+' '+(32+w/2+2)+','+(top+4)+' 32,'+(top-16)+' '+(32-w/2-2)+','+(top+4),cl)+
+      P((32-w/2)+','+(top+1)+' 32,'+(top-16)+' '+(32+w/2)+','+(top+1));
+    if(F.f==='pajaro') s+=foto(32-9,top+5,18,h-7,true); }
+  else if(F.f==='nueva'){ var w=30,h=38,top=57-h; s=base(w+6)+R(32-w/2,top,w,h,c,0)+P((32-w/2-3)+','+(top+2)+' '+(32+w/2+5)+','+(top-7)+' '+(32+w/2+5)+','+(top-3)+' '+(32-w/2-3)+','+(top+6),cl)+foto(32-8,top+12,16,h-16,false); }
+  else if(F.f==='arte'){ var w=t>=1?34:30,h=t>=1?50:t>=0.9?44:t>0.8?37:30,top=57-h,x0=32-w/2,x1=32+w/2;
+    s=base(w+6)+P(x0+','+57+' '+x0+','+(top+9)+' '+(x0+w*0.42)+','+top+' '+x1+','+(top+7)+' '+x1+','+57)+P(x0+','+(top+9)+' '+(x0+w*0.42)+','+top+' '+(x0+w*0.55)+','+(top+12),cl); }
+  else if(F.f==='cubo'){ var w=34,h=30,top=57-h; s=base(w+6)+R(32-w/2,top,w,h,c,0)+R(32-w/2-1.5,top-3,w+3,4,cl,1)+foto(32-11,top+5,22,h-9,false); }
+  else if(F.f==='vertical'){ var w=32,h=42,top=57-h; s=base(w+6)+R(32-w/2,top,w,h,c,0)+R(32-w/2-1.5,top-3,w+3,4,cl,1)+foto(32-11,top+6,22,h-11,false); }
+  else if(F.f==='huella'){ s=base(40)+R(14,26,36,31,c,4)+'<g fill="'+o+'"><ellipse cx="32" cy="46" rx="6" ry="5"/><circle cx="24" cy="38" r="2.6"/><circle cx="29" cy="34" r="2.6"/><circle cx="35" cy="34" r="2.6"/><circle cx="40" cy="38" r="2.6"/></g>'; }
+  px=px||44;
+  return '<svg class="sil-svg" role="img" aria-label="'+esc(modelo+' '+color)+'" width="'+px+'" height="'+px+'" viewBox="3 4 58 58">'+s+'</svg>';
+}
+
+function silTile(modelo,color,px){ return '<span class="sil">'+silueta(modelo,color,px||40)+'</span>'; }
+function norm(t){ return String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''); }
+if(typeof silTile!=='function'){ window.silTile=function(){ return ''; }; }
 var COLORES = ['#378ADD','#1D9E75','#BA7517','#D4537E','#7F77DD','#D85A30','#639922','#888780','#E24B4A','#5DCAA5'];
-var SECCIONES = [['inicio','Inicio','#1D9E75'],['lotes','Lotes','#378ADD'],['produccion','Producción','#7F77DD'],['piezas','Piezas y corte','#BA7517'],['almacen','Almacén','#D4537E'],['registros','Registros','#888780']];
+var SECCIONES = [['inicio','Inicio','#1D9E75'],['lotes','Lotes','#378ADD'],['produccion','Producción','#7F77DD'],['piezas','Piezas y corte','#BA7517'],['almacen','Almacén','#D4537E'],['mermas','Mermas · scrap','#E24B4A'],['registros','Registros','#888780']];
 var E = { nombre:'', firma:'', datos:null, sec:'inicio', graficas:{}, prodSemana:null, almArea:'Pintura', filtros:{}, orden:{} };
 
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
@@ -148,7 +211,7 @@ function marco(){
 function ir(sec){
   E.sec=sec; Object.keys(E.graficas).forEach(function(k){ try{ E.graficas[k].destroy(); }catch(e){} }); E.graficas={};
   [].forEach.call(document.querySelectorAll('nav .ir'),function(b){ b.classList.toggle('on', b.id==='ir_'+sec); });
-  ({inicio:verInicio, lotes:verLotes, produccion:verProduccion, piezas:verPiezas, almacen:verAlmacen, registros:verRegistros}[sec]||verInicio)();
+  ({inicio:verInicio, lotes:verLotes, produccion:verProduccion, piezas:verPiezas, almacen:verAlmacen, mermas:verMermas, registros:verRegistros}[sec]||verInicio)();
   window.scrollTo(0,0);
 }
 
@@ -259,7 +322,7 @@ function verLotes(){
   E.lotesTabla=L;
   var h='<h2>Lotes</h2><p class="sub">Todos los lotes de los pedidos activos. Toca un lote para ver su historia.</p>'+
     '<div class="grid2">'+graficaHtml('lotesModelo','Urnas por modelo')+graficaHtml('lotesEmp','Empacadas contra pendientes por pedido')+'</div>'+
-    tablaHtml('lotes','Lotes',[{t:'Lote',k:'folio'},{t:'Pedido',k:'oc'},{t:'Semana',k:'semana',num:true},{t:'Cantidad',k:'cantidad',num:true},
+    tablaHtml('lotes','Lotes',[{t:'Lote',k:'folio',f:function(f){ return '<span class="conSil">'+silTile(f.modelo,f.color,40)+esc(f.folio)+'</span>'; }},{t:'Pedido',k:'oc'},{t:'Semana',k:'semana',num:true},{t:'Cantidad',k:'cantidad',num:true},
       {t:'Estado',k:'estado',f:function(f){ return pillEstado(f.estado); }},{t:'Huacal',k:'huacal'},{t:'Tapa',k:'tapa'},{t:'Centro',k:'centro'},{t:'Techo',k:'techo'},{t:'Empacadas',k:'empacadas',num:true}],L,{clic:'abrirLote'});
   $('main').innerHTML=h; pintarTabla('lotes');
   var pm={}; L.forEach(function(l){ pm[l.modelo]=(pm[l.modelo]||0)+l.cantidad; }); var km=Object.keys(pm).sort(function(a,b){ return pm[b]-pm[a]; });
@@ -270,7 +333,7 @@ function verLotes(){
 function abrirLote(i){
   var f=E.lotesTabla[i]; if(!f) return; var l=f._l;
   var v=document.createElement('div'); v.className='velo'; v.onclick=function(e){ if(e.target===v) v.remove(); };
-  v.innerHTML='<div class="modal"><div class="cab"><h3 style="font-size:22px">'+esc(f.folio)+'</h3><button onclick="this.closest(\'.velo\').remove()">Cerrar</button></div>'+
+  v.innerHTML='<div class="modal"><div class="cab"><h3 style="font-size:22px" class="conSil">'+silTile(l.modelo,l.color,64)+esc(f.folio)+'</h3><button onclick="this.closest(\'.velo\').remove()">Cerrar</button></div>'+
     '<p class="sub">'+esc(l.oc)+' · Semana '+esc(l.semana)+' · '+l.cantidad+' urnas · '+pillEstado(l.estado)+' · Empacadas '+(l.empacadas||0)+'</p><div id="hist"><p class="cargando">Leyendo la historia del lote…</p></div></div>';
   document.body.appendChild(v);
   api('historia',conFirma({folio:l.folio})).then(function(j){
@@ -300,7 +363,7 @@ function verProduccion(){
     $('gv_prodModelo').textContent='Sin producción esta semana.'; $('gv_prodPersona').textContent='Sin producción esta semana.';
     dibujar('prodModelo',{tipo:'bar', etiquetas:M.map(function(m){ return m.modelo; }), series:[{nombre:'Lijado',datos:M.map(function(m){ return m.lij; }),color:'#BA7517'},{nombre:'Pintura',datos:M.map(function(m){ return m.pin; }),color:'#D4537E'},{nombre:'Empacadas',datos:M.map(function(m){ return m.emp; }),color:'#1D9E75'}]});
     dibujar('prodPersona',{tipo:'bar', horizontal:true, etiquetas:P.map(function(x){ return x.nombre; }), series:[{nombre:'Piezas',datos:P.map(function(x){ return x.total; }),color:'#7F77DD'}]});
-    $('prodTablas').innerHTML=tablaHtml('prodM','Por modelo',[{t:'Modelo',k:'modelo'},{t:'Color',k:'color'},{t:'Lijado',k:'lij',num:true},{t:'Pintura',k:'pin',num:true},{t:'Empacadas',k:'emp',num:true}],M,{buscar:false,vacio:'Sin producción esta semana.'})+
+    $('prodTablas').innerHTML=tablaHtml('prodM','Por modelo',[{t:'Modelo',k:'modelo',f:function(f){ return '<span class="conSil">'+silTile(f.modelo,f.color,40)+esc(f.modelo)+'</span>'; }},{t:'Color',k:'color'},{t:'Lijado',k:'lij',num:true},{t:'Pintura',k:'pin',num:true},{t:'Empacadas',k:'emp',num:true}],M,{buscar:false,vacio:'Sin producción esta semana.'})+
       tablaHtml('prodP','Por persona',[{t:'Nombre',k:'nombre'},{t:'Área',k:'area'},{t:'Piezas',k:'total',num:true},{t:'Modelos',k:'mods'}],P.map(function(x){ return Object.assign({mods:(x.mod||[]).map(function(m){ return m.modelo+' '+m.cant; }).join(', ')},x); }),{buscar:false,vacio:'Sin producción esta semana.'});
     pintarTabla('prodM'); pintarTabla('prodP');
   }, function(e){ $('prodTablas').innerHTML='<div class="err">'+esc(e.message)+'</div>'; });
@@ -320,7 +383,7 @@ function verPiezas(){
   var filasEst=Object.keys(est).map(function(k){ var p=k.split(' · '); return {pieza:p[0], usado:p.slice(1).join(' · '), existencia:est[k].existencia, minimo:est[k].min||'', estado:est[k].estado}; });
   var h='<h2>Piezas y corte</h2><p class="sub">Qué hay que cortar para los lotes y cuántas piezas hay en el estante.</p>'+
     '<div class="grid2">'+graficaHtml('cortarPieza','Piezas por cortar')+graficaHtml('estModelo','Piezas en el estante por modelo')+'</div>'+
-    tablaHtml('cortar','Por cortar',[{t:'Lote',k:'folio'},{t:'Semana',k:'semana',num:true},{t:'Pieza',k:'pieza'},{t:'Necesitan',k:'total',num:true},{t:'Ya trabajadas',k:'trabajadas',num:true},{t:'Toman del estante',k:'estante',num:true},{t:'Cortar',k:'cortar',num:true,f:function(f){ return '<b>'+f.cortar+'</b>'; }}],pc,{vacio:'No hay nada que cortar.'})+
+    tablaHtml('cortar','Por cortar',[{t:'Lote',k:'folio',f:function(f){ return '<span class="conSil">'+silTile(f.modelo,f.color,36)+esc(f.folio)+'</span>'; }},{t:'Semana',k:'semana',num:true},{t:'Pieza',k:'pieza'},{t:'Necesitan',k:'total',num:true},{t:'Ya trabajadas',k:'trabajadas',num:true},{t:'Toman del estante',k:'estante',num:true},{t:'Cortar',k:'cortar',num:true,f:function(f){ return '<b>'+f.cortar+'</b>'; }}],pc,{vacio:'No hay nada que cortar.'})+
     tablaHtml('estante','Estante de piezas',[{t:'Pieza',k:'pieza'},{t:'Usado en',k:'usado'},{t:'Existencia',k:'existencia',num:true},{t:'Mínimo',k:'minimo',num:true},{t:'Estado',k:'estado',f:function(f){ var c=/CORTAR YA/.test(f.estado)?'p-r':(/PRONTO/.test(f.estado)?'p-w':(/OK/.test(f.estado)?'p-ok':'p-n')); return '<span class="pill '+c+'">'+esc(f.estado||'—')+'</span>'; }}],filasEst);
   $('main').innerHTML=h; pintarTabla('cortar'); pintarTabla('estante');
   var cp={}; pc.forEach(function(p){ cp[p.pieza]=(cp[p.pieza]||0)+p.cortar; }); var kc=Object.keys(cp).sort(function(a,b){ return cp[b]-cp[a]; }).slice(0,15);
@@ -347,8 +410,95 @@ function verAlmacen(){
   dibujar('almAreas',{tipo:'bar', etiquetas:areas, series:[{nombre:'En rojo',datos:areas.map(function(a){ return todo.filter(function(x){ return x.area===a && x.estado==='CRÍTICO'; }).length; }),color:'#E24B4A'},{nombre:'Por agotarse',datos:areas.map(function(a){ return todo.filter(function(x){ return x.area===a && x.estado==='POR AGOTARSE'; }).length; }),color:'#EF9F27'}]});
 }
 
+
+/* ---------- MERMAS · SCRAP (solo encargado) ---------- */
+var MOTIVOS_MERMA=['Se rompió','No se pudo reparar','Defecto del MDF','Otro'];
+function uid(){ return Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,9); }
+function renglonDeLote(l){ return (E.datos.renglones||[]).filter(function(r){ return r.oc===l.oc && r.modelo===l.modelo && (l.color===r.color || (!r.color && (l.color==='—'||!l.color))); })[0]||null; }
+function verMermas(){
+  var M=(E.datos.mermas||[]).slice().sort(function(a,b){ return b.t-a.t; });
+  if(!E.datos.mermas){ $('main').innerHTML='<h2>Mermas · scrap</h2><div class="err">Primero hay que actualizar el servidor (Code.gs 4.38) para usar las mermas.</div>'; return; }
+  var urnas=M.filter(function(m){ return m.que==='urna'; }).reduce(function(a,m){ return a+m.cant; },0), piezas=M.filter(function(m){ return m.que==='pieza'; }).reduce(function(a,m){ return a+m.cant; },0);
+  var ocs=[]; M.forEach(function(m){ if(ocs.indexOf(m.oc)<0) ocs.push(m.oc); }); (E.datos.ocs||[]).forEach(function(o){ if(ocs.indexOf(o)<0) ocs.push(o); });
+  var F=M.map(function(m){ return {t:m.t, cuando:new Date(m.t).toLocaleDateString('es-MX',{day:'2-digit',month:'2-digit',year:'numeric'}), oc:m.oc, folio:corto(m.folio), modelo:m.modelo, color:m.color,
+    que:m.que==='urna'?'Urna completa':m.pieza+' · '+nomFase(m.fase), cant:m.cant, motivo:m.motivo+(m.detalle?': '+m.detalle:''), pedido:m.que==='urna'?(m.despues!=null?m.antes+' → '+m.despues:'sin cambio'):'', quien:m.quien}; });
+  var h='<h2>Mermas · scrap</h2><p class="sub">Urnas o piezas que se rompieron o ya no se pudieron reparar.</p>'+
+    '<div class="tiles"><button class="tile" style="border-color:var(--rojo)" onclick="altaMermaEsc()"><b>+</b><span>Registrar merma</span></button>'+
+    '<div class="tile" style="border-color:var(--line)"><b>'+urnas+'</b><span>urnas completas perdidas</span></div><div class="tile" style="border-color:var(--line)"><b>'+piezas+'</b><span>piezas tiradas</span></div></div>'+
+    '<div class="card"><div class="cab"><h3>Informe por pedido</h3></div><div class="filtros" style="margin:0">'+ocs.map(function(o){ return '<button onclick="informeMermasEsc(\''+esc(o)+'\')">Informe '+esc(o)+' (PDF)</button>'; }).join('')+'</div></div>'+
+    '<div class="grid2">'+graficaHtml('mmMotivo','Mermas por motivo')+graficaHtml('mmModelo','Mermas por modelo')+'</div>'+
+    tablaHtml('mermas','Mermas',[{t:'Fecha',k:'cuando'},{t:'Pedido',k:'oc'},{t:'Lote',k:'folio',f:function(f){ return '<span class="conSil">'+silTile(f.modelo,f.color,36)+esc(f.folio)+'</span>'; }},{t:'Qué se perdió',k:'que'},{t:'Cantidad',k:'cant',num:true},{t:'Motivo',k:'motivo'},{t:'Pedido (con extras)',k:'pedido'},{t:'Quién',k:'quien'}],F,{vacio:'Todavía no hay mermas.'});
+  $('main').innerHTML=h; pintarTabla('mermas');
+  var pm={}, pd={}; M.forEach(function(m){ pm[m.motivo]=(pm[m.motivo]||0)+m.cant; pd[m.modelo]=(pd[m.modelo]||0)+m.cant; });
+  var km=Object.keys(pm), kd=Object.keys(pd).sort(function(a,b){ return pd[b]-pd[a]; });
+  dibujar('mmMotivo',{tipo:'pie', etiquetas:km, series:[{nombre:'Mermas',datos:km.map(function(k){ return pm[k]; })}]});
+  dibujar('mmModelo',{tipo:'bar', etiquetas:kd, series:[{nombre:'Mermas',datos:kd.map(function(k){ return pd[k]; }),color:'#E24B4A'}]});
+}
+function altaMermaEsc(){
+  E.mm={folio:'', que:'urna', pieza:'Wakal', fase:'', cant:'', motivo:'', detalle:''};
+  var v=document.createElement('div'); v.className='velo'; v.id='velo'; v.onclick=function(e){ if(e.target===v) v.remove(); };
+  v.innerHTML='<div class="modal" id="mmModal"></div>'; document.body.appendChild(v); pintarMermaEsc();
+}
+function pintarMermaEsc(){
+  var d=E.mm, L=lotesReales(), l=L.filter(function(x){ return x.folio===d.folio; })[0];
+  var h='<div class="cab"><h3 style="font-size:22px">Registrar merma</h3><button onclick="$(\'velo\').remove()">Cerrar</button></div>'+
+    '<label class="l">¿De qué lote?</label><select id="mmLote" style="width:100%" onchange="E.mm.folio=this.value;pintarMermaEsc()"><option value="">Elige el lote…</option>'+
+    L.map(function(x){ return '<option value="'+esc(x.folio)+'"'+(x.folio===d.folio?' selected':'')+'>'+esc(corto(x.folio))+' · '+esc(x.oc)+' · '+x.cantidad+' urnas</option>'; }).join('')+'</select>';
+  if(l){
+    h+='<div class="conSil" style="margin-top:10px">'+silTile(l.modelo,l.color,56)+'<b>'+esc(corto(l.folio))+'</b></div>'+
+      '<label class="l">¿Qué se perdió?</label><div class="dos"><button class="'+(d.que==='urna'?'on':'')+'" onclick="E.mm.que=\'urna\';pintarMermaEsc()">Urna completa</button><button class="'+(d.que==='pieza'?'on':'')+'" onclick="E.mm.que=\'pieza\';pintarMermaEsc()">Una pieza</button></div>';
+    if(d.que==='pieza'){
+      var pz=[['Wakal','Huacal'],['Tapa','Tapa'],['Centro','Centro'],['Techo','Techo']].filter(function(p){ return !(p[0]==='Techo' && !l.techo); });
+      var fs=(E.datos.fases&&E.datos.fases[d.pieza])||[]; if(fs.indexOf(d.fase)<0) d.fase=fs.indexOf(l.av[d.pieza])>=0?l.av[d.pieza]:(fs[0]||'');
+      h+='<div class="dos" style="grid-template-columns:repeat('+pz.length+',1fr)">'+pz.map(function(p){ return '<button class="'+(d.pieza===p[0]?'on':'')+'" onclick="E.mm.pieza=\''+p[0]+'\';pintarMermaEsc()">'+p[1]+'</button>'; }).join('')+'</div>'+
+        '<label class="l">¿Hasta qué fase había llegado?</label><select onchange="E.mm.fase=this.value">'+fs.map(function(f){ return '<option value="'+esc(f)+'"'+(f===d.fase?' selected':'')+'>'+esc(nomFase(f))+'</option>'; }).join('')+'</select>'+
+        '<p class="sub" style="margin:8px 0 0">Se tira y se trabaja una nueva desde 0. El pedido no cambia.</p>';
+    }
+    h+='<label class="l">¿Cuántas?</label><input type="number" min="1" id="mmCant" value="'+esc(d.cant)+'" oninput="E.mm.cant=this.value" style="width:160px;font-size:22px">'+
+      '<label class="l">Motivo</label><div class="mot">'+MOTIVOS_MERMA.map(function(m){ return '<button class="'+(d.motivo===m?'on':'')+'" onclick="E.mm.motivo=\''+m+'\';pintarMermaEsc()">'+esc(m)+'</button>'; }).join('')+'</div>'+
+      '<label class="l">'+(d.motivo==='Otro'?'¿Cuál fue el motivo?':'Detalle (opcional)')+'</label><input type="text" maxlength="200" style="width:100%" value="'+esc(d.detalle)+'" oninput="E.mm.detalle=this.value">'+
+      '<div id="mmErr"></div><div class="acciones"><button class="rojo" onclick="revisarMermaEsc()">Registrar merma</button></div>';
+  }
+  $('mmModal').innerHTML=h;
+}
+function revisarMermaEsc(){
+  var d=E.mm, l=lotesReales().filter(function(x){ return x.folio===d.folio; })[0], cant=parseInt(d.cant,10)||0, det=String(d.detalle||'').trim();
+  var err=function(t){ $('mmErr').innerHTML='<div class="err" style="margin-top:12px">'+esc(t)+'</div>'; };
+  if(!l) return err('Elige el lote.'); if(cant<=0) return err('Escribe cuántas se perdieron (más de 0).'); if(!d.motivo) return err('Elige el motivo.'); if(d.motivo==='Otro' && !det) return err('Escribe cuál fue el motivo.');
+  var rec={id:uid(), tipo:'merma', ts:new Date().toISOString(), folio:l.folio, oc:l.oc, que:d.que, pieza:d.que==='pieza'?d.pieza:'', fase:d.que==='pieza'?d.fase:'', cantidad:cant, motivo:d.motivo, detalle:det};
+  var resumen='<p class="sub">'+esc(corto(l.folio))+' · '+cant+' '+(d.que==='urna'?'urnas completas':esc(d.pieza==='Wakal'?'Huacal':d.pieza)+' (hasta '+esc(nomFase(d.fase))+')')+' · '+esc(d.motivo)+(det?': '+esc(det):'')+'</p>';
+  if(d.que==='pieza'){ $('mmModal').innerHTML='<h3 style="font-size:22px">¿Registrar la merma?</h3>'+resumen+'<div class="acciones"><button class="si" onclick="mandarMermaEsc(false)">Sí, registrar</button><button onclick="pintarMermaEsc()">Corregir</button></div>'; E.mmRec=rec; return; }
+  var r=renglonDeLote(l); E.mmRec=rec; E.mmRen=r;
+  if(!r){ $('mmModal').innerHTML='<h3 style="font-size:22px">¿Registrar la merma?</h3>'+resumen+'<div class="err">No encontré el renglón del pedido: la merma queda anotada sin cambiar el pedido.</div><div class="acciones"><button class="si" onclick="mandarMermaEsc(false)">Sí, registrar</button><button onclick="pintarMermaEsc()">Corregir</button></div>'; return; }
+  var nuevo=r.aProducir-cant;
+  $('mmModal').innerHTML='<h3 style="font-size:22px">¿Cambia el pedido?</h3>'+resumen+
+    '<div class="nuevo"><span class="sub">'+esc(r.oc)+' · '+esc(r.desc||r.modelo)+' ('+esc(r.codigo)+') · el renglón quedará en</span><b>'+Math.max(0,nuevo)+'</b><span class="sub">antes '+r.aProducir+' (con extras)</span></div>'+
+    (nuevo<0?'<div class="err">Son más urnas de las que tiene el renglón. Solo se puede registrar sin cambiar el pedido.</div>':'')+
+    '<div class="acciones">'+(nuevo>=0?'<button class="si" onclick="mandarMermaEsc(true)">Sí, el pedido queda en '+nuevo+'</button>':'')+'<button onclick="mandarMermaEsc(false)">No cambiar el pedido</button><button onclick="pintarMermaEsc()">Corregir</button></div>';
+}
+function mandarMermaEsc(ajustar){
+  var rec=E.mmRec; rec.ajustar=!!(ajustar && rec.que==='urna');
+  $('mmModal').innerHTML='<p class="cargando">Guardando…</p>';
+  api('registrar',conFirma(rec)).then(function(){
+    $('mmModal').innerHTML='<h3 style="font-size:22px">Merma registrada</h3><p class="sub">'+(rec.ajustar?'El pedido ya quedó ajustado.':'El pedido no cambió.')+'</p><div class="acciones"><button class="si" onclick="$(\'velo\').remove();E.sec=\'mermas\';cargar()">Listo</button><button onclick="altaMermaEsc()">Registrar otra</button></div>';
+  }, function(e){ $('mmModal').innerHTML='<div class="err">No se guardó: '+esc(e.message)+'</div><div class="acciones"><button onclick="pintarMermaEsc()">Regresar</button></div>'; });
+}
+function informeMermasEsc(oc){
+  var M=(E.datos.mermas||[]).filter(function(m){ return m.oc===oc; }).sort(function(a,b){ return a.t-b.t; });
+  var ped=(E.datos.pedidos||[]).filter(function(p){ return p.oc===oc; })[0]||{}, a=avancePedido(oc);
+  var urnas=0, piezas=0, por={}; M.forEach(function(m){ if(m.que==='urna') urnas+=m.cant; else piezas+=m.cant; por[m.motivo]=(por[m.motivo]||0)+m.cant; });
+  var w=window.open('','_blank'); if(!w){ alert('Tu navegador bloqueó la ventana. Permite ventanas emergentes para este sitio.'); return; }
+  w.document.write('<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Informe de mermas '+esc(oc)+'</title><style>body{font-family:Arial,sans-serif;margin:30px;color:#222}h1{font-size:24px;margin:0}table{width:100%;border-collapse:collapse;margin-top:14px;font-size:13px}th,td{border:1px solid #bbb;padding:6px 8px;text-align:left}th{background:#eee}.r{display:flex;gap:30px;margin:16px 0}.r div{border:2px solid #ccc;border-radius:10px;padding:10px 16px}.r b{display:block;font-size:28px}@media print{button{display:none}}</style></head><body>'+
+    '<button onclick="print()" style="float:right;font-size:16px;padding:8px 16px">Imprimir / Guardar PDF</button><h1>Informe de mermas · '+esc(oc)+'</h1><p>Fecha del informe: '+new Date().toLocaleDateString('es-MX')+(ped.entrega?' · Entrega del pedido: '+esc(ped.entrega):'')+' · Empacadas: '+a.empacadas+' de '+a.aProducir+'</p>'+
+    '<div class="r"><div><b>'+urnas+'</b>urnas completas perdidas</div><div><b>'+piezas+'</b>piezas tiradas</div></div>'+
+    (M.length?'<p><b>Por motivo:</b> '+Object.keys(por).map(function(k){ return esc(k)+' '+por[k]; }).join(' · ')+'</p>'+
+    '<table><tr><th>Fecha</th><th>Lote</th><th>Qué se perdió</th><th>Cantidad</th><th>Motivo</th><th>Pedido (con extras)</th><th>Registró</th></tr>'+M.map(function(m){ return '<tr><td>'+new Date(m.t).toLocaleDateString('es-MX')+'</td><td>'+esc(corto(m.folio))+'</td><td>'+(m.que==='urna'?'Urna completa':esc(m.pieza)+' · '+esc(nomFase(m.fase)))+'</td><td>'+m.cant+'</td><td>'+esc(m.motivo)+(m.detalle?': '+esc(m.detalle):'')+'</td><td>'+(m.que==='urna'?(m.despues!=null?m.antes+' → '+m.despues:'sin cambio'):'—')+'</td><td>'+esc(m.quien)+'</td></tr>'; }).join('')+'</table>':'<p>Este pedido no tiene mermas.</p>')+
+    '</body></html>');
+  w.document.close();
+}
+
 /* ---------- REGISTROS ---------- */
-var TIPO_NOM={avance:'Avance',estante:'Tomó del estante',corte:'Corte',empacado:'Empacado',almacen:'Salida de almacén',entrada:'Entrada de almacén',terminado:'Terminados',recibido:'Recibió',problema:'Problema',mensaje:'Mensaje',calendario:'Calendario',asistencia:'Asistencia',confirmar:'Confirmación',adelantada:'Piezas al estante',adelanto:'Adelanto'};
+var TIPO_NOM={merma:'Merma',avance:'Avance',estante:'Tomó del estante',corte:'Corte',empacado:'Empacado',almacen:'Salida de almacén',entrada:'Entrada de almacén',terminado:'Terminados',recibido:'Recibió',problema:'Problema',mensaje:'Mensaje',calendario:'Calendario',asistencia:'Asistencia',confirmar:'Confirmación',adelantada:'Piezas al estante',adelanto:'Adelanto'};
 function verRegistros(){
   $('main').innerHTML='<h2>Registros</h2><p class="sub">Todo lo que se registró en los últimos 7 días. (Corregir y anular desde aquí llega en la parte 3.)</p><div id="regs"><p class="cargando">Leyendo registros…</p></div>';
   api('registros',conFirma({})).then(function(j){ if(E.sec!=='registros') return;
