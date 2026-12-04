@@ -223,6 +223,8 @@
   button.bR.chico{min-height:44px;padding:8px 16px;font-size:14px}
   .reg{display:flex;justify-content:space-between;align-items:center;gap:12px}
   .card.reg{margin-bottom:10px}
+  .reg-bt{display:flex;flex-direction:column;gap:6px;flex:none}
+  button.bC.chico{min-height:44px;padding:8px 16px;font-size:14px;background:var(--wbg);color:var(--wtx)}
   .quien{font-size:14px;font-weight:700;color:var(--yx)}
   .tachado{opacity:.5;text-decoration:line-through}
   .prob{border-top:1px solid var(--line);padding:10px 0}
@@ -393,7 +395,7 @@
 /* ====== Conexión con tu hoja de Google (Apps Script) ======
    Si algún día cambias el enlace de Apps Script, cámbialo solo aquí. */
 var API_URL = 'https://script.google.com/macros/s/AKfycbxJx7SON8zk1Cg_Kz1qXxUC-HbdBosEfj27PFDOpbeavj2bDZT6XF52Gx-NRSSadoPF/exec';
-var VERSION = '4.46';
+var VERSION = '4.47';
 
 function llamarApi(accion, rec){
   var ctrl = ('AbortController' in window) ? new AbortController() : null;
@@ -420,6 +422,7 @@ Runner.prototype.getDataSi=function(si,firma){ this._go('datos',{si:si,firma:fir
 Runner.prototype.entrar=function(rec){ this._go('entrar',rec); };
 Runner.prototype.registrar=function(rec){ this._go('registrar',rec); };
 Runner.prototype.anular=function(rec){ this._go('anular',rec); };
+Runner.prototype.corregir=function(rec){ this._go('corregir',rec); };
 Runner.prototype.panel=function(rec){ this._go('panel',rec); };
 Runner.prototype.resolver=function(rec){ this._go('resolver',rec); };
 Runner.prototype.entrega=function(rec){ this._go('entrega',rec); };
@@ -820,7 +823,7 @@ function quienHtml(){
 
 /* Versión MÍNIMA de Code.gs con la que esta app funciona completa. Si el servidor es más viejo, se le avisa al encargado.
    (Solo se sube cuando la app de verdad necesita algo nuevo del servidor.) */
-var SERVIDOR_ESPERADO='4.32';
+var SERVIDOR_ESPERADO='4.33';
 function versionMenor(a,b){ a=String(a||'0').split('.'); b=String(b).split('.'); for(var i=0;i<Math.max(a.length,b.length);i++){ var x=Number(a[i]||0), y=Number(b[i]||0); if(x!==y) return x<y; } return false; }
 function servidorViejoHtml(){
   if(!esAdmin() || !S.datos || !versionMenor(S.datos.version, SERVIDOR_ESPERADO)) return '';
@@ -2749,7 +2752,40 @@ function misRegistros(){
 }
 function regHtml(x, tag){
   return '<div class="card reg"><div><b>'+esc(x.cuando)+'</b> '+(tag||'')+(esAdmin()&&x.nombre?' <span class="quien">'+esc(x.nombre)+'</span>':'')+(!esAdmin()&&x.por?' <span class="quien">lo registró '+esc(x.por)+'</span>':'')+'<br>'+esc(x.texto)+'</div>'+
-    (x.puede?'<button class="bR chico" onclick="anularReg(\''+esc(x.id)+'\', misRegistros)">Anular</button>':'')+'</div>';
+    (x.puede?botonesReg(x,'misRegistros'):'')+'</div>';
+}
+/* Botones Anular y (si se puede) Corregir de un registro */
+function botonesReg(x, volver){
+  var an='<button class="bR chico" onclick="anularReg(\''+esc(x.id)+'\', '+volver+')">Anular</button>';
+  if(!x.corr) return an;
+  return '<div class="reg-bt"><button class="bC chico" onclick="corregirReg(\''+esc(x.id)+'\', '+volver+')">Corregir</button>'+an+'</div>';
+}
+/* Corregir: cambia la cantidad con un motivo. El servidor guarda el nuevo y anula el anterior; en el Libro quedan los dos. */
+function corregirReg(id, alTerminar){
+  var u=((S.panelDatos&&S.panelDatos.ultimos)||[]).concat(S.regs||[]).filter(function(r){ return r.id===id; })[0];
+  if(!u) return;
+  var d=document.createElement('div'); d.className='modal'; d.id='modal';
+  d.innerHTML='<div class="caja"><h3>Corregir registro</h3><p class="sub">'+esc((u.nombre&&esAdmin()?u.nombre+' · ':'')+u.texto)+'</p>'+
+    '<label for="corCant">Cantidad correcta (antes: '+esc(u.cant)+')</label><input id="corCant" type="number" inputmode="numeric" min="1" value="'+esc(u.cant)+'">'+
+    '<label for="corMot">¿Por qué se corrige?</label><input id="corMot" type="text" maxlength="120" placeholder="Ej.: me equivoqué al contar">'+
+    '<div id="corErr"></div>'+
+    '<div class="btnrow"><button class="b2" id="mNo">Cancelar</button><button class="b3" id="mSi">'+ic('check',22,0,3)+'Guardar</button></div></div>';
+  document.body.appendChild(d); prepModal(d);
+  var cerrar=function(){ if(d.parentNode) d.parentNode.removeChild(d); };
+  $('mNo').onclick=cerrar;
+  $('mSi').onclick=function(){
+    var c=Number($('corCant').value), m=$('corMot').value.trim(), err='';
+    if(!(c>0) || c!==Math.floor(c)) err='Pon una cantidad válida.';
+    else if(c===Number(u.cant)) err='Es la misma cantidad que ya tenía.';
+    else if(m.length<3) err='Escribe por qué se corrige.';
+    if(err){ $('corErr').innerHTML='<div class="card err">'+esc(err)+'</div>'; return; }
+    if(!enLinea && !navigator.onLine){ $('corErr').innerHTML='<div class="card err">Necesitas internet para corregir.</div>'; return; }
+    cerrar(); pantalla('<p>Corrigiendo…</p>');
+    google.script.run
+      .withSuccessHandler(function(){ histMarcar(id,'anulado'); cargarDatos(function(){ (alTerminar||misRegistros)(); }); })
+      .withFailureHandler(function(e){ alert('No se pudo corregir: '+String(e&&e.message||e).replace(/^SIN_RED:.*/,'no hay internet')); (alTerminar||misRegistros)(); })
+      .corregir({ id:id, nombre:S.nombre, firma:S.firma, cantidad:c, motivo:m });
+  };
 }
 var TIPO_NOM={adelanto:'Adelantos',avance:'Avance',estante:'Estante',corte:'Corte',empacado:'Empacado',almacen:'Pintura y ferretería',entrada:'Entradas',terminado:'Terminados',recibido:'Recibí',problema:'Problemas',adelantada:'Adelantadas'};
 function diaDe(r){ var m=String(r.cuando||'').match(/^(\d\d\/\d\d)/); return m?m[1]:''; }
@@ -3042,7 +3078,7 @@ function registrosHtml(d){
 function filtrarRegs(){
   var d=S.panelDatos||{}, q=$('fquien')?$('fquien').value:'', h='';
   (d.ultimos||[]).filter(function(r){ return !q || r.nombre===q; }).forEach(function(r){
-    h+='<div class="card reg"><div><small>'+esc(r.cuando)+' · '+esc(r.nombre)+'</small><br>'+esc(r.texto)+'</div><button class="bR chico" onclick="anularReg(\''+esc(r.id)+'\', anularRegistros)">Anular</button></div>';
+    h+='<div class="card reg"><div><small>'+esc(r.cuando)+' · '+esc(r.nombre)+'</small><br>'+esc(r.texto)+'</div>'+botonesReg(r,'anularRegistros')+'</div>';
   });
   if($('listaRegs')) $('listaRegs').innerHTML = h || '<div class="card">No hay registros.</div>';
 }
@@ -3126,7 +3162,7 @@ function panelSrvHtml(d){
   if(!(d.problemas||[]).length) h+='<br><span class="sub">Ninguno</span>';
   h+='</div><div class="card"><b>Últimos registros</b><p class="sub" style="margin:4px 0">Puedes anular cualquiera si está mal.</p>';
   (d.ultimos||[]).forEach(function(r){
-    h+='<div class="reg"><div><small>'+esc(r.cuando)+' · '+esc(r.nombre)+'</small><br>'+esc(r.texto)+'</div><button class="bR chico" onclick="anularReg(\''+esc(r.id)+'\', panelEncargado)">Anular</button></div>';
+    h+='<div class="reg"><div><small>'+esc(r.cuando)+' · '+esc(r.nombre)+'</small><br>'+esc(r.texto)+'</div>'+botonesReg(r,'panelEncargado')+'</div>';
   });
   return h+'</div>';
 }
