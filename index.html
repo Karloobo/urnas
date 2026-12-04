@@ -377,6 +377,7 @@
   .cal-preg .sub{display:block;margin:2px 0 10px}
   .cal-preg-bt{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
   .cal-preg-bt button{min-height:68px;border-radius:12px;font-weight:700;font-size:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+  .cal-preg-bt button.on{outline:4px solid var(--tx);outline-offset:-4px}
   .hide{display:none}
   .ver{font-size:12px;color:var(--mu);text-align:center;margin-top:14px}
 </style>
@@ -392,7 +393,7 @@
 /* ====== Conexión con tu hoja de Google (Apps Script) ======
    Si algún día cambias el enlace de Apps Script, cámbialo solo aquí. */
 var API_URL = 'https://script.google.com/macros/s/AKfycbxJx7SON8zk1Cg_Kz1qXxUC-HbdBosEfj27PFDOpbeavj2bDZT6XF52Gx-NRSSadoPF/exec';
-var VERSION = '4.44';
+var VERSION = '4.45';
 
 function llamarApi(accion, rec){
   var ctrl = ('AbortController' in window) ? new AbortController() : null;
@@ -686,6 +687,7 @@ function aplicarRecLocal(r){
   if(r.tipo==='avance' && r.adel) sumarAdelLocal(r.adel.modelo,r.pieza,r.adel.faseOrigen,r.adel.color,-(Number(r.cantidad)||0));
   if(r.tipo==='adelantada') sumarAdelLocal(r.modelo,r.pieza,r.fase,r.color,(r.mov==='Baja'?-1:1)*(Number(r.cantidad)||0));
   if(r.tipo==='calendario') aplicarCalLocal(r);
+  if(r.tipo==='asistencia'){ var as=S.datos.asistencia=S.datos.asistencia||{}; as[r.sabado]=as[r.sabado]||{}; as[r.sabado][r.nombre]=r.va?'si':'no'; }
 }
 function avanzarLocal(folio,pieza,fase){
   var l=(S.datos.lotes||[]).filter(function(x){return x.folio===folio;})[0];
@@ -818,7 +820,7 @@ function quienHtml(){
 
 /* Versión MÍNIMA de Code.gs con la que esta app funciona completa. Si el servidor es más viejo, se le avisa al encargado.
    (Solo se sube cuando la app de verdad necesita algo nuevo del servidor.) */
-var SERVIDOR_ESPERADO='4.30';
+var SERVIDOR_ESPERADO='4.31';
 function versionMenor(a,b){ a=String(a||'0').split('.'); b=String(b).split('.'); for(var i=0;i<Math.max(a.length,b.length);i++){ var x=Number(a[i]||0), y=Number(b[i]||0); if(x!==y) return x<y; } return false; }
 function servidorViejoHtml(){
   if(!esAdmin() || !S.datos || !versionMenor(S.datos.version, SERVIDOR_ESPERADO)) return '';
@@ -865,6 +867,8 @@ function menu(){
   if(S.papel) h+='<div class="warn"><b>Modo hoja de papel:</b> vas a poder poner la fecha y hora en que se hizo cada registro'+(esAdmin()?' y quién lo hizo':'')+'. <button class="link" onclick="S.papel=false;menu()">Salir de este modo</button></div>';
   h+=servidorViejoHtml();
   h+=preguntaSabado();
+  h+=asistenciaHtml();
+  h+=asistenciaEncHtml();
   h+=mensajesHtml();
   if(n) h+=pendHtml();
   h+=porTiHtml();
@@ -880,7 +884,7 @@ function menu(){
      (esAdmin()?'<button class="tile" onclick="inventarioPiezas()">'+ic('estante',28)+'<b>Inventario de piezas</b></button>':'')+
      (esAdmin()&&S.datos.mensajes?'<button class="tile" onclick="mensajes()">'+ic('megafono',28)+'<b>Mandar mensaje</b></button>':'')+
      '<button class="tile" onclick="problema()"><span class="roja">'+ic('alert',28)+'</span><b>Reportar problema</b></button>'+
-     (esAdmin()?'<button class="tile" onclick="calendario()">'+ic('cal',28)+'<b>Calendario</b></button>':'')+
+     (S.datos.calendario?'<button class="tile" onclick="calendario()">'+ic('cal',28)+'<b>Calendario</b></button>':'')+
      '</div>';
   h+=barrasAvance();
   h+='<div class="herr">'+
@@ -1205,8 +1209,9 @@ function calendario(){
     (vista==='semana'?calSemanas(ref):calMes(ref))+
     '<div class="cal-ley"><span><i class="cd-tra"></i>Se trabaja</span><span><i class="cd-des"></i>Descanso</span><span><i class="cd-sab"></i>Sábado trabajado</span>'+
     '<span><i class="cd-med"></i>Medio día</span><span><i class="cd-no"></i>No se trabaja</span><span><i class="cd-ley"></i>Festivo de ley</span></div>'+
-    '<p class="sub">Toca un día para cambiarlo.</p>'+
-    '<button class="big b2" onclick="variosDias()">'+ic('cal',28)+'<span>Marcar varios días<small>Vacaciones, cierres o temporadas</small></span></button>';
+    (esAdmin()?'<p class="sub">Toca un día para cambiarlo.</p>'+
+      '<button class="big b2" onclick="variosDias()">'+ic('cal',28)+'<span>Marcar varios días<small>Vacaciones, cierres o temporadas</small></span></button>'
+     :'<p class="sub">Toca un día para ver qué pasa ese día.</p>');
   pantalla(h);
 }
 function calVista(v){ guardar('calVista',v); S.calRef=ymd(hoy0()); calendario(); }
@@ -1244,7 +1249,18 @@ function diaCal(k){
   var f=deYmd(k), inf=infoDia(f), e=calDias()[k];
   var bt=function(est,cls,icn,txt){ return '<button class="big '+cls+'" onclick="elegirDia(\''+k+'\',\''+est+'\')">'+ic(icn,26)+txt+'</button>'; };
   var d=document.createElement('div'); d.className='modal'; d.id='modal';
-  d.innerHTML='<div class="caja"><h3>'+esc(cap1(fechaLarga(f)))+' '+f.getFullYear()+'</h3><p class="sub">Ahora: <b>'+esc(inf.t)+'</b>'+(inf.m?' · '+esc(inf.m):'')+'</p>'+
+  var cab='<h3>'+esc(cap1(fechaLarga(f)))+' '+f.getFullYear()+'</h3>';
+  if(!esAdmin()){ /* los trabajadores solo consultan */
+    var yo=((S.datos.asistencia||{})[k]||{})[S.nombre];
+    d.innerHTML='<div class="caja">'+cab+'<div class="cal-est '+({'cd-no':'est-rojo','cd-ley':'est-rojo','cd-med':'est-amar','cd-des':''}[inf.c]||'est-verde')+'" style="font-size:18px;font-weight:700">'+esc(inf.t)+'</div>'+
+      (inf.m?'<p class="sub" style="margin-top:10px">'+esc(inf.m)+'</p>':'')+
+      (yo?'<p class="sub" style="margin-top:10px">Tu respuesta: <b>'+(yo==='si'?'Sí voy':'No puedo')+'</b></p>':'')+
+      '<div class="btnrow"><button class="b2" id="mNo">Cerrar</button></div></div>';
+    document.body.appendChild(d); prepModal(d); $('mNo').onclick=function(){ d.parentNode.removeChild(d); };
+    return;
+  }
+  d.innerHTML='<div class="caja">'+cab+'<p class="sub">Ahora: <b>'+esc(inf.t)+'</b>'+(inf.m?' · '+esc(inf.m):'')+'</p>'+
+    (f.getDay()===6 && factorDia(f)>0?asistenciaLista(k):'')+
     bt('trabajo','cb-tra','martillo','Sí se trabaja')+bt('medio','cb-med','reloj','Medio día')+bt('no','cb-no','puerta','No se trabaja')+
     (e?bt('normal','b2','refresh','Dejar normal ('+(finde(f)?'descanso':'se trabaja')+')'):'')+
     '<label for="calMot">Motivo (opcional)</label><input type="text" id="calMot" maxlength="120" placeholder="Pedido urgente" value="'+esc(e&&e.m&&!/^Festivo de ley/.test(e.m)?e.m:'')+'">'+
@@ -1307,6 +1323,42 @@ function preguntaSabado(){
     '<button class="cb-des" onclick="respSabado(\''+k+'\',\'\')">'+ic('puerta',24)+'No</button></div></div>';
 }
 function respSabado(k,est){ guardar('sabPreg',k); if(!est){ menu(); return; } S.calVolver='menu'; guardarCal(k,k,est,''); }
+
+/* ---------- ¿Vas a venir el sábado? (desde v4.45) ----------
+   Si el encargado marcó el próximo sábado como día de trabajo, a cada trabajador le sale la pregunta
+   hasta el viernes a las 7 pm. El encargado ve quién viene. */
+function proxSabado(){ var d=hoy0(), dw=d.getDay(); if(dw===6) return null; d.setDate(d.getDate()+(6-dw)); return d; }
+function limiteSab(sab){ var f=new Date(sab); f.setDate(f.getDate()-1); f.setHours(19,0,0,0); return f; }
+function ahora(){ return new Date(); }
+function asistenciaHtml(){
+  if(esAdmin() || !S.datos.calendario) return '';
+  var sab=proxSabado(); if(!sab || factorDia(sab)===0 || ahora()>=limiteSab(sab)) return '';
+  var k=ymd(sab), yo=((S.datos.asistencia||{})[k]||{})[S.nombre];
+  return '<div class="card cal-preg"><b>El '+fechaLarga(sab)+' se trabaja'+(factorDia(sab)<1?' (medio día)':'')+'. ¿Vas a venir?</b>'+
+    '<span class="sub">'+(yo?'Ya respondiste: <b>'+(yo==='si'?'Sí voy':'No puedo')+'</b>. Puedes cambiarlo hasta el viernes a las 7 pm.':'Avisa antes del viernes a las 7 pm.')+'</span>'+
+    '<div class="cal-preg-bt" style="grid-template-columns:1fr 1fr">'+
+    '<button class="cb-tra'+(yo==='si'?' on':'')+'" onclick="respAsistencia(\''+k+'\',true)" aria-pressed="'+(yo==='si')+'">'+ic('check',24,0,3)+'Sí voy</button>'+
+    '<button class="cb-no'+(yo==='no'?' on':'')+'" onclick="respAsistencia(\''+k+'\',false)" aria-pressed="'+(yo==='no')+'">'+ic('puerta',24)+'No puedo</button></div></div>';
+}
+function respAsistencia(k,va){
+  if(ahora()>=limiteSab(deYmd(k))){ alert('Ya pasó la hora para avisar (viernes 7 pm). Avísale directo al encargado.'); menu(); return; }
+  var rec={ id:uid(), tipo:'asistencia', nombre:S.nombre, ts:new Date().toISOString(), sabado:k, va:!!va };
+  encolar(rec,'Sábado '+deYmd(k).getDate()+' '+MESES[deYmd(k).getMonth()].slice(0,3)+': '+(va?'sí voy':'no puedo'),'asistencia');
+}
+/* Para el encargado: quién viene, quién no y quién no ha respondido */
+function asistenciaLista(k){
+  var r=(S.datos.asistencia||{})[k]||{}, si=[], no=[], falta=[];
+  personas().forEach(function(n){ if(r[n]==='si') si.push(n); else if(r[n]==='no') no.push(n); else falta.push(n); });
+  return '<div class="card" style="margin:10px 0">'+
+    '<div><b style="color:var(--ok)">Vienen ('+si.length+'):</b> '+(si.length?esc(si.join(', ')):'—')+'</div>'+
+    '<div style="margin-top:4px"><b style="color:var(--red)">No vienen ('+no.length+'):</b> '+(no.length?esc(no.join(', ')):'—')+'</div>'+
+    '<div style="margin-top:4px;color:var(--mu)"><b>Sin responder ('+falta.length+'):</b> '+(falta.length?esc(falta.join(', ')):'—')+'</div></div>';
+}
+function asistenciaEncHtml(){
+  if(!esAdmin() || !S.datos.calendario) return '';
+  var d=hoy0(), sab=d.getDay()===6?d:proxSabado(); if(!sab || factorDia(sab)===0) return '';
+  return '<div class="card asis-enc" onclick="diaCal(\''+ymd(sab)+'\')" style="cursor:pointer"><b>'+cap1(fechaLarga(sab))+': se trabaja'+(factorDia(sab)<1?' medio día':'')+'</b>'+asistenciaLista(ymd(sab)).replace('margin:10px 0','margin:8px 0 0;padding:0;border:0;background:none')+'</div>';
+}
 /* Fecha aproximada en que se termina de empacar cada pedido: urnas que faltan ÷ capacidad diaria (Config ÷ 5),
    contando solo los días de trabajo. Los pedidos comparten la capacidad, en orden de fecha de entrega. */
 function diaQueAlcanza(n,porDia){ var d=hoy0(), hecho=0; for(var i=0;i<730;i++){ hecho+=factorDia(d)*porDia; if(hecho>=n-1e-9) return new Date(d); d.setDate(d.getDate()+1); } return null; }
@@ -2655,6 +2707,7 @@ function encolar(rec, resumen, tipo){
 }
 function confirmar(enviado,resumen){
   if(S.ultimo==='recibido' && enviado){ menu(); return; }
+  if(S.ultimo==='asistencia' && enviado){ menu(); return; }
   if(S.ultimo==='calendario'){ var v=S.calVolver; S.calVolver=null; (v==='menu'?menu:calendario)(); return; } /* se ve el cambio al momento */
   var h='<div class="ok"><div class="icon" style="color:'+(enviado?'var(--ok)':'var(--y)')+'">'+(enviado?ic('check',80,0,3):ic('phone',72,0,1.6))+'</div><h2>'+(enviado?'¡Listo, registrado!':'Guardado en tu celular')+'</h2>'+
         '<p class="sub">'+esc(resumen)+'</p>'+
