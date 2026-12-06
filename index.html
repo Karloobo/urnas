@@ -450,7 +450,7 @@
 /* ====== Conexión con tu hoja de Google (Apps Script) ======
    Si algún día cambias el enlace de Apps Script, cámbialo solo aquí. */
 var API_URL = 'https://script.google.com/macros/s/AKfycbxJx7SON8zk1Cg_Kz1qXxUC-HbdBosEfj27PFDOpbeavj2bDZT6XF52Gx-NRSSadoPF/exec';
-var VERSION = '4.61';
+var VERSION = '4.62';
 
 function llamarApi(accion, rec){
   var ctrl = ('AbortController' in window) ? new AbortController() : null;
@@ -627,7 +627,6 @@ function pintarEstado(){
   var n=cola().length, el=$('estado');
   if(!enLinea){ el.className='pill off'; el.textContent='Sin internet'+(n?' · '+n+' pendientes':''); }
   else if(n){ el.className='pill pend'; el.textContent=n+' por enviar…'; }
-  else if(datosAtrasados()){ el.className='pill pend'; el.textContent='Sin datos nuevos'; }
   else { el.className='pill'; el.textContent='En línea'; }
   try{ pintarCampana(); }catch(e){}
 }
@@ -720,19 +719,7 @@ function redibujarSiSeguro(){
   else return;
   window.scrollTo(0,y);
 }
-/* Datos atrasados: si en 3 minutos no llegó respuesta del servidor, sale el aviso con el botón Actualizar */
-var DATOS_VIEJOS=180000;
-function datosAtrasados(){ return !!(S.datos && S.nombre && hayScript() && Date.now()-ultimaCarga>DATOS_VIEJOS); }
-function atrasadoHtml(){
-  if(!datosAtrasados()) return '';
-  var m=Math.max(3,Math.floor((Date.now()-ultimaCarga)/60000));
-  return '<div class="warn atrasado"><b>Hace '+m+' minutos que no llegan datos nuevos.</b> '+(enLinea?'Puede ser el internet.':'No hay internet.')+' Lo que registres se guarda en el celular y se manda solo.'+
-    '<button class="big b1" style="margin-top:10px" onclick="actualizar()">'+ic('refresh',24)+'<span>Actualizar</span></button></div>';
-}
-setInterval(function(){
-  var a=datosAtrasados(); if(a===S.ultAtrasado) return; S.ultAtrasado=a; pintarEstado();
-  if(document.querySelector('#app .hero') && !$('modal')) { var y=window.scrollY||0; menu(); window.scrollTo(0,y); }
-}, 10000);
+/* Actualizar: el botón siempre está en el inicio; cada quien lo toca si nota algún dato raro (v4.62) */
 function refrescarSolo(){
   if(!hayScript() || !S.datos || !S.nombre || document.hidden) return;
   if(cargandoDesde && Date.now()-cargandoDesde<30000) return; /* todavía no contesta la pregunta anterior */
@@ -983,7 +970,6 @@ function menu(){
   var h;
   if(esEncargado()) h='<div class="hola"><h2 onclick="toggleMenuArea()" style="cursor:pointer">'+esc(S.nombre)+'</h2><button class="area" aria-expanded="'+!!S.menuArea+'" onclick="toggleMenuArea()">'+(S.verComo?'Viendo como':'Área')+'<b>'+esc(S.verComo||'Encargado')+ic('down',18,0,2.5)+'</b></button></div>'+menuAreaHtml()+verComoHtml();
   else h='<div class="hola"><h2>'+esc(S.nombre)+'</h2>'+(ar!=='Todas'?'<div class="area">Área<b>'+esc(ar)+'</b></div>':'')+'</div>';
-  h+=atrasadoHtml();
   try{ h+=areaNuevoHtml(); }catch(e){}
   if(S.papel) h+='<div class="warn"><b>Modo hoja de papel:</b> vas a poder poner la fecha y hora en que se hizo cada registro'+(esAdmin()?' y quién lo hizo':'')+'. <button class="link" onclick="S.papel=false;menu()">Salir de este modo</button></div>';
   h+=servidorViejoHtml();
@@ -1015,7 +1001,7 @@ function menu(){
   h+='<div class="herr">'+
      '<button onclick="misRegistros()">'+ic('registros')+'Mis registros</button>'+
      '<button onclick="S.papel=true;menu()">'+ic('paper')+'Hoja de papel</button>'+
-     (datosAtrasados()?'<button onclick="actualizar()">'+ic('refresh')+'Actualizar</button>':'')+
+     '<button onclick="actualizar()">'+ic('refresh')+'Actualizar</button>'+
      '<button onclick="salirConPendientes()">'+ic('salir')+'Salir</button></div>';
   h+='<button class="link tema" onclick="cambiarTema()">'+TEMAS[leer('tema','claro')]+'</button>';
   if(!esInstalada() && (promptInstalar || esIphone())) h+='<button class="big b4" onclick="instalar()">'+ic('install',28)+'<span>Instalar la app en este celular<small>Para abrirla aunque no haya internet</small></span></button>';
