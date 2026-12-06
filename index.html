@@ -381,6 +381,10 @@
   .av-banner .av-txt{flex:1;min-width:0}
   .av-tab{position:fixed;top:140px;z-index:60;display:flex;flex-direction:column;align-items:center;gap:2px;background:#BA7517;color:#fff;border:0;padding:12px 8px;box-shadow:0 4px 14px rgba(0,0,0,.3);animation:asoma 6s ease-in-out infinite}
   .av-tab b{font-size:16px}
+  .dz{position:relative}
+  .dz-esc{position:absolute;top:-10px;z-index:2;width:30px;height:30px;min-height:0;padding:0;border-radius:50%;border:2px solid var(--card);background:var(--mu);color:#fff;display:flex;align-items:center;justify-content:center;opacity:.85}
+  .dz-izq{left:-8px} .dz-der{right:-8px}
+  .dz-tab{top:auto;bottom:150px;background:#185FA5}
   .av-tab-der{right:0;border-radius:14px 0 0 14px}
   .av-tab-izq{left:0;border-radius:0 14px 14px 0}
   @keyframes asoma{0%,88%,100%{transform:translateX(0)}92%{transform:translateX(var(--asoma,-8px))}96%{transform:translateX(0)}}
@@ -458,7 +462,7 @@
 /* ====== Conexión con tu hoja de Google (Apps Script) ======
    Si algún día cambias el enlace de Apps Script, cámbialo solo aquí. */
 var API_URL = 'https://script.google.com/macros/s/AKfycbxJx7SON8zk1Cg_Kz1qXxUC-HbdBosEfj27PFDOpbeavj2bDZT6XF52Gx-NRSSadoPF/exec';
-var VERSION = '4.65';
+var VERSION = '4.66';
 
 function llamarApi(accion, rec){
   var ctrl = ('AbortController' in window) ? new AbortController() : null;
@@ -972,24 +976,65 @@ function salirConPendientes(){
   var p=pendInfo(); if(!p.n) return salir();
   preguntar([], [], salir, { titulo:'Hay '+p.n+' registro(s) sin enviar', sub:'No se borran al salir: se mandan solos cuando este celular tenga internet. Solo no borres la app ni sus datos.', no:'Cancelar', si:'Salir' });
 }
+/* v4.66: TODOS los avisos del inicio (empacar, mensajes, lo nuevo de tu área, llegaron, registraron por ti, sábado…)
+   se esconden deslizándolos o con la flechita a la izquierda o a la derecha. Queda una pestañita en ese costado con
+   cuántos hay escondidos (se asoma cada 6 s); al tocarla vuelven a salir. Si el aviso cambia (otro mensaje, otro lote)
+   vuelve a salir solo. Se recuerda por día en este celular (dz_<nombre>). */
+function firmaDz(html){ return String(html).replace(/<[^>]*>/g,' ').replace(/hace [^ ]+ [^ ]+|\d+/g,'').replace(/\s+/g,' ').trim(); }
+function dzGuardadas(){ var g=leer('dz_'+S.nombre,{}); if(g.dia!==ymd(new Date())) g={dia:ymd(new Date()),k:{}}; return g; }
+function desliza(k, html){
+  if(!html) return '';
+  var f=firmaDz(html), g=dzGuardadas(), o=g.k[k];
+  if(o && o.f===f){ S.dzOcultas[o.lado]=(S.dzOcultas[o.lado]||0)+1; return ''; }
+  return '<div class="dz" id="dz_'+k+'" data-k="'+k+'" data-f="'+esc(f)+'"><button class="dz-esc dz-izq" aria-label="Esconder a la izquierda" onclick="esconderDz(this.parentNode.getAttribute(&quot;data-k&quot;),&quot;izq&quot;)">'+ic('back',18,0,3)+'</button>'+
+    '<button class="dz-esc dz-der" aria-label="Esconder a la derecha" onclick="esconderDz(this.parentNode.getAttribute(&quot;data-k&quot;),&quot;der&quot;)">'+ic('chev',18,0,3)+'</button>'+html+'</div>';
+}
+function esconderDz(k, lado){
+  var d=$('dz_'+k); if(!d) return;
+  var g=dzGuardadas(); g.k[k]={f:d.getAttribute('data-f'), lado:lado}; guardar('dz_'+S.nombre,g);
+  d.style.transition='transform .25s ease, opacity .25s'; d.style.transform='translateX('+(lado==='izq'?'-':'')+'110%)'; d.style.opacity='0';
+  S.dzOcultas[lado]=(S.dzOcultas[lado]||0)+1;
+  setTimeout(function(){ if(d.parentNode) d.parentNode.removeChild(d); var t=$('dzTabs'); if(t) t.outerHTML=pestanasDz(); }, 260);
+}
+function mostrarDz(lado){
+  var g=dzGuardadas(); Object.keys(g.k).forEach(function(k){ if(g.k[k].lado===lado) delete g.k[k]; }); guardar('dz_'+S.nombre,g);
+  menu(); window.scrollTo(0,0);
+}
+function pestanasDz(){
+  var o=S.dzOcultas||{}, h='<div id="dzTabs">';
+  ['izq','der'].forEach(function(l){ if(o[l]) h+='<button class="av-tab dz-tab av-tab-'+l+'" aria-label="Avisos escondidos: '+o[l]+'. Toca para verlos" onclick="mostrarDz(&quot;'+l+'&quot;)">'+ic('campana',22,0,2.5)+'<b>'+o[l]+'</b></button>'; });
+  return h+'</div>';
+}
+/* deslizar con el dedo */
+document.addEventListener('touchstart', function(e){ var d=e.target.closest && e.target.closest('.dz'); if(!d) return; S.dzT={d:d,x:e.touches[0].clientX,y:e.touches[0].clientY,dx:0,h:null}; }, {passive:true});
+document.addEventListener('touchmove', function(e){ var t=S.dzT; if(!t) return; var dx=e.touches[0].clientX-t.x, dy=e.touches[0].clientY-t.y;
+  if(t.h===null){ if(Math.abs(dx)<10 && Math.abs(dy)<10) return; t.h=Math.abs(dx)>Math.abs(dy); }
+  if(!t.h) return; t.dx=dx; t.d.style.transition='none'; t.d.style.transform='translateX('+dx+'px)'; t.d.style.opacity=String(Math.max(.3,1-Math.abs(dx)/300)); }, {passive:true});
+document.addEventListener('touchend', function(){ var t=S.dzT; S.dzT=null; if(!t || !t.h) return;
+  if(Math.abs(t.dx)>70){ S.dzMovio=Date.now(); esconderDz(t.d.getAttribute('data-k'), t.dx<0?'izq':'der'); }
+  else { t.d.style.transition='transform .2s'; t.d.style.transform=''; t.d.style.opacity=''; if(Math.abs(t.dx)>8) S.dzMovio=Date.now(); } }, {passive:true});
+/* si se deslizó, que no cuente como toque (no abre el aviso) */
+document.addEventListener('click', function(e){ if(S.dzMovio && Date.now()-S.dzMovio<400 && e.target.closest && e.target.closest('.dz')){ e.preventDefault(); e.stopPropagation(); } }, true);
 function menu(){
   S.desdeEnc=false; setTimeout(mostrarImportante,300);
   var n=cola().length, ar=miArea();
   var h;
   if(esEncargado()) h='<div class="hola"><h2 onclick="toggleMenuArea()" style="cursor:pointer">'+esc(S.nombre)+'</h2><button class="area" aria-expanded="'+!!S.menuArea+'" onclick="toggleMenuArea()">'+(S.verComo?'Viendo como':'Área')+'<b>'+esc(S.verComo||'Encargado')+ic('down',18,0,2.5)+'</b></button></div>'+menuAreaHtml()+verComoHtml();
   else h='<div class="hola"><h2>'+esc(S.nombre)+'</h2>'+(ar!=='Todas'?'<div class="area">Área<b>'+esc(ar)+'</b></div>':'')+'</div>';
-  try{ h+=areaNuevoHtml(); }catch(e){}
+  S.dzOcultas={izq:0,der:0};
+  try{ h+=desliza('area',areaNuevoHtml()); }catch(e){}
   if(S.papel) h+='<div class="warn"><b>Modo hoja de papel:</b> vas a poder poner la fecha y hora en que se hizo cada registro'+(esAdmin()?' y quién lo hizo':'')+'. <button class="link" onclick="S.papel=false;menu()">Salir de este modo</button></div>';
   h+=servidorViejoHtml();
-  h+=preguntaSabado();
-  h+=asistenciaHtml();
-  h+=asistenciaEncHtml();
-  h+=desacuerdosHtml();
-  h+=mensajesHtml();
+  h+=desliza('sabado',preguntaSabado());
+  h+=desliza('asis',asistenciaHtml());
+  h+=desliza('asisEnc',asistenciaEncHtml());
+  h+=desliza('desac',desacuerdosHtml());
+  h+=desliza('msj',mensajesHtml());
   if(n) h+=pendHtml();
-  h+=porTiHtml();
-  h+=llegadasHtml();
-  h+=empacarHtml();
+  h+=desliza('porTi',porTiHtml());
+  h+=desliza('lleg',llegadasHtml());
+  h+=desliza('emp',empacarHtml());
+  h+=pestanasDz();
   /* El encargado tiene como tarea principal el corte: para él el botón grande es Corté piezas */
   h+=esAdmin() ? '<button class="hero" onclick="corte()">'+ic('tijeras',34)+'<span><b>Corté piezas</b><small>Dejé piezas nuevas en el estante</small></span></button>'
                : '<button class="hero" onclick="lotes()">'+ic('avance',34)+'<span><b>Avance de un lote</b><small>Terminé una fase</small></span></button>';
