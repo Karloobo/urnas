@@ -450,7 +450,7 @@
 /* ====== Conexión con tu hoja de Google (Apps Script) ======
    Si algún día cambias el enlace de Apps Script, cámbialo solo aquí. */
 var API_URL = 'https://script.google.com/macros/s/AKfycbxJx7SON8zk1Cg_Kz1qXxUC-HbdBosEfj27PFDOpbeavj2bDZT6XF52Gx-NRSSadoPF/exec';
-var VERSION = '4.59';
+var VERSION = '4.60';
 
 function llamarApi(accion, rec){
   var ctrl = ('AbortController' in window) ? new AbortController() : null;
@@ -635,7 +635,7 @@ function hayScript(){ return typeof google!=='undefined' && google.script && goo
 /* ligero=true: primero pregunta si algo cambió; si no, no descarga todo otra vez.
    Cada 10 minutos (o al tocar Actualizar) se descarga todo aunque no haya cambios,
    para que lo que se cambió a mano en la hoja también llegue. */
-var ultimaCompleta=Number(leer('ultCompleta',0))||0;
+var ultimaCompleta=Number(leer('ultCompleta',0))||0, cargandoDesde=0;
 function cargarDatos(cb, ligero){
   var cache=leer('datos',null);
   if(cache && !S.datos){ S.datos=cache; if(S.datos.claves){ S.datos.conPin=true; S.datos.conClave=Object.keys(S.datos.claves); delete S.datos.claves; } }
@@ -643,9 +643,10 @@ function cargarDatos(cb, ligero){
   if(!hayScript()){ enLinea=false; pintarEstado(); cb&&cb(); return; }
   var conSesion=!!S.firma;
   var si=(ligero && S.datos && S.datos.sello && Date.now()-ultimaCompleta<600000) ? S.datos.sello : '';
+  cargandoDesde=Date.now();
   var run=google.script.run
     .withSuccessHandler(function(d){
-      enLinea=true; ultimaCarga=Date.now();
+      cargandoDesde=0; enLinea=true; ultimaCarga=Date.now();
       if(d && d.sinCambios){
         /* nada nuevo: no se vuelve a dibujar la pantalla… salvo que el servidor ya tenga otra versión (recién actualizado) */
         if(S.datos && d.version && d.version!==S.datos.version){ S.datos.version=d.version; guardar('datos',S.datos); cb&&cb(); }
@@ -660,7 +661,7 @@ function cargarDatos(cb, ligero){
       }
       S.datos=d; guardar('datos',d); ultimaCompleta=Date.now(); guardar('ultCompleta',ultimaCompleta); aplicarPendientesALotes(); pintarEstado(); try{ revisarMensajes(); enviarLeidos(); }catch(e){} try{ revisarArea(); }catch(e){} cb&&cb(); })
     .withFailureHandler(function(err){
-      enLinea=false; pintarEstado();
+      cargandoDesde=0; enLinea=false; pintarEstado();
       if(!S.datos){ var m=String(err&&err.message||err); document.getElementById('app').innerHTML='<div class="card">'+(/SIN_RED/.test(m)&&!navigator.onLine?'<b>Abre la app una vez con internet</b> para que se descarguen los lotes. Después ya funciona sin señal.<br><br>Mientras tanto usa la <b>hoja de registro en papel</b>.':'<b style="color:var(--red)">No pude leer la hoja.</b><br><br>'+esc(m)+'<br><br><small>Mándale una foto de esto a Karlo.</small>')+'<br><br><button class="big b1" onclick="actualizar()">Reintentar</button></div>'; return; }
       cb&&cb();
     });
@@ -699,8 +700,8 @@ function enviarPendientes(){
     .registrar(rec);
 }
 setInterval(function(){ if(cola().length) enviarPendientes(); }, 30000);
-/* Datos al día (v4.59): con la app abierta pregunta cada 30 s si algo cambió (es una pregunta corta: solo
-   descarga todo cuando alguien registró algo) y al volver a la app si pasaron más de 15 s.
+/* Datos al día (v4.60): con la app abierta pregunta cada 5 s si algo cambió (es una pregunta corta: solo
+   descarga todo cuando alguien registró algo) y al volver a la app. Nunca hay dos preguntas al mismo tiempo.
    Solo se vuelve a dibujar la pantalla si es el inicio o la lista de lotes, para no borrar lo que alguien está capturando. */
 var ultimaCarga=Date.now();
 function redibujarSiSeguro(){
@@ -711,12 +712,13 @@ function redibujarSiSeguro(){
 }
 function refrescarSolo(){
   if(!hayScript() || !S.datos || !S.nombre || document.hidden) return;
+  if(cargandoDesde && Date.now()-cargandoDesde<30000) return; /* todavía no contesta la pregunta anterior */
   ultimaCarga=Date.now();
   cargarDatos(redibujarSiSeguro, true);
 }
-var REVISAR_CADA=30000;
-document.addEventListener('visibilitychange', function(){ if(!document.hidden && Date.now()-ultimaCarga>15000) refrescarSolo(); });
-setInterval(function(){ if(Date.now()-ultimaCarga>=REVISAR_CADA) refrescarSolo(); }, 10000);
+var REVISAR_CADA=5000;
+document.addEventListener('visibilitychange', function(){ if(!document.hidden && Date.now()-ultimaCarga>REVISAR_CADA) refrescarSolo(); });
+setInterval(function(){ if(Date.now()-ultimaCarga>=REVISAR_CADA) refrescarSolo(); }, 1000);
 window.addEventListener('online',function(){ enLinea=true; pintarEstado(); enviarPendientes(); cargarDatos(); });
 window.addEventListener('offline',function(){ enLinea=false; pintarEstado(); });
 
@@ -914,7 +916,7 @@ function quienHtml(){
 
 /* Versión MÍNIMA de Code.gs con la que esta app funciona completa. Si el servidor es más viejo, se le avisa al encargado.
    (Solo se sube cuando la app de verdad necesita algo nuevo del servidor.) */
-var SERVIDOR_ESPERADO='4.41';
+var SERVIDOR_ESPERADO='4.42';
 function versionMenor(a,b){ a=String(a||'0').split('.'); b=String(b).split('.'); for(var i=0;i<Math.max(a.length,b.length);i++){ var x=Number(a[i]||0), y=Number(b[i]||0); if(x!==y) return x<y; } return false; }
 function servidorViejoHtml(){
   if(!esAdmin() || !S.datos || !versionMenor(S.datos.version, SERVIDOR_ESPERADO)) return '';
