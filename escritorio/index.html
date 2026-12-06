@@ -172,6 +172,12 @@
   .leyenda{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px;color:var(--mu)} .leyenda .cd{display:inline-block;width:16px;height:16px;border-radius:4px}
   @media (max-width:1100px){ .ini{grid-template-columns:1fr} .lado{position:static} .sem{grid-template-columns:1fr} .kpis{grid-template-columns:repeat(2,1fr)} }
   @media print{ header.top,.secbar .volver,.filtros,.pie{display:none} body{background:#fff} }
+  /* 3.2: Google Sheets */
+  .abrirSh{display:inline-flex;align-items:center;gap:6px;margin-left:6px;font-weight:700;background:var(--card);color:var(--tx);border:2px solid var(--gc)}
+  .shGrande{display:flex;align-items:center;gap:16px;width:100%;max-width:720px;text-align:left;padding:18px 22px;border-radius:18px;border:0;background:#E1F5EE;color:#085041;margin-bottom:8px}
+  .shGrande b{display:block;font-size:22px} .shGrande small{font-size:15px} .shGrande span{flex:1}
+  @media (prefers-color-scheme: dark){ .shGrande{background:#0f3a2e;color:#9FE1CB} }
+  .cuadros.chicos{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))} .cuadros.chicos .cuadro b{font-size:16px}
   /* 3.1: menú lateral */
   .cuerpo3{display:grid;grid-template-columns:270px minmax(0,1fr)}
   .menu3{position:sticky;top:58px;height:calc(100vh - 58px);overflow:auto;background:var(--card);border-right:1px solid var(--line);padding:12px 10px;display:flex;flex-direction:column;gap:4px}
@@ -205,7 +211,7 @@
 /* ====== Panel de escritorio (solo el encargado) ======
    Usa el mismo servidor de Apps Script que la app del celular. Parte 1: ver y gráficas. */
 var API_URL = 'https://script.google.com/macros/s/AKfycbxJx7SON8zk1Cg_Kz1qXxUC-HbdBosEfj27PFDOpbeavj2bDZT6XF52Gx-NRSSadoPF/exec';
-var VERSION_ESC = '3.1';
+var VERSION_ESC = '3.2';
 /* Siluetas de los modelos: build_pwa.py pega aquí las mismas funciones de la app del celular */
 var COLOR_URNA={ sin:'#CDB28A', chocolate:'#2B2522', blanco:'#F6F5F1', blanca:'#F6F5F1', rosa:'#E5679A', celeste:'#6E9FE3', vintage:'#B3AE93',
   ocre:'#C98A3C', cherry:'#6E2B2B', nogal:'#8A6440', gris:'#6F6B69', arena:'#D3C7B9' };
@@ -370,7 +376,7 @@ function cargar(){
     var d=j.datos;
     if(!d || d.publico) { guardarLocal('sesion',null); return pantallaEntrar('Tu sesión venció. Vuelve a entrar.'); }
     if((d.admins||[]).indexOf(E.nombre)<0){ guardarLocal('sesion',null); return pantallaEntrar('El panel de escritorio es solo para el encargado.'); }
-    E.datos=d; E.cargado=new Date(); marco(); ir(E.sec);
+    E.datos=d; E.cargado=new Date(); marco(); ir(E.sec); traerHojas().catch(function(){});
   }, function(e){ $('raiz').innerHTML='<div class="entrar"><div class="err">'+esc(e.message)+'</div><button onclick="cargar()">Reintentar</button></div>'; });
 }
 
@@ -989,6 +995,8 @@ var ICON_ESC={
   inicio:'<path d="M3 11l9-8 9 8"/><path d="M5 9.5V21h14V9.5"/>',
   atras:'<path d="M15 5l-7 7 7 7"/>',
   repara:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.5-.5-.5-2.5z"/>',
+  hojaG:'<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M4 9h16M4 15h16M10 9v13"/>',
+  abrir:'<path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
   imprimir:'<path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/>'
 };
 if(typeof ICON==='undefined') window.ICON={};
@@ -1001,9 +1009,9 @@ var GRUPOS=[
   ['Planear y entregar a tiempo','g-ve',[['pedidos','Pedidos','factura'],['semaforo','Semáforo de entregas','semaforo'],['plan','Plan de la semana','plan'],['carga','Carga por persona','personas'],['atoros','Dónde se atora','reloj2']]],
   ['Calidad y mermas','g-ro',[['mermas','Mermas · scrap','trash'],['perdidas','Por qué se pierde','pastel'],['reparar','Por reparar','repara'],['problemas','Problemas','alert']]],
   ['Almacén y compras','g-na',[['almacen','Inventarios','almacen2'],['comprar','Qué comprar','carrito'],['hojas','Hojas MDF','regla'],['terminadas','Urnas terminadas','cajaok']]],
-  ['Administración','g-gr',[['produccion','Producción y gráficas','linea'],['personal','Personal','users'],['catalogos','Catálogos y recetas','catalogo'],['cambios','Quién cambió qué','ojo'],['excel','Bajar a Excel','excel']]]
+  ['Administración','g-gr',[['sheets','Google Sheets','hojaG'],['produccion','Producción y gráficas','linea'],['personal','Personal','users'],['catalogos','Catálogos y recetas','catalogo'],['cambios','Quién cambió qué','ojo'],['excel','Bajar a Excel','excel']]]
 ];
-var NUEVOS_ESC={semaforo:1, plan:1, carga:1, atoros:1, perdidas:1, comprar:1, hojas:1};
+var NUEVOS_ESC={sheets:1, semaforo:1, plan:1, carga:1, atoros:1, perdidas:1, comprar:1, hojas:1};
 function infoSec(sec){ var r=null; GRUPOS.forEach(function(g){ g[2].forEach(function(t){ if(t[0]===sec) r={nom:t[1], ic:t[2], cls:g[1], grupo:g[0]}; }); }); return r; }
 
 /* ---------- calendario y capacidad (mismas reglas que el celular) ---------- */
@@ -1100,7 +1108,7 @@ function alertas(){
 function marco(){
   $('raiz').innerHTML='<div class="app3"><header class="top"><button class="logo" onclick="ir(\'inicio\')" aria-label="Inicio">URNAS</button><span class="tpill">Escritorio · '+esc(E.nombre)+'</span><span style="flex:1"></span>'+
     '<span class="tpill" id="estado">En línea</span><button class="tbtn" id="campana" onclick="verAvisos()" aria-label="Avisos">'+ic('campana',22)+'<i id="campN"></i></button>'+
-    '<button class="tbtn" onclick="actualizarEsc()" aria-label="Actualizar">'+ic('refresh',22)+'</button><button class="tbtn" onclick="salir()" aria-label="Salir">'+ic('logout',22)+'</button></header>'+
+    '<button class="tbtn" onclick="ir(\'sheets\')" aria-label="Google Sheets" title="Google Sheets">'+ic('hojaG',22)+'</button><button class="tbtn" onclick="actualizarEsc()" aria-label="Actualizar">'+ic('refresh',22)+'</button><button class="tbtn" onclick="salir()" aria-label="Salir">'+ic('logout',22)+'</button></header>'+
     '<div class="cuerpo3"><nav class="menu3" id="menu3" aria-label="Menú"></nav><div class="der3"><div id="barraSec"></div><main id="main"></main><div class="pie">Versión '+VERSION_ESC+' · servidor '+esc(E.datos.version||'')+' · <span id="horaDatos"></span></div></div></div></div>';
   pintarEstadoEsc();
 }
@@ -1121,6 +1129,48 @@ function pintarMenu(){
 }
 function abrirGrupo(i){ var ab=leerLocal('menuAbierto',{}), g=document.querySelectorAll('#menu3 .m-grp')[i]; if(!g) return;
   var v=!g.classList.contains('abierto'); ab[i]=v; guardarLocal('menuAbierto',ab); g.classList.toggle('abierto',v); g.querySelector('.m-cat').setAttribute('aria-expanded',v); }
+/* ---------- GOOGLE SHEETS (4.44): abrir la hoja original en la pestaña que toca, para cambiar lo que sea ---------- */
+var SHEET_DE_SEC={pedidos:['Pedidos','Renglones'], lotes:['Lotes'], piezas:['Estante','Cortes'], almacen:['Inv. Pintura','Inv. Ferretería','Inv. Corte mats'], comprar:['Inv. Pintura','Inv. Ferretería','Inv. Corte mats'],
+  mermas:['Mermas'], perdidas:['Mermas'], reparar:['Reparaciones'], calendario:['Calendario de trabajo'], personal:['Contraseñas'], catalogos:['Catálogo','Modelos','Receta'], registros:['Registro app'],
+  problemas:['Registro app'], terminadas:['Almacén terminados'], cambios:['Cambios desde escritorio','Cambios a mano'], mensajes:['Mensajes'], produccion:['Libro de producción'], hojas:['Estante','Inv. Corte mats'], plan:['Lotes'], atoros:['Lotes'], semaforo:['Pedidos']};
+var GRUPOS_SHEETS=[
+  ['Pedidos y producción','g-ve',['Pedidos','Renglones','Lotes','Libro de producción','Registro app','Mover lotes','Adelantadas','Adelantos','Recepciones']],
+  ['Piezas y corte','g-az',['Estante','Cortes','Receta','Modelos','Áreas']],
+  ['Almacén','g-na',['Inv. Pintura','Inv. Ferretería','Inv. Corte mats','Inv. Entradas','Inv. Salidas','Almacén terminados','Mov. terminados']],
+  ['Calidad','g-ro',['Mermas','Reparaciones','Confirmaciones']],
+  ['Taller y personal','g-gr',['Calendario de trabajo','Asistencia sábados','Contraseñas','Mensajes','Config','Catálogo','Listas formulario','Cambios desde escritorio','Cambios a mano']]
+];
+function traerHojas(){
+  if(E.hojas || E.hojasPidiendo) return Promise.resolve(E.hojas);
+  E.hojasPidiendo=true;
+  return api('hojasEsc',conFirma({})).then(function(j){ E.hojas={url:j.url, lista:j.hojas||[]}; E.hojasPidiendo=false; pintarBotonSheets(E.sec); return E.hojas; },
+    function(e){ E.hojasPidiendo=false; E.hojasError=e.message; throw e; });
+}
+function gidDe(nombre){ var h=(E.hojas&&E.hojas.lista||[]).filter(function(x){ return x.nombre===nombre; })[0]; return h?h.gid:null; }
+function abrirSheets(nombre){
+  if(!E.hojas) return aviso('Todavía no tengo la dirección de la hoja');
+  var g=nombre!=null?gidDe(nombre):null;
+  window.open(E.hojas.url.replace(/[#?].*$/,'')+(g!=null?'#gid='+g:''), 'hojaUrnas');
+}
+function pintarBotonSheets(sec){
+  var el=$('secSheets'); if(!el) return; var L=(SHEET_DE_SEC[sec]||[]).filter(function(n){ return gidDe(n)!=null; });
+  el.innerHTML=L.map(function(n){ return '<button class="abrirSh" onclick="abrirSheets(\''+comilla(n)+'\')">'+ic('abrir',18)+' '+esc(n)+'</button>'; }).join('');
+}
+function verSheets(){
+  var h='<p class="sub">Tu hoja de Google completa. Toca una pestaña y se abre en Google Sheets para cambiar datos, cantidades o lo que necesites. Lo que cambies ahí llega solo a la app y a este escritorio en unos segundos.</p><div id="shCont"><p class="cargando">Buscando la hoja…</p></div>';
+  $('main').innerHTML=h;
+  traerHojas().then(function(H){ if(E.sec!=='sheets') return;
+    var usadas={}, out='<button class="shGrande" onclick="abrirSheets()">'+ic('hojaG',40)+'<span><b>Abrir toda la hoja</b><small>Control de pedidos y producción de urnas</small></span>'+ic('abrir',24)+'</button>';
+    GRUPOS_SHEETS.forEach(function(g){
+      var L=g[2].filter(function(n){ return gidDe(n)!=null; }); L.forEach(function(n){ usadas[n]=1; }); if(!L.length) return;
+      out+='<div class="grp"><span class="pt '+g[1]+'"></span>'+esc(g[0])+'</div><div class="cuadros chicos">'+L.map(function(n){ return '<button class="cuadro '+g[1]+'" onclick="abrirSheets(\''+comilla(n)+'\')">'+ic('hojaG',30)+'<b>'+esc(n)+'</b></button>'; }).join('')+'</div>';
+    });
+    var otras=H.lista.filter(function(x){ return !usadas[x.nombre]; });
+    if(otras.length) out+='<div class="grp"><span class="pt g-gr"></span>Otras pestañas</div><div class="cuadros chicos">'+otras.map(function(x){ return '<button class="cuadro g-gr" onclick="abrirSheets(\''+comilla(x.nombre)+'\')">'+ic('hojaG',30)+'<b>'+esc(x.nombre)+'</b></button>'; }).join('')+'</div>';
+    out+='<div class="consejo" style="margin-top:18px">Para entrar te pide tu cuenta de Google (la que tiene permiso en la hoja). Ten cuidado con las columnas de fórmulas: si una se borra, la app puede dar números raros. Lo de todos los días es más seguro cambiarlo desde las secciones de este escritorio (Pedidos, Catálogos, Personal, Inventarios), que revisan los datos y guardan quién cambió qué.</div>';
+    $('shCont').innerHTML=out;
+  }, function(e){ if(E.sec!=='sheets') return; $('shCont').innerHTML='<div class="err">'+esc(e.message)+(/no válid|no existe|Acción/i.test(e.message)?' · Primero hay que pegar el Code.gs nuevo (4.44) en Apps Script.':'')+'</div><button onclick="E.hojas=null;ir(\'sheets\')">Reintentar</button>'; });
+}
 function verAvisos(){
   modal('<div class="cab"><h3 style="font-size:22px">Atender hoy</h3><button onclick="cerrar()">Cerrar</button></div>'+alertas().map(function(a){ return '<button class="alerta a-'+a.c+'" onclick="cerrar();'+(a.s?'ir(\''+a.s+'\')':'')+'">'+esc(a.t)+'</button>'; }).join(''), 620);
 }
@@ -1130,10 +1180,11 @@ function ir(sec){
   var inf=infoSec(sec), b=$('barraSec'), ap=document.querySelector('.app3'); if(ap) ap.classList.toggle('consec', sec!=='inicio');
   var gi=grupoDe(sec); if(gi>=0){ var ab=leerLocal('menuAbierto',{}); if(ab[gi]===false){ ab[gi]=true; guardarLocal('menuAbierto',ab); } }
   pintarMenu();
-  if(b) b.innerHTML=sec==='inicio'||!inf?'':'<div class="secbar '+inf.cls+'"><button class="volver" onclick="ir(\'inicio\')">'+ic('atras',20,0,3)+'Inicio</button><span class="secic">'+ic(inf.ic,26)+'</span><b>'+esc(inf.nom)+'</b><small>'+esc(inf.grupo)+'</small></div>';
+  if(b) b.innerHTML=sec==='inicio'||!inf?'':'<div class="secbar '+inf.cls+'"><button class="volver" onclick="ir(\'inicio\')">'+ic('atras',20,0,3)+'Inicio</button><span class="secic">'+ic(inf.ic,26)+'</span><b>'+esc(inf.nom)+'</b><small>'+esc(inf.grupo)+'</small><span id="secSheets" style="margin-left:auto"></span></div>';
+  pintarBotonSheets(sec);
   ({inicio:verInicio, pedidos:verPedidos, personal:verPersonal, catalogos:verCatalogos, lotes:verLotes, produccion:verProduccion, piezas:verPiezas, almacen:verAlmacen, mermas:verMermas, registros:verRegistros,
     semaforo:verSemaforo, plan:verPlan, carga:verCarga, atoros:verAtoros, perdidas:verPerdidas, comprar:verComprar, hojas:verHojas, terminadas:verTerminadas,
-    mensajes:verMensajes, calendario:verCalendario, reparar:verReparar, problemas:verProblemas, cambios:verCambios, excel:verExcel}[sec]||verInicio)();
+    mensajes:verMensajes, calendario:verCalendario, sheets:verSheets, reparar:verReparar, problemas:verProblemas, cambios:verCambios, excel:verExcel}[sec]||verInicio)();
   window.scrollTo(0,0);
 }
 
