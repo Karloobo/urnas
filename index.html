@@ -374,6 +374,9 @@
   .chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px;margin:8px 0 2px;-webkit-overflow-scrolling:touch}
   .chip{flex:none;display:flex;align-items:center;gap:6px;border:2px solid var(--line);background:var(--card);color:var(--tx);border-radius:999px;padding:8px 14px;font-weight:700;font-size:15px;min-height:44px;white-space:nowrap}
   .chip.on{background:var(--y);border-color:var(--y);color:#fff}
+  .av-banner{position:fixed;left:10px;right:10px;top:10px;z-index:60;display:flex;align-items:center;gap:12px;text-align:left;background:#BA7517;color:#fff;border:0;border-radius:16px;padding:12px 14px;box-shadow:0 6px 20px rgba(0,0,0,.3);max-width:560px;margin:0 auto}
+  .av-banner b{display:block;font-size:17px}.av-banner small{display:block;font-size:14px;opacity:.95;margin-top:2px}.av-banner .sil{flex:none;background:#fff}
+  .av-area{border:3px solid #BA7517}
   .campana{position:relative;background:none;border:0;color:#fff;padding:4px 6px;min-height:0;display:flex;align-items:center}
   .campana i{position:absolute;top:-2px;right:-4px;background:#E24B4A;color:#fff;font-style:normal;font-size:12px;font-weight:800;border-radius:999px;min-width:20px;height:20px;line-height:20px;text-align:center;padding:0 5px}
   .notif{width:100%;display:flex;align-items:center;gap:12px;text-align:left;background:var(--card);border:2px solid var(--line);border-left:6px solid var(--nc);border-radius:14px;padding:14px;margin-bottom:10px;color:var(--tx)}
@@ -447,7 +450,7 @@
 /* ====== Conexión con tu hoja de Google (Apps Script) ======
    Si algún día cambias el enlace de Apps Script, cámbialo solo aquí. */
 var API_URL = 'https://script.google.com/macros/s/AKfycbxJx7SON8zk1Cg_Kz1qXxUC-HbdBosEfj27PFDOpbeavj2bDZT6XF52Gx-NRSSadoPF/exec';
-var VERSION = '4.58';
+var VERSION = '4.59';
 
 function llamarApi(accion, rec){
   var ctrl = ('AbortController' in window) ? new AbortController() : null;
@@ -655,7 +658,7 @@ function cargarDatos(cb, ligero){
         if(conSesion && S.firma){ sesionVencida(); return; }
         cb&&cb(); return;
       }
-      S.datos=d; guardar('datos',d); ultimaCompleta=Date.now(); guardar('ultCompleta',ultimaCompleta); aplicarPendientesALotes(); pintarEstado(); try{ revisarMensajes(); enviarLeidos(); }catch(e){} cb&&cb(); })
+      S.datos=d; guardar('datos',d); ultimaCompleta=Date.now(); guardar('ultCompleta',ultimaCompleta); aplicarPendientesALotes(); pintarEstado(); try{ revisarMensajes(); enviarLeidos(); }catch(e){} try{ revisarArea(); }catch(e){} cb&&cb(); })
     .withFailureHandler(function(err){
       enLinea=false; pintarEstado();
       if(!S.datos){ var m=String(err&&err.message||err); document.getElementById('app').innerHTML='<div class="card">'+(/SIN_RED/.test(m)&&!navigator.onLine?'<b>Abre la app una vez con internet</b> para que se descarguen los lotes. Después ya funciona sin señal.<br><br>Mientras tanto usa la <b>hoja de registro en papel</b>.':'<b style="color:var(--red)">No pude leer la hoja.</b><br><br>'+esc(m)+'<br><br><small>Mándale una foto de esto a Karlo.</small>')+'<br><br><button class="big b1" onclick="actualizar()">Reintentar</button></div>'; return; }
@@ -696,7 +699,8 @@ function enviarPendientes(){
     .registrar(rec);
 }
 setInterval(function(){ if(cola().length) enviarPendientes(); }, 30000);
-/* Datos al día: al volver a la app (si pasó más de 1 minuto) y cada 5 minutos con la app abierta.
+/* Datos al día (v4.59): con la app abierta pregunta cada 30 s si algo cambió (es una pregunta corta: solo
+   descarga todo cuando alguien registró algo) y al volver a la app si pasaron más de 15 s.
    Solo se vuelve a dibujar la pantalla si es el inicio o la lista de lotes, para no borrar lo que alguien está capturando. */
 var ultimaCarga=Date.now();
 function redibujarSiSeguro(){
@@ -710,8 +714,9 @@ function refrescarSolo(){
   ultimaCarga=Date.now();
   cargarDatos(redibujarSiSeguro, true);
 }
-document.addEventListener('visibilitychange', function(){ if(!document.hidden && Date.now()-ultimaCarga>60000) refrescarSolo(); });
-setInterval(function(){ if(Date.now()-ultimaCarga>=300000) refrescarSolo(); }, 60000);
+var REVISAR_CADA=30000;
+document.addEventListener('visibilitychange', function(){ if(!document.hidden && Date.now()-ultimaCarga>15000) refrescarSolo(); });
+setInterval(function(){ if(Date.now()-ultimaCarga>=REVISAR_CADA) refrescarSolo(); }, 10000);
 window.addEventListener('online',function(){ enLinea=true; pintarEstado(); enviarPendientes(); cargarDatos(); });
 window.addEventListener('offline',function(){ enLinea=false; pintarEstado(); });
 
@@ -909,7 +914,7 @@ function quienHtml(){
 
 /* Versión MÍNIMA de Code.gs con la que esta app funciona completa. Si el servidor es más viejo, se le avisa al encargado.
    (Solo se sube cuando la app de verdad necesita algo nuevo del servidor.) */
-var SERVIDOR_ESPERADO='4.40';
+var SERVIDOR_ESPERADO='4.41';
 function versionMenor(a,b){ a=String(a||'0').split('.'); b=String(b).split('.'); for(var i=0;i<Math.max(a.length,b.length);i++){ var x=Number(a[i]||0), y=Number(b[i]||0); if(x!==y) return x<y; } return false; }
 function servidorViejoHtml(){
   if(!esAdmin() || !S.datos || !versionMenor(S.datos.version, SERVIDOR_ESPERADO)) return '';
@@ -953,6 +958,7 @@ function menu(){
   var h;
   if(esEncargado()) h='<div class="hola"><h2 onclick="toggleMenuArea()" style="cursor:pointer">'+esc(S.nombre)+'</h2><button class="area" aria-expanded="'+!!S.menuArea+'" onclick="toggleMenuArea()">'+(S.verComo?'Viendo como':'Área')+'<b>'+esc(S.verComo||'Encargado')+ic('down',18,0,2.5)+'</b></button></div>'+menuAreaHtml()+verComoHtml();
   else h='<div class="hola"><h2>'+esc(S.nombre)+'</h2>'+(ar!=='Todas'?'<div class="area">Área<b>'+esc(ar)+'</b></div>':'')+'</div>';
+  try{ h+=areaNuevoHtml(); }catch(e){}
   if(S.papel) h+='<div class="warn"><b>Modo hoja de papel:</b> vas a poder poner la fecha y hora en que se hizo cada registro'+(esAdmin()?' y quién lo hizo':'')+'. <button class="link" onclick="S.papel=false;menu()">Salir de este modo</button></div>';
   h+=servidorViejoHtml();
   h+=preguntaSabado();
@@ -1933,9 +1939,76 @@ function confirmarScrap(k){
   elegir('ml',i); $('cant').value=x.cant;
   $('ml_sel').insertAdjacentHTML('afterend','<div class="warn" style="margin-top:8px">Scrap de "Por reparar": '+x.cant+' urna'+(x.cant===1?'':'s')+(x.pieza?' · '+esc(({Wakal:'Huacal'})[x.pieza]||x.pieza):'')+'</div>');
 }
+
+/* ---------- Avances de mi área (v4.59) ----------
+   Lo que registraron o mandaron mis compañeros de la misma área en las últimas 24 h, para que nadie
+   trabaje lo que otro ya adelantó. Sale: un aviso arriba (vibra) cuando llega algo nuevo, en la campana,
+   una tarjeta en el inicio y la pantalla "Lo que hizo tu área". Solo trabajadores con área (no el encargado,
+   salvo que esté en "Ver como"). */
+function pzNom(p){ return ({Wakal:'Huacal'})[p]||p; }
+function areaVisto(){ return Number(leer('areaVisto_'+S.nombre,0))||0; }
+function avancesArea(){
+  if(!S.datos || !S.datos.lotes || !S.nombre) return [];
+  var a=miArea(); if(!a || a==='Todas') return [];
+  var g={}, L=[];
+  recientes().forEach(function(x){
+    if(x.nombre===S.nombre || areaDeFase(x.pieza,x.fase)!==a) return;
+    var k=x.id+'|'+x.pieza+'|'+x.fase, e=g[k];
+    if(!e){ e=g[k]={id:x.id, folio:x.folio, pieza:x.pieza, fase:x.fase, cant:0, gente:[], t:x.t}; L.push(e); }
+    e.cant+=Number(x.cantidad)||0; if(e.gente.indexOf(x.nombre)<0) e.gente.push(x.nombre);
+  });
+  L.forEach(function(e){ e.quien=e.gente.join(' y '); });
+  return L.sort(function(x,y){ return y.t-x.t; });
+}
+function loteDeFolio(folio){ var L=S.datos.lotes||[]; for(var i=0;i<L.length;i++) if(L[i].folio===folio) return i; return -1; }
+function avanceTxt(x){ return (/^mandar/i.test(nomFase(x.fase))?'mandó ':'avanzó ')+x.cant+' '+pzNom(x.pieza)+(/^mandar/i.test(nomFase(x.fase))?' ('+nomFase(x.fase)+')':' a '+nomFase(x.fase)); }
+function avanceCard(x){
+  var i=loteDeFolio(x.folio), l=i>=0?S.datos.lotes[i]:null, va=l&&l.av?l.av[x.pieza]:'', nuevo=x.t>areaVisto();
+  return '<button class="lote'+(nuevo?' destacado':'')+'"'+(i>=0?' onclick="'+(verAvance()?'verLote':'detalle')+'('+i+')"':'')+'><div class="fila">'+(l?silTile(l.modelo,l.color,42):'')+'<b>'+esc(corto(x.folio))+'</b>'+(nuevo?'<span class="nuevo">NUEVO</span>':'')+ic('chev',18)+'</div>'+
+    '<span class="cant"><b>'+esc(x.quien)+'</b> '+esc(avanceTxt(x))+' · '+haceTxt(x.t)+'</span>'+
+    (va&&va!=='—'?'<span class="tag t-lleg">'+esc(pzNom(x.pieza))+' va en: '+esc(nomFase(va))+'</span>':'')+'</button>';
+}
+function areaNuevoHtml(){
+  var n=avancesArea().filter(function(x){ return x.t>areaVisto(); });
+  if(!n.length) return '';
+  return '<div class="card av-area"><b style="display:flex;align-items:center;gap:8px;font-size:19px">'+ic('users',24,0,2.5)+'Lo nuevo de tu área</b>'+n.slice(0,3).map(avanceCard).join('')+
+    '<button class="b2" style="width:100%;margin-top:6px" onclick="avancesAreaPant()">'+(n.length>3?'Ver los '+n.length:'Ver todo lo de hoy')+'</button></div>';
+}
+function avancesAreaPant(){
+  var L=avancesArea(), h='<button class="back" onclick="menu()">'+ic('back',18,0,3)+'Inicio</button><h2>Lo que hizo tu área</h2><p class="sub">Últimas 24 horas · '+esc(miArea())+'. Antes de trabajar un lote, revisa que nadie lo haya adelantado.</p>';
+  h+=L.length?L.map(avanceCard).join(''):'<div class="card">Nadie más de tu área ha registrado en las últimas 24 horas.</div>';
+  pantalla(h);
+  guardar('areaVisto_'+S.nombre, Date.now()); try{ pintarCampana(); }catch(e){}
+}
+/* Al llegar datos nuevos: si hay avances de mi área que no había visto, sale un aviso arriba */
+function revisarArea(){
+  var L=avancesArea(), ids=L.map(function(x){ return x.id+'|'+x.pieza+'|'+x.fase; }), av=leer('areaAvisados_'+S.nombre,null);
+  if(av===null){ guardar('areaAvisados_'+S.nombre,ids); if(!leer('areaVisto_'+S.nombre,0)) guardar('areaVisto_'+S.nombre,Date.now()); return; }
+  var nuevos=L.filter(function(x){ return av.indexOf(x.id+'|'+x.pieza+'|'+x.fase)<0; }); if(!nuevos.length) return;
+  guardar('areaAvisados_'+S.nombre,av.concat(nuevos.map(function(x){ return x.id+'|'+x.pieza+'|'+x.fase; })).slice(-300));
+  avisoArea(nuevos);
+}
+function avisoArea(nuevos){
+  var x=nuevos[0], i=loteDeFolio(x.folio), l=i>=0?S.datos.lotes[i]:null, viejo=$('avArea'); if(viejo) viejo.parentNode.removeChild(viejo);
+  var d=document.createElement('button'); d.id='avArea'; d.className='av-banner';
+  d.innerHTML=(l?silTile(l.modelo,l.color,44):ic('users',30))+'<span><b>'+esc(x.quien)+' '+esc(avanceTxt(x))+'</b><small>'+esc(corto(x.folio))+(nuevos.length>1?' · y '+(nuevos.length-1)+' más':'')+' · toca para ver</small></span>';
+  d.onclick=function(){ if(d.parentNode) d.parentNode.removeChild(d); if(!$('modal')) avancesAreaPant(); };
+  document.body.appendChild(d);
+  setTimeout(function(){ if(d.parentNode) d.parentNode.removeChild(d); }, 15000);
+  try{ navigator.vibrate && navigator.vibrate([200,100,200]); }catch(e){}
+  try{ if(document.querySelector('#app .hero')) menu(); else pintarCampana(); }catch(e){}
+  try{
+    if(puedeAvisar() && Notification.permission==='granted' && document.hidden){
+      var t='Tu área: '+x.quien, o={ body:avanceTxt(x)+' · '+corto(x.folio), tag:'area-'+x.id };
+      if(navigator.serviceWorker && navigator.serviceWorker.getRegistration) navigator.serviceWorker.getRegistration().then(function(r){ if(r) r.showNotification(t,o); else new Notification(t,o); });
+      else new Notification(t,o);
+    }
+  }catch(e){}
+}
 /* ---------- Notificaciones: la campana de arriba ---------- */
 function notifs(){
   var L=[]; if(!S.datos || !S.datos.lotes || !S.nombre) return L;
+  try{ var an=avancesArea().filter(function(x){ return x.t>areaVisto(); }); if(an.length) L.push({c:'#BA7517', ic:'users', t:an.length+(an.length===1?' avance nuevo':' avances nuevos')+' de tu área', s:an[0].quien+': '+an[0].cant+' '+pzNom(an[0].pieza)+' · '+nomFase(an[0].fase), a:'avancesAreaPant()'}); }catch(e){}
   var ms=msgsMios(); if(ms.length) L.push({c:'#185FA5', ic:'megafono', t:ms.length===1?'Mensaje de '+ms[0].de:ms.length+' mensajes nuevos', s:ms[0].texto, a:'menu()'});
   try{ var ll=llegadas(miArea()).filter(function(x){ return x.conf>0; }); if(ll.length) L.push({c:'#BA7517', ic:'entra', t:'Te mandaron '+ll.reduce(function(a,x){ return a+x.conf; },0)+' piezas', s:'Confírmalas en Inicio', a:'menu()'}); }catch(e){}
   try{ if(porTiHtml()) L.push({c:'#534AB7', ic:'user', t:'Registros con tu nombre', s:'Revisa si estás de acuerdo con tu parte', a:'menu()'}); }catch(e){}
