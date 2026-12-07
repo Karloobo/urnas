@@ -470,7 +470,7 @@
 /* ====== Conexión con tu hoja de Google (Apps Script) ======
    Si algún día cambias el enlace de Apps Script, cámbialo solo aquí. */
 var API_URL = 'https://script.google.com/macros/s/AKfycbxJx7SON8zk1Cg_Kz1qXxUC-HbdBosEfj27PFDOpbeavj2bDZT6XF52Gx-NRSSadoPF/exec';
-var VERSION = '4.68';
+var VERSION = '4.69';
 
 function llamarApi(accion, rec){
   var ctrl = ('AbortController' in window) ? new AbortController() : null;
@@ -1797,7 +1797,19 @@ function txtDetalle(rd){ return corto(rd.folio)+' · Con detalles: '+(rd.reparar
 function listasEmpacar(l){
   if(!l || l.adelanto || !S.datos.hechas) return 0;
   var b=fasesBase(l,'Wakal'); if(!b.length) return 0;
-  return Math.max(0, Math.min(l.cantidad, hecho(l,'Wakal',b[b.length-1])) - Math.min(l.empacadas||0, l.cantidad));
+  return Math.max(0, Math.min(l.cantidad, hecho(l,'Wakal',b[b.length-1]), acabadasPintura(l)) - Math.min(l.empacadas||0, l.cantidad));
+}
+/* v4.69: solo cuentan como listas para empacar las urnas a las que Pintura ya les registró "Acabado final":
+   el huacal siempre, y la tapa, el centro y el techo si ese lote ya tiene avances registrados de esa pieza.
+   Si el modelo no tiene fase "Acabado final", no se limita. */
+function acabadasPintura(l){
+  var h=(S.datos.hechas||{})[l.folio]||{}, min=Infinity;
+  PIEZAS.forEach(function(p){
+    if(p[0]!=='Wakal' && !h[p[0]]) return;
+    var f=fasesBase(l,p[0]).filter(function(x){ return /acabado final/i.test(nomFase(x)); })[0];
+    if(f) min=Math.min(min, hecho(l,p[0],f));
+  });
+  return min;
 }
 /* El renglón del pedido al que pertenece el lote (mismo pedido, modelo y color) */
 function renglonDe(l){
