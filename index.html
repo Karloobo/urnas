@@ -382,7 +382,7 @@
   .av-tab{position:fixed;top:140px;z-index:60;display:flex;flex-direction:column;align-items:center;gap:2px;background:#BA7517;color:#fff;border:0;padding:12px 8px;box-shadow:0 4px 14px rgba(0,0,0,.3);animation:asoma 6s ease-in-out infinite}
   .av-tab b{font-size:16px}
   .movs-alm,.ent-ses{margin-top:14px} .movs-tit{display:flex;align-items:center;gap:6px;font-size:17px;margin-bottom:6px}
-  .mov-fila{display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid var(--line)}
+  .mov-fila{display:flex;align-items:center;gap:14px;padding:12px 0;border-top:1px solid var(--line)}
   .mov-cant{flex:none;min-width:70px;text-align:center;font-size:20px;font-weight:800;border-radius:10px;padding:4px 6px}
   .mov-cant small{display:block;font-size:12px;font-weight:600}
   .mov-s .mov-cant{background:var(--chip);color:var(--red)} .mov-e .mov-cant{background:var(--okbg);color:var(--ok)}
@@ -470,7 +470,7 @@
 /* ====== Conexión con tu hoja de Google (Apps Script) ======
    Si algún día cambias el enlace de Apps Script, cámbialo solo aquí. */
 var API_URL = 'https://script.google.com/macros/s/AKfycbxJx7SON8zk1Cg_Kz1qXxUC-HbdBosEfj27PFDOpbeavj2bDZT6XF52Gx-NRSSadoPF/exec';
-var VERSION = '4.67';
+var VERSION = '4.68';
 
 function llamarApi(accion, rec){
   var ctrl = ('AbortController' in window) ? new AbortController() : null;
@@ -947,7 +947,7 @@ function quienHtml(){
 
 /* Versión MÍNIMA de Code.gs con la que esta app funciona completa. Si el servidor es más viejo, se le avisa al encargado.
    (Solo se sube cuando la app de verdad necesita algo nuevo del servidor.) */
-var SERVIDOR_ESPERADO = '4.45';
+var SERVIDOR_ESPERADO = '4.46';
 function versionMenor(a,b){ a=String(a||'0').split('.'); b=String(b).split('.'); for(var i=0;i<Math.max(a.length,b.length);i++){ var x=Number(a[i]||0), y=Number(b[i]||0); if(x!==y) return x<y; } return false; }
 function servidorViejoHtml(){
   if(!esAdmin() || !S.datos || !versionMenor(S.datos.version, SERVIDOR_ESPERADO)) return '';
@@ -3255,13 +3255,16 @@ function almacen(area,mov){
   if(mov) S.almMov=mov;
   if(S.almMov==='Entrada') return entrada(area);
   S.area=area||S.area||'Pintura'; areaAlmOk();
-  var items=articulos().map(function(x,i){ return {val:i, titulo:x.nombre, sub:'Quedan '+x.existencia+' '+x.unidad, extra:x.codigo, nivel:NIVEL[x.estado], queda:x.existencia+' '+x.unidad}; });
+  var T=S.datos.tornillos, sinTorn=!esAdmin() && S.area==='Ferretería' && T && T.codigo;
+  var items=articulos().map(function(x,i){ return {val:i, titulo:x.nombre, sub:'Quedan '+x.existencia+' '+x.unidad, extra:x.codigo, nivel:NIVEL[x.estado], queda:x.existencia+' '+x.unidad}; })
+    .filter(function(it){ return !(sinTorn && articulos()[it.val].codigo===T.codigo); }); /* v4.68: los tornillos se descuentan solos al armar */
   var h='<button class="back" onclick="menu()">'+ic('back',18,0,3)+'Inicio</button><h2>'+tituloAlm()+'</h2>'+segMovAlm();
   if(areasAlm().length>1){ h+='<label>¿De qué almacén?</label><div class="seg">';
     areasAlm().forEach(function(a){ h+='<button class="'+(S.area===a?'on':'')+'" onclick="almacen(\''+a+'\')">'+icAlm(a)+a+'</button>'; });
     h+='</div>'; }
   h+='<label>¿Qué material?</label>'+buscador('art',phAlm(),items)+
      '<div class="sub" style="margin-top:6px">'+dot('verde')+' hay suficiente · '+dot('amarillo')+' ya casi se acaba · '+dot('rojo')+' queda poco</div>'+
+     (sinTorn?'<div class="sub" style="margin-top:6px">Los tornillos no se sacan aquí: se descuentan solos al registrar Armado.</div>':'')+
      '<label>¿Cuánto tomaste?</label>'+stepper('cant',0,false,true)+
      '<label>¿Para qué? (opcional)</label><input type="text" id="uso" maxlength="120" placeholder="Ej. pedido OC1655, casitas chocolate">';
   if(S.papel) h+=quienHtml()+'<label>Fecha y hora (de la hoja de papel)</label><input type="datetime-local" id="fh" value="'+ahoraLocal()+'">';

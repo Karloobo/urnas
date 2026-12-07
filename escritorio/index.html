@@ -172,6 +172,17 @@
   .leyenda{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px;color:var(--mu)} .leyenda .cd{display:inline-block;width:16px;height:16px;border-radius:4px}
   @media (max-width:1100px){ .ini{grid-template-columns:1fr} .lado{position:static} .sem{grid-template-columns:1fr} .kpis{grid-template-columns:repeat(2,1fr)} }
   @media print{ header.top,.secbar .volver,.filtros,.pie{display:none} body{background:#fff} }
+  /* 3.3: movimientos del almacén y más aire entre cuadros */
+  .movGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:22px}
+  .movCard{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--line);border-radius:16px;padding:16px 18px}
+  .movCab{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:6px} .movCab>b{font-size:17px} .movCab span{color:var(--mu);white-space:nowrap}
+  .movFila{display:flex;align-items:center;gap:14px;padding:11px 0;border-top:1px solid var(--line)}
+  .movCant{flex:none;min-width:64px;text-align:center;font-size:19px;font-weight:800;border-radius:10px;padding:5px 6px}
+  .movS{background:#FCEBEB;color:#A32D2D} .movE{background:#E1F5EE;color:#0F6E56}
+  @media (prefers-color-scheme: dark){ .movS{background:#4a1b1b;color:#F7C1C1} .movE{background:#0f3a2e;color:#9FE1CB} }
+  .movTxt b{display:block;font-size:15px} .movTxt small{font-size:13.5px;color:var(--mu)}
+  .cuadros{gap:22px} .kpis{gap:20px;margin-bottom:14px} .tiles{gap:20px;margin-bottom:24px} .grid2{gap:24px;margin-bottom:24px}
+  .card{margin-bottom:24px} .grp{margin-top:26px!important}
   /* 3.2: Google Sheets */
   .abrirSh{display:inline-flex;align-items:center;gap:6px;margin-left:6px;font-weight:700;background:var(--card);color:var(--tx);border:2px solid var(--gc)}
   .shGrande{display:flex;align-items:center;gap:16px;width:100%;max-width:720px;text-align:left;padding:18px 22px;border-radius:18px;border:0;background:#E1F5EE;color:#085041;margin-bottom:8px}
@@ -211,7 +222,7 @@
 /* ====== Panel de escritorio (solo el encargado) ======
    Usa el mismo servidor de Apps Script que la app del celular. Parte 1: ver y gráficas. */
 var API_URL = 'https://script.google.com/macros/s/AKfycbxJx7SON8zk1Cg_Kz1qXxUC-HbdBosEfj27PFDOpbeavj2bDZT6XF52Gx-NRSSadoPF/exec';
-var VERSION_ESC = '3.2';
+var VERSION_ESC = '3.3';
 /* Siluetas de los modelos: build_pwa.py pega aquí las mismas funciones de la app del celular */
 var COLOR_URNA={ sin:'#CDB28A', chocolate:'#2B2522', blanco:'#F6F5F1', blanca:'#F6F5F1', rosa:'#E5679A', celeste:'#6E9FE3', vintage:'#B3AE93',
   ocre:'#C98A3C', cherry:'#6E2B2B', nogal:'#8A6440', gris:'#6F6B69', arena:'#D3C7B9' };
@@ -942,11 +953,33 @@ function listaInvEditable(area, destino){
     el.innerHTML='<div class="acciones" style="margin:0 0 10px">'+botonNuevo('Artículo nuevo en '+area,'fichaInv(0,\''+id+'\')')+'</div>'+listaEsc('invEd',id,area+' (toca un artículo para cambiarlo)',cols,{});
     if(kE>=0) TABLAS.invEd.filas.sort(function(a,b){ var x=orden[a._f.v[kE]], y=orden[b._f.v[kE]]; return (x==null?3:x)-(y==null?3:y); });
     TABLAS.invEd.opc.abrir=function(n){ fichaInv(n,id); }; pintarTabla('invEd');
+    el.insertAdjacentHTML('beforeend', movsAreaHtml(area));
   },function(e){ var el=$(destino); if(el) el.innerHTML='<div class="err">'+esc(e.message)+'</div>'; });
+}
+/* v4.68: últimos 5 movimientos de cada material (vienen del servidor 4.45 en datos.almacen[area][].ult) */
+function artDeCodigo(area,cod){ return ((E.datos.almacen||{})[area]||[]).filter(function(x){ return x.codigo===String(cod); })[0]||null; }
+function cuandoMov(t){
+  var d=new Date(t), d0=new Date(d); d0.setHours(0,0,0,0); var h0=new Date(); h0.setHours(0,0,0,0);
+  var dias=Math.round((h0-d0)/864e5), dia=dias===0?'Hoy':dias===1?'Ayer':d.toLocaleDateString('es-MX',{weekday:'short',day:'numeric',month:'short'});
+  return dia+' · '+d.toLocaleTimeString('es-MX',{hour:'numeric',minute:'2-digit'});
+}
+function movsArtHtml(x){
+  var L=(x.ult||[]).slice(0,5), col={'CRÍTICO':'var(--rojo)','POR AGOTARSE':'#EF9F27','ESTABLE':'#1D9E75'}[x.estado]||'var(--line)';
+  return '<div class="movCard" style="border-top-color:'+col+'"><div class="movCab"><b>'+esc(x.nombre)+'</b><span>Hay <b>'+esc(String(x.existencia))+'</b> '+esc(x.unidad)+'</span></div>'+
+    (L.length?L.map(function(m){ return '<div class="movFila"><span class="movCant '+(m.e?'movE':'movS')+'">'+(m.e?'+':'−')+esc(String(m.c))+'</span><span class="movTxt"><b>'+esc(m.q||'—')+' '+(m.e?'metió':'tomó')+'</b><small>'+esc(cuandoMov(m.t))+(m.u?' · '+esc(m.u):'')+'</small></span></div>'; }).join('')
+      :'<p class="sub" style="margin:10px 0 0">Todavía no hay movimientos.</p>')+'</div>';
+}
+function movsAreaHtml(area){
+  var A=((E.datos.almacen||{})[area]||[]); if(!A.length) return '';
+  if(!A.some(function(x){ return x.ult; })) return '<div class="consejo" style="margin-top:20px">Para ver los últimos movimientos de cada material hay que pegar el Code.gs nuevo (4.45 o más).</div>';
+  var orden={'CRÍTICO':0,'POR AGOTARSE':1,'ESTABLE':2};
+  var L=A.slice().sort(function(a,b){ var x=orden[a.estado], y=orden[b.estado]; return (x==null?3:x)-(y==null?3:y) || ((b.ult[0]||{}).t||0)-((a.ult[0]||{}).t||0); });
+  return '<h3 style="margin:28px 0 6px">Últimos movimientos de '+esc(area)+'</h3><p class="sub" style="margin-bottom:14px">Los 5 más recientes de cada material: quién, cuánto, día y hora.</p><div class="movGrid">'+L.map(movsArtHtml).join('')+'</div>';
 }
 function fichaInv(n, id){
   abrirFicha(id,n,{nuevoTit:'Artículo nuevo', ancho:840, titulo:function(f){ return f.v[0]+' · '+f.v[1]; },
     antes:function(){ return '<p class="sub">Las entradas y salidas no se escriben aquí: llegan solas de la app. Aquí van los datos del artículo, el mínimo, la alerta y la existencia inicial.</p>'; },
+    despues:function(f){ var x=f&&artDeCodigo(E.almArea,f.v[0]); return x?'<div style="margin-top:18px">'+movsArtHtml(x)+'</div>':''; },
     refrescar:function(){ listaInvEditable(E.almArea,'invEd_env'); }}); }
 
 /* ---------- REGISTROS: corregir y anular ---------- */
