@@ -381,7 +381,15 @@
   .av-banner .av-txt{flex:1;min-width:0}
   .av-tab{position:fixed;top:140px;z-index:60;display:flex;flex-direction:column;align-items:center;gap:2px;background:#BA7517;color:#fff;border:0;padding:12px 8px;box-shadow:0 4px 14px rgba(0,0,0,.3);animation:asoma 6s ease-in-out infinite}
   .av-tab b{font-size:16px}
-  .dz{position:relative}
+  .movs-alm,.ent-ses{margin-top:14px} .movs-tit{display:flex;align-items:center;gap:6px;font-size:17px;margin-bottom:6px}
+  .mov-fila{display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid var(--line)}
+  .mov-cant{flex:none;min-width:70px;text-align:center;font-size:20px;font-weight:800;border-radius:10px;padding:4px 6px}
+  .mov-cant small{display:block;font-size:12px;font-weight:600}
+  .mov-s .mov-cant{background:var(--chip);color:var(--red)} .mov-e .mov-cant{background:var(--okbg);color:var(--ok)}
+  .mov-txt b{display:block;font-size:16px} .mov-txt small{font-size:14px;color:var(--mu)}
+  .ent-ses{border:2px solid var(--ok)} .ent-it{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px solid var(--line);font-size:15px}
+  .he-n{flex:none;width:58px;text-align:center} .he-enc{font-size:13px;color:var(--mu);font-weight:700} span.mov-e{color:var(--ok)}
+  .dz{position:relative;touch-action:pan-y} .av-banner{touch-action:pan-y}
   .dz-esc{position:absolute;top:-10px;z-index:2;width:30px;height:30px;min-height:0;padding:0;border-radius:50%;border:2px solid var(--card);background:var(--mu);color:#fff;display:flex;align-items:center;justify-content:center;opacity:.85}
   .dz-izq{left:-8px} .dz-der{right:-8px}
   .dz-tab{top:auto;bottom:150px;background:#185FA5}
@@ -462,7 +470,7 @@
 /* ====== Conexión con tu hoja de Google (Apps Script) ======
    Si algún día cambias el enlace de Apps Script, cámbialo solo aquí. */
 var API_URL = 'https://script.google.com/macros/s/AKfycbxJx7SON8zk1Cg_Kz1qXxUC-HbdBosEfj27PFDOpbeavj2bDZT6XF52Gx-NRSSadoPF/exec';
-var VERSION = '4.66';
+var VERSION = '4.67';
 
 function llamarApi(accion, rec){
   var ctrl = ('AbortController' in window) ? new AbortController() : null;
@@ -495,6 +503,7 @@ Runner.prototype.produccion=function(rec){ this._go('produccion',rec); };
 Runner.prototype.panel=function(rec){ this._go('panel',rec); };
 Runner.prototype.resolver=function(rec){ this._go('resolver',rec); };
 Runner.prototype.entrega=function(rec){ this._go('entrega',rec); };
+Runner.prototype.entradaPdf=function(rec){ this._go('entradaPdf',rec); };
 Runner.prototype.registros=function(rec){ this._go('registros',rec); };
 Runner.prototype.leido=function(rec){ this._go('leido',rec); };
 var google={script:{}};
@@ -938,7 +947,7 @@ function quienHtml(){
 
 /* Versión MÍNIMA de Code.gs con la que esta app funciona completa. Si el servidor es más viejo, se le avisa al encargado.
    (Solo se sube cuando la app de verdad necesita algo nuevo del servidor.) */
-var SERVIDOR_ESPERADO = '4.44';
+var SERVIDOR_ESPERADO = '4.45';
 function versionMenor(a,b){ a=String(a||'0').split('.'); b=String(b).split('.'); for(var i=0;i<Math.max(a.length,b.length);i++){ var x=Number(a[i]||0), y=Number(b[i]||0); if(x!==y) return x<y; } return false; }
 function servidorViejoHtml(){
   if(!esAdmin() || !S.datos || !versionMenor(S.datos.version, SERVIDOR_ESPERADO)) return '';
@@ -986,8 +995,7 @@ function desliza(k, html){
   if(!html) return '';
   var f=firmaDz(html), g=dzGuardadas(), o=g.k[k];
   if(o && o.f===f){ S.dzOcultas[o.lado]=(S.dzOcultas[o.lado]||0)+1; return ''; }
-  return '<div class="dz" id="dz_'+k+'" data-k="'+k+'" data-f="'+esc(f)+'"><button class="dz-esc dz-izq" aria-label="Esconder a la izquierda" onclick="esconderDz(this.parentNode.getAttribute(&quot;data-k&quot;),&quot;izq&quot;)">'+ic('back',18,0,3)+'</button>'+
-    '<button class="dz-esc dz-der" aria-label="Esconder a la derecha" onclick="esconderDz(this.parentNode.getAttribute(&quot;data-k&quot;),&quot;der&quot;)">'+ic('chev',18,0,3)+'</button>'+html+'</div>';
+  return '<div class="dz" id="dz_'+k+'" data-k="'+k+'" data-f="'+esc(f)+'">'+html+'</div>';
 }
 function esconderDz(k, lado){
   var d=$('dz_'+k); if(!d) return;
@@ -2072,8 +2080,7 @@ function avisoArea(nuevos){
   var tab=$('avTab'); if(tab && tab.parentNode) tab.parentNode.removeChild(tab);
   S.avPend=(S.avPend||0)+nuevos.length;
   var d=document.createElement('button'); d.id='avArea'; d.className='av-banner';
-  d.innerHTML='<span class="av-esc" data-lado="izq" aria-label="Esconder a la izquierda">'+ic('back',22,0,3)+'</span>'+(l?silTile(l.modelo,l.color,44):ic('users',30))+'<span class="av-txt"><b>'+esc(x.quien)+' '+esc(avanceTxt(x))+'</b><small>'+esc(corto(x.folio))+(S.avPend>1?' · y '+(S.avPend-1)+' más':'')+' · toca para ver o desliza para guardar</small></span>'+
-    '<span class="av-esc" data-lado="der" aria-label="Esconder a la derecha">'+ic('chev',22,0,3)+'</span>';
+  d.innerHTML=(l?silTile(l.modelo,l.color,44):ic('users',30))+'<span class="av-txt"><b>'+esc(x.quien)+' '+esc(avanceTxt(x))+'</b><small>'+esc(corto(x.folio))+(S.avPend>1?' · y '+(S.avPend-1)+' más':'')+' · toca para ver o desliza a un lado para guardar</small></span>';
   var x0=null, dx=0, movio=false;
   d.onclick=function(e){
     if(movio){ movio=false; return; }
@@ -3258,9 +3265,33 @@ function almacen(area,mov){
      '<label>¿Cuánto tomaste?</label>'+stepper('cant',0,false,true)+
      '<label>¿Para qué? (opcional)</label><input type="text" id="uso" maxlength="120" placeholder="Ej. pedido OC1655, casitas chocolate">';
   if(S.papel) h+=quienHtml()+'<label>Fecha y hora (de la hoja de papel)</label><input type="datetime-local" id="fh" value="'+ahoraLocal()+'">';
+  h+='<div id="almMovs"></div>';
   h+='<div class="fijo"><div id="err" class="err"></div><div class="btnrow"><button class="b3" onclick="guardarAlmacen()">'+ic('check',24,0,3)+'Registrar</button></div></div>';
-  pantalla(h);
+  pantalla(h); conMovsAlm();
 }
+/* v4.66: al elegir un material, el encargado ve abajo sus últimos 5 movimientos (quién, cuánto, día y hora) */
+function conMovsAlm(){
+  var P=S.pick&&S.pick.art; if(!P || !esAdmin()) return;
+  P.alElegir=function(it){ var x=articulos()[it.val], el=$('almMovs'); if(el && x) el.innerHTML=movsAlmHtml(x); };
+  P.alCambiar=function(){ var el=$('almMovs'); if(el) el.innerHTML=''; };
+}
+function fechaHoraMov(t){
+  var d=new Date(t), hoy=hoy0 ? hoy0() : new Date(new Date().setHours(0,0,0,0)), d0=new Date(d); d0.setHours(0,0,0,0);
+  var dias=Math.round((hoy-d0)/864e5), dia=dias===0?'Hoy':dias===1?'Ayer':['dom','lun','mar','mié','jue','vie','sáb'][d.getDay()]+' '+d.getDate()+' '+['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'][d.getMonth()];
+  var h=d.getHours(), m=('0'+d.getMinutes()).slice(-2);
+  return dia+' · '+((h%12)||12)+':'+m+' '+(h<12?'a. m.':'p. m.');
+}
+function movsAlmHtml(x){
+  var L=(x.ult||[]).slice(0,5);
+  var h='<div class="card movs-alm"><b class="movs-tit">'+ic('clock',20)+' Últimos movimientos</b>';
+  if(!L.length) return h+'<p class="sub">Todavía no hay movimientos de este material.</p></div>';
+  L.forEach(function(m){
+    h+='<div class="mov-fila '+(m.e?'mov-e':'mov-s')+'"><span class="mov-cant">'+(m.e?'+':'−')+esc(String(m.c))+'<small>'+esc(x.unidad)+'</small></span>'+
+       '<span class="mov-txt"><b>'+esc(m.q||'—')+' '+(m.e?'metió':'tomó')+'</b><small>'+esc(fechaHoraMov(m.t))+(m.u?' · '+esc(m.u):'')+'</small></span></div>';
+  });
+  return h+'</div>';
+}
+function anotarMovLocal(x,cant,entra,uso){ x.ult=[{t:Date.now(), q:S.nombre, c:cant, e:!!entra, u:uso||''}].concat(x.ult||[]).slice(0,5); }
 function guardarAlmacen(){
   var sel=elegido('art'), x=sel?articulos()[sel.val]:null, cant=parseFloat($('cant').value)||0;
   if(!x){ $('err').textContent='Elige el material que tomaste.'; return; }
@@ -3268,7 +3299,7 @@ function guardarAlmacen(){
   var uso=$('uso').value.trim();
   preguntar([['Material',x.nombre],['Cuánto tomaste',cant+' '+x.unidad]].concat(uso?[['Para qué',uso]]:[]),
     [cant>x.existencia ? 'En el sistema solo quedan '+x.existencia+' '+x.unidad+'.' : ''], function(){
-    x.existencia=Math.round((x.existencia-cant)*100)/100;
+    x.existencia=Math.round((x.existencia-cant)*100)/100; anotarMovLocal(x,cant,false,uso);
     if(x.min!=null && x.alerta!=null) x.estado = x.existencia<=x.min ? 'CRÍTICO' : (x.existencia<=x.alerta ? 'POR AGOTARSE' : 'ESTABLE');
     guardar('datos',S.datos);
     encolar({ id:uid(), tipo:'almacen', nombre:S.nombre, ts:fechaRegistro(), area:S.area, articulo:x.op, cantidad:cant, uso:uso }, x.nombre+' · '+cant+' '+x.unidad, 'almacen');
@@ -3330,7 +3361,8 @@ function confirmar(enviado,resumen){
   else if(S.ultimo==='empacado'){ h+='<button class="big b1" onclick="empacado()">Registrar otro empacado</button>'; }
   else if(S.ultimo==='reparacion' || S.ultimo==='detalle'){ var iR=-1; S.datos.lotes.forEach(function(l,i){ if(l.folio===S.repLote) iR=i; }); h+=(iR>=0&&S.ultimo==='reparacion'?'<button class="big b1" onclick="empacarLote('+iR+',\'menu\')">'+ic('pkg')+'Empacar ahora</button>':'')+'<button class="big b2" onclick="reparaciones()">Ver por reparar</button>'; }
   else if(S.ultimo==='almacen'){ h+='<button class="big b1" onclick="almacen(null,\'Salida\')">Tomé otro material</button>'; }
-  else if(S.ultimo==='entrada'){ h+='<button class="big b1" onclick="entrada()">Registrar otra entrada</button>'+(S.desdeEnc?'<button class="big b2" onclick="vistaEncargado()">'+ic('key')+'Vista de encargado</button>':''); }
+  else if(S.ultimo==='entrada'){ h+='<button class="big b1" onclick="entrada()">'+ic('entra')+'Registrar otra entrada</button><button class="big b3" onclick="terminarEntrada()">'+ic('check',24,0,3)+'Ya es todo: hacer la hoja</button>'+(S.desdeEnc?'<button class="big b2" onclick="salirEntrada(\'enc\')">'+ic('key')+'Vista de encargado</button>':'');
+    h+='<button class="big b2" onclick="salirEntrada(\'regs\')">'+ic('registros')+'Ver mis registros de hoy</button><button class="big b2" onclick="salirEntrada(\'menu\')">Inicio</button>'; pantalla(h); return; }
   else if(S.ultimo==='adelanto'){ if(enviado) cargarDatos(function(){}); h+='<button class="big b1" onclick="cargarDatos(adelantadas)">'+ic('box')+'Ver piezas adelantadas</button><button class="big b2" onclick="lotes()">Ir a Lotes</button>'; }
   else if(S.ultimo==='adelantada'){ h+='<button class="big b1" onclick="altaAdel()">Guardar otras piezas</button><button class="big b2" onclick="adelantadas()">'+ic('estante')+'Ver inventario de piezas</button>'; }
   else if(S.ultimo==='terminado'){ h+='<button class="big b1" onclick="terminados()">Otro movimiento de terminados</button>'; }
@@ -3549,23 +3581,121 @@ function entrada(area){
   if(!esAdmin()){ S.almMov='Salida'; return almacen(null,'Salida'); }
   areaAlmOk();
   var items=articulos().map(function(x,i){ return {val:i, titulo:x.nombre, sub:'Hay '+x.existencia+' '+x.unidad, extra:x.codigo, nivel:NIVEL[x.estado], queda:x.existencia+' '+x.unidad}; });
-  var h='<button class="back" onclick="'+(S.desdeEnc?'vistaEncargado()':'menu()')+'">'+ic('back',18,0,3)+''+(S.desdeEnc?'Vista de encargado':'Inicio')+'</button><h2>Almacén</h2>'+segMovAlm()+'<p class="sub">Entrada al almacén (solo encargado)</p><label>¿De qué almacén?</label><div class="seg">';
+  var h='<button class="back" onclick="salirEntrada(\''+(S.desdeEnc?'enc':'menu')+'\')">'+ic('back',18,0,3)+''+(S.desdeEnc?'Vista de encargado':'Inicio')+'</button><h2>Almacén</h2>'+segMovAlm().replace('onclick="almacen(null,\'Salida\')"','onclick="salirEntrada(\'salida\')"')+'<p class="sub">Entrada al almacén (solo encargado)</p>'+entSesHtml()+'<label>¿De qué almacén?</label><div class="seg">';
   areasAlm().forEach(function(a){ h+='<button class="'+(S.area===a?'on':'')+'" onclick="entrada(\''+a+'\')">'+icAlm(a)+a+'</button>'; });
   h+='</div><label>¿Qué material llegó?</label>'+buscador('art',phAlm(),items)+
      '<label>¿Cuánto llegó?</label>'+stepper('cant',0,false,true)+
      '<label>Proveedor / factura (opcional)</label><input type="text" id="prov" maxlength="120" placeholder="Ej. Comex F-1234">';
+  h+='<div id="almMovs"></div>'+hojasEntPasadasHtml();
   h+='<div class="fijo"><div id="err" class="err"></div><div class="btnrow"><button class="b3" onclick="guardarEntrada()">'+ic('check',24,0,3)+'Registrar entrada</button></div></div>';
-  pantalla(h);
+  pantalla(h); conMovsAlm();
+}
+/* ---------- v4.66: entrada de material en curso (se puede pausar) y su hoja en PDF ----------
+   Cada material que entra se anota en la "entrada en curso" (urnas_entSes) con lo que había, lo que llegó y cómo quedó.
+   Al salir pregunta "¿Ya es todo?": si falta algo, queda en pausa hasta que vuelvas a Entradas; si ya es todo,
+   se cierra y se hace la hoja (PDF, fecha = día en que se ingresó). Las hojas se pueden volver a sacar hasta 5 días después. */
+var DIAS_HOJA_ENT=5;
+function entSes(){ var s=leer('entSes',null); return s&&s.items&&s.items.length?s:null; }
+function ymdDe(t){ return ymd(new Date(t)); }
+function diasDesde(t){ var a=new Date(t); a.setHours(0,0,0,0); var b=new Date(); b.setHours(0,0,0,0); return Math.round((b-a)/864e5); }
+function hojasEnt(){ return (leer('entHojas',[])||[]).filter(function(x){ return diasDesde(x.items[0].t)<=DIAS_HOJA_ENT; }); }
+function revisarEntVieja(){
+  var s=entSes(); if(s && diasDesde(s.items[0].t)>DIAS_HOJA_ENT){ guardar('entSes',null); return true; } return false;
+}
+function entSesHtml(){
+  var vieja=revisarEntVieja(), s=entSes();
+  if(vieja) return '<div class="warn">La entrada que estaba en pausa tenía más de '+DIAS_HOJA_ENT+' días y se cerró. Lo que registraste sí quedó guardado.</div>';
+  if(!s) return '';
+  var lim=new Date(s.items[0].t); lim.setDate(lim.getDate()+DIAS_HOJA_ENT);
+  return '<div class="card ent-ses"><b class="movs-tit">'+ic('entra',22)+(s.pausada?' Entrada en pausa':' Entrada en curso')+' · '+s.items.length+' material'+(s.items.length===1?'':'es')+'</b>'+
+    '<p class="sub">'+(s.pausada?'Empezó '+esc(fechaHoraMov(s.items[0].t))+'. Agrega lo que faltaba; puedes seguir hasta el '+lim.getDate()+'/'+(lim.getMonth()+1)+'.':'Sigue agregando lo que llegó. Al terminar toca "Ya es todo".')+'</p>'+
+    s.items.slice(-6).map(function(f){ return '<div class="ent-it"><span>'+esc(f.nombre)+'</span><b>+'+f.cant+' '+esc(f.unidad)+'</b></div>'; }).join('')+
+    (s.items.length>6?'<div class="sub">…y '+(s.items.length-6)+' más</div>':'')+
+    '<div class="btnrow"><button class="b3" onclick="terminarEntrada()">'+ic('check',22,0,3)+'Ya es todo: hacer la hoja</button></div></div>';
+}
+function anotarEntSes(x,antes,cant,prov,id){
+  var s=entSes()||{inicio:Date.now(), items:[]}; s.pausada=false;
+  s.items.push({t:Date.now(), area:S.area, codigo:x.codigo, nombre:x.nombre, unidad:x.unidad, antes:antes, cant:cant, despues:x.existencia, prov:prov, id:id});
+  guardar('entSes',s);
+}
+/* al salir de Entradas: si hay algo en curso pregunta si ya es todo */
+function salirEntrada(dest){
+  var ir=function(){ if(dest==='enc') vistaEncargado(); else if(dest==='salida') almacen(null,'Salida'); else if(dest==='regs') misRegistros(); else { S.desdeEnc=false; menu(); } };
+  var s=entSes(); if(!s) return ir();
+  var d=document.createElement('div'); d.className='modal'; d.id='modal';
+  d.innerHTML='<div class="caja"><h3>¿Ya es todo lo que llegó?</h3><p class="sub">Llevas '+s.items.length+' material'+(s.items.length===1?'':'es')+' en esta entrada.</p>'+
+    '<button class="big b3" id="mTodo">'+ic('check',24,0,3)+'<span>Ya es todo<small>Cerrar la entrada y hacer la hoja PDF</small></span></button>'+
+    '<button class="big b2" id="mFalta">'+ic('clock',24)+'<span>Falta algo por ingresar<small>Se queda en pausa hasta que vuelvas</small></span></button>'+
+    '<div class="btnrow"><button class="b2" id="mNo">Seguir aquí</button></div></div>';
+  document.body.appendChild(d); prepModal(d);
+  var fuera=function(){ if(d.parentNode) d.parentNode.removeChild(d); };
+  $('mNo').onclick=fuera;
+  $('mTodo').onclick=function(){ fuera(); terminarEntrada(); };
+  $('mFalta').onclick=function(){ fuera(); var x=entSes(); if(x){ x.pausada=true; guardar('entSes',x); } ir(); };
+}
+function terminarEntrada(){
+  var s=entSes(); if(!s) return entrada();
+  var hoja={id:'H'+s.items[0].t, items:s.items, cerrada:Date.now()};
+  var L=(leer('entHojas',[])||[]).filter(function(x){ return x.id!==hoja.id && diasDesde(x.items[0].t)<=DIAS_HOJA_ENT; }); L.unshift(hoja);
+  guardar('entHojas',L.slice(0,30)); guardar('entSes',null);
+  verHojaEntrada(hoja.id);
+}
+function hojasEntPasadasHtml(){
+  var L=hojasEnt(); if(!L.length) return '';
+  return '<details class="extra" style="margin-top:16px"><summary>'+ic('pdf',20)+' Hojas de entradas (últimos '+DIAS_HOJA_ENT+' días)</summary>'+
+    L.map(function(x){ return '<button class="emp-fila" onclick="verHojaEntrada(\''+x.id+'\')"><span><b>'+esc(fechaHoraMov(x.items[0].t))+'</b><small>'+x.items.length+' material'+(x.items.length===1?'':'es')+'</small></span>'+ic('chev',20)+'</button>'; }).join('')+'</details>';
+}
+/* junta varias entradas del mismo material: había = la primera, llegó = suma, quedó = la última */
+function filasHojaEnt(items){
+  var m={}, orden=[];
+  items.forEach(function(f){ var k=f.area+'|'+f.codigo, x=m[k];
+    if(!x){ x=m[k]={area:f.area, codigo:f.codigo, nombre:f.nombre, unidad:f.unidad, antes:f.antes, cant:0, despues:f.despues, prov:'', t:f.t}; orden.push(k); }
+    x.cant=Math.round((x.cant+f.cant)*100)/100; x.despues=f.despues; if(f.prov && x.prov.indexOf(f.prov)<0) x.prov=x.prov?x.prov+', '+f.prov:f.prov; });
+  return orden.map(function(k){ var x=m[k], d=new Date(x.t), h=d.getHours(); x.hora=((h%12)||12)+':'+('0'+d.getMinutes()).slice(-2)+' '+(h<12?'a. m.':'p. m.'); return x; });
+}
+function verHojaEntrada(id){
+  if(!esAdmin()) return menu();
+  var hoja=hojasEnt().filter(function(x){ return x.id===id; })[0];
+  if(!hoja) return entrada();
+  S.hojaEnt=hoja; S.ent={pdf:null};
+  var F=filasHojaEnt(hoja.items), fecha=ymdDe(hoja.items[0].t), p=fecha.split('-');
+  var h='<button class="back" onclick="entrada()">'+ic('back',18,0,3)+'Entradas</button><h2>Hoja de entrada</h2>'+
+    '<p class="sub">Fecha: <b>'+p[2]+'/'+p[1]+'/'+p[0]+'</b> (el día en que se ingresó el material)</p>'+
+    '<div class="card hoja-ent"><div class="he-fila he-enc"><span class="he-mod">Material</span><span class="he-n">Había</span><span class="he-n">Llegó</span><span class="he-n">Quedó</span></div>'+
+    F.map(function(f){ return '<div class="he-fila"><span class="he-mod">'+esc(f.nombre)+'<small>'+esc(f.area)+' · '+esc(f.unidad)+'</small></span><span class="he-n">'+f.antes+'</span><span class="he-n mov-e"><b>+'+f.cant+'</b></span><span class="he-n"><b>'+f.despues+'</b></span></div>'; }).join('')+'</div>'+
+    '<div id="emPdf"></div><button class="big b2" onclick="S.desdeEnc=false;menu()">Inicio</button>';
+  pantalla(h); pintarPdfEnt();
+}
+function pintarPdfEnt(){
+  var el=$('emPdf'); if(!el) return; var P=S.ent&&S.ent.pdf;
+  if(!P){ el.innerHTML='<div class="btnrow"><button class="b3" onclick="generarPdfEnt()">'+ic('pdf',24)+'Generar hoja en PDF</button></div>'; return; }
+  var puede=false; try{ puede=!!(navigator.canShare && navigator.canShare({files:[P.file]})); }catch(e){}
+  el.innerHTML='<div class="ok-lote" style="margin-top:14px;display:flex;gap:8px;align-items:center">'+ic('check',20,0,3)+'<span>PDF listo: '+esc(P.nombre)+'</span></div>'+
+    '<div class="btnrow">'+(puede?'<button class="b3" onclick="compartirPdf()">'+ic('share')+'Compartir</button>':'')+
+    '<button class="'+(puede?'b2':'b3')+'" onclick="descargarPdf()">'+ic('install')+'Abrir / descargar</button></div>';
+}
+function generarPdfEnt(){
+  var hoja=S.hojaEnt, el=$('emPdf'); if(!hoja) return;
+  if(el) el.innerHTML='<div class="card">'+ic('clock',20)+' Generando el PDF… (puede tardar unos segundos)</div>';
+  google.script.run
+    .withSuccessHandler(function(r){
+      var bin=atob(r.pdf), u=new Uint8Array(bin.length); for(var i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i);
+      var blob=new Blob([u],{type:'application/pdf'}), file=null; try{ file=new File([blob],r.nombre,{type:'application/pdf'}); }catch(e){}
+      S.ent={pdf:{blob:blob, file:file, nombre:r.nombre}}; pintarPdfEnt();
+    })
+    .withFailureHandler(function(err){ if($('emPdf')) $('emPdf').innerHTML='<div class="warn err">No se pudo generar: '+errTxt(err)+'</div><div class="btnrow"><button class="b3" onclick="generarPdfEnt()">Intentar otra vez</button></div>'; })
+    .entradaPdf({nombre:S.nombre, firma:S.firma, fecha:ymdDe(hoja.items[0].t), filas:filasHojaEnt(hoja.items)});
 }
 function guardarEntrada(){
   var sel=elegido('art'), x=sel?articulos()[sel.val]:null, cant=parseFloat($('cant').value)||0, prov=$('prov').value.trim();
   if(!x){ $('err').textContent='Elige el material que llegó.'; return; }
   if(cant<=0){ $('err').textContent='Escribe cuánto llegó (más de 0).'; return; }
   preguntar([['Material',x.nombre],['Llegó',cant+' '+x.unidad]].concat(prov?[['Proveedor / factura',prov]]:[]), [], function(){
-    x.existencia=Math.round((x.existencia+cant)*100)/100;
+    var antes=x.existencia, idE=uid();
+    x.existencia=Math.round((x.existencia+cant)*100)/100; anotarMovLocal(x,cant,true,prov); anotarEntSes(x,antes,cant,prov,idE);
     if(x.min!=null && x.alerta!=null) x.estado = x.existencia<=x.min ? 'CRÍTICO' : (x.existencia<=x.alerta ? 'POR AGOTARSE' : 'ESTABLE');
     guardar('datos',S.datos);
-    encolar({ id:uid(), tipo:'entrada', nombre:S.nombre, ts:fechaRegistro(), area:S.area, articulo:x.op, codigo:x.codigo, nombreArt:x.nombre, cantidad:cant, proveedor:prov }, 'Entrada: '+x.nombre+' · '+cant+' '+x.unidad, 'entrada');
+    encolar({ id:idE, tipo:'entrada', nombre:S.nombre, ts:fechaRegistro(), area:S.area, articulo:x.op, codigo:x.codigo, nombreArt:x.nombre, cantidad:cant, proveedor:prov }, 'Entrada: '+x.nombre+' · '+cant+' '+x.unidad, 'entrada');
   });
 }
 
