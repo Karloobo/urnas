@@ -480,7 +480,7 @@
 /* ====== Conexión con tu hoja de Google (Apps Script) ======
    Si algún día cambias el enlace de Apps Script, cámbialo solo aquí. */
 var API_URL = 'https://script.google.com/macros/s/AKfycbxJx7SON8zk1Cg_Kz1qXxUC-HbdBosEfj27PFDOpbeavj2bDZT6XF52Gx-NRSSadoPF/exec';
-var VERSION = '4.70';
+var VERSION = '4.71';
 
 function llamarApi(accion, rec){
   var ctrl = ('AbortController' in window) ? new AbortController() : null;
@@ -514,6 +514,7 @@ Runner.prototype.panel=function(rec){ this._go('panel',rec); };
 Runner.prototype.resolver=function(rec){ this._go('resolver',rec); };
 Runner.prototype.entrega=function(rec){ this._go('entrega',rec); };
 Runner.prototype.entradaPdf=function(rec){ this._go('entradaPdf',rec); };
+Runner.prototype.entradasDia=function(rec){ this._go('entradasDia',rec); };
 Runner.prototype.registros=function(rec){ this._go('registros',rec); };
 Runner.prototype.leido=function(rec){ this._go('leido',rec); };
 var google={script:{}};
@@ -960,7 +961,7 @@ function quienHtml(){
 
 /* Versión MÍNIMA de Code.gs con la que esta app funciona completa. Si el servidor es más viejo, se le avisa al encargado.
    (Solo se sube cuando la app de verdad necesita algo nuevo del servidor.) */
-var SERVIDOR_ESPERADO = '4.47';
+var SERVIDOR_ESPERADO = '4.48';
 function versionMenor(a,b){ a=String(a||'0').split('.'); b=String(b).split('.'); for(var i=0;i<Math.max(a.length,b.length);i++){ var x=Number(a[i]||0), y=Number(b[i]||0); if(x!==y) return x<y; } return false; }
 function servidorViejoHtml(){
   if(!esAdmin() || !S.datos || !versionMenor(S.datos.version, SERVIDOR_ESPERADO)) return '';
@@ -3773,10 +3774,14 @@ function terminarEntrada(){
   guardar('entHojas',L.slice(0,30)); guardar('entSes',null);
   verHojaEntrada(hoja.id);
 }
+/* v4.71: una hoja por día con TODO lo que entró ese día en las 3 áreas (lo arma el servidor con Inv. Entradas) */
 function hojasEntPasadasHtml(){
-  var L=hojasEnt(); if(!L.length) return '';
+  var dias=[]; for(var i=0;i<=DIAS_HOJA_ENT;i++){ var d=new Date(); d.setHours(12,0,0,0); d.setDate(d.getDate()-i); dias.push(d); }
+  var DS=['dom','lun','mar','mié','jue','vie','sáb'];
   return '<details class="extra" style="margin-top:16px"><summary>'+ic('pdf',20)+' Hojas de entradas (últimos '+DIAS_HOJA_ENT+' días)</summary>'+
-    L.map(function(x){ return '<button class="emp-fila" onclick="verHojaEntrada(\''+x.id+'\')"><span><b>'+esc(fechaHoraMov(x.items[0].t))+'</b><small>'+x.items.length+' material'+(x.items.length===1?'':'es')+'</small></span>'+ic('chev',20)+'</button>'; }).join('')+'</details>';
+    '<div class="sub" style="margin:6px 0">Cada hoja lleva todo lo que entró ese día en Pintura, Ferretería y Corte mats.</div>'+
+    dias.map(function(d,i){ var y=ymdDe(d.getTime()), p=y.split('-');
+      return '<button class="emp-fila" onclick="verHojaDia(\''+y+'\')"><span><b>'+(i===0?'Hoy':i===1?'Ayer':DS[d.getDay()])+' '+p[2]+'/'+p[1]+'</b><small>Ver la hoja de ese día</small></span>'+ic('chev',20)+'</button>'; }).join('')+'</details>';
 }
 /* junta varias entradas del mismo material: había = la primera, llegó = suma, quedó = la última */
 function filasHojaEnt(items){
@@ -3790,17 +3795,35 @@ function verHojaEntrada(id){
   if(!esAdmin()) return menu();
   var hoja=hojasEnt().filter(function(x){ return x.id===id; })[0];
   if(!hoja) return entrada();
-  S.hojaEnt=hoja; S.ent={pdf:null};
-  var F=filasHojaEnt(hoja.items), fecha=ymdDe(hoja.items[0].t), p=fecha.split('-');
-  var h='<button class="back" onclick="entrada()">'+ic('back',18,0,3)+'Entradas</button><h2>Hoja de entrada</h2>'+
-    '<p class="sub">Fecha: <b>'+p[2]+'/'+p[1]+'/'+p[0]+'</b> (el día en que se ingresó el material)</p>'+
+  verHojaDia(ymdDe(hoja.items[0].t), filasHojaEnt(hoja.items));
+}
+/* La hoja de un día: primero se ve lo que tiene el celular (si hay) y luego se cambia por lo que dice la hoja de Google */
+function verHojaDia(fecha, local){
+  if(!esAdmin()) return menu();
+  S.hojaEnt={fecha:fecha, filas:local||[], deHoja:false}; S.ent={pdf:null};
+  var p=fecha.split('-');
+  pantalla('<button class="back" onclick="entrada()">'+ic('back',18,0,3)+'Entradas</button><h2>Hoja de entrada</h2>'+
+    '<p class="sub">Fecha: <b>'+p[2]+'/'+p[1]+'/'+p[0]+'</b> (el día en que se ingresó el material)</p><div id="heTabla"></div>'+
+    '<div id="emPdf"></div><button class="big b2" onclick="S.desdeEnc=false;menu()">Inicio</button>');
+  pintarHojaDia();
+  if(!hayScript() || !servidorConEntDia()){ pintarPdfEnt(); return; }
+  $('heTabla').insertAdjacentHTML('beforeend','<div class="sub" id="heCarga">'+ic('clock',18)+' Buscando todo lo que entró ese día…</div>');
+  google.script.run
+    .withSuccessHandler(function(r){ if(!S.hojaEnt || S.hojaEnt.fecha!==fecha) return; S.hojaEnt.filas=(r&&r.filas)||[]; S.hojaEnt.deHoja=true; pintarHojaDia(); pintarPdfEnt(); })
+    .withFailureHandler(function(err){ if(!$('heTabla')) return; var c=$('heCarga'); if(c) c.outerHTML='<div class="warn">No pude traer lo de la hoja de Google ('+errTxt(err)+'). Se muestra solo lo de este celular.</div>'; pintarPdfEnt(); })
+    .entradasDia({nombre:S.nombre, firma:S.firma, fecha:fecha});
+}
+function servidorConEntDia(){ var v=(S.datos&&S.datos.version)||''; return !v || parseFloat(v)>=4.48; }
+function pintarHojaDia(){
+  var el=$('heTabla'), H=S.hojaEnt; if(!el || !H) return; var F=H.filas;
+  if(!F.length){ el.innerHTML='<div class="card">'+(H.deHoja?'Ese día no entró material.':'Este celular no tiene entradas de ese día.')+'</div>'; return; }
+  el.innerHTML=(H.deHoja?'<div class="ok-lote" style="margin-bottom:10px">'+ic('check',18,0,3)+' Todo lo que entró ese día en las 3 áreas ('+F.length+' material'+(F.length===1?'':'es')+')</div>':'')+
     '<div class="card hoja-ent"><div class="he-fila he-enc"><span class="he-mod">Material</span><span class="he-n">Había</span><span class="he-n">Llegó</span><span class="he-n">Quedó</span></div>'+
-    F.map(function(f){ return '<div class="he-fila"><span class="he-mod">'+esc(f.nombre)+'<small>'+esc(f.area)+' · '+esc(f.unidad)+'</small></span><span class="he-n">'+f.antes+'</span><span class="he-n mov-e"><b>+'+f.cant+'</b></span><span class="he-n"><b>'+f.despues+'</b></span></div>'; }).join('')+'</div>'+
-    '<div id="emPdf"></div><button class="big b2" onclick="S.desdeEnc=false;menu()">Inicio</button>';
-  pantalla(h); pintarPdfEnt();
+    F.map(function(f){ return '<div class="he-fila"><span class="he-mod">'+esc(f.nombre)+'<small>'+esc(f.area)+' · '+esc(f.unidad)+'</small></span><span class="he-n">'+f.antes+'</span><span class="he-n mov-e"><b>+'+f.cant+'</b></span><span class="he-n"><b>'+f.despues+'</b></span></div>'; }).join('')+'</div>';
 }
 function pintarPdfEnt(){
   var el=$('emPdf'); if(!el) return; var P=S.ent&&S.ent.pdf;
+  if(!P && !(S.hojaEnt&&S.hojaEnt.filas.length)){ el.innerHTML=''; return; }
   if(!P){ el.innerHTML='<div class="btnrow"><button class="b3" onclick="generarPdfEnt()">'+ic('pdf',24)+'Generar hoja en PDF</button></div>'; return; }
   var puede=false; try{ puede=!!(navigator.canShare && navigator.canShare({files:[P.file]})); }catch(e){}
   el.innerHTML='<div class="ok-lote" style="margin-top:14px;display:flex;gap:8px;align-items:center">'+ic('check',20,0,3)+'<span>PDF listo: '+esc(P.nombre)+'</span></div>'+
@@ -3808,7 +3831,7 @@ function pintarPdfEnt(){
     '<button class="'+(puede?'b2':'b3')+'" onclick="descargarPdf()">'+ic('install')+'Abrir / descargar</button></div>';
 }
 function generarPdfEnt(){
-  var hoja=S.hojaEnt, el=$('emPdf'); if(!hoja) return;
+  var hoja=S.hojaEnt, el=$('emPdf'); if(!hoja || !hoja.filas.length) return;
   if(el) el.innerHTML='<div class="card">'+ic('clock',20)+' Generando el PDF… (puede tardar unos segundos)</div>';
   google.script.run
     .withSuccessHandler(function(r){
@@ -3817,7 +3840,7 @@ function generarPdfEnt(){
       S.ent={pdf:{blob:blob, file:file, nombre:r.nombre}}; pintarPdfEnt();
     })
     .withFailureHandler(function(err){ if($('emPdf')) $('emPdf').innerHTML='<div class="warn err">No se pudo generar: '+errTxt(err)+'</div><div class="btnrow"><button class="b3" onclick="generarPdfEnt()">Intentar otra vez</button></div>'; })
-    .entradaPdf({nombre:S.nombre, firma:S.firma, fecha:ymdDe(hoja.items[0].t), filas:filasHojaEnt(hoja.items)});
+    .entradaPdf({nombre:S.nombre, firma:S.firma, fecha:hoja.fecha, filas:hoja.filas});
 }
 function guardarEntrada(){
   var sel=elegido('art'), x=sel?articulos()[sel.val]:null, cant=parseFloat($('cant').value)||0, prov=$('prov').value.trim();
