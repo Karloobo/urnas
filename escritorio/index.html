@@ -222,7 +222,7 @@
 /* ====== Panel de escritorio (solo el encargado) ======
    Usa el mismo servidor de Apps Script que la app del celular. Parte 1: ver y gráficas. */
 var API_URL = 'https://script.google.com/macros/s/AKfycbxJx7SON8zk1Cg_Kz1qXxUC-HbdBosEfj27PFDOpbeavj2bDZT6XF52Gx-NRSSadoPF/exec';
-var VERSION_ESC = '3.3';
+var VERSION_ESC = '3.4';
 /* Siluetas de los modelos: build_pwa.py pega aquí las mismas funciones de la app del celular */
 var COLOR_URNA={ sin:'#CDB28A', chocolate:'#2B2522', blanco:'#F6F5F1', blanca:'#F6F5F1', rosa:'#E5679A', celeste:'#6E9FE3', vintage:'#B3AE93',
   ocre:'#C98A3C', cherry:'#6E2B2B', nogal:'#8A6440', gris:'#6F6B69', arena:'#D3C7B9' };
@@ -1040,11 +1040,11 @@ if(typeof ic!=='function') window.ic=function(n,s,c,w){ s=s||22; return '<svg cl
 var GRUPOS=[
   ['Día a día (igual que el celular)','g-az',[['lotes','Avance de lotes','chart'],['registros','Registros','registros'],['piezas','Corte y estante','tijeras'],['mensajes','Mensajes','megafono'],['calendario','Calendario','cal']]],
   ['Planear y entregar a tiempo','g-ve',[['pedidos','Pedidos','factura'],['semaforo','Semáforo de entregas','semaforo'],['plan','Plan de la semana','plan'],['carga','Carga por persona','personas'],['atoros','Dónde se atora','reloj2']]],
-  ['Calidad y mermas','g-ro',[['mermas','Mermas · scrap','trash'],['perdidas','Por qué se pierde','pastel'],['reparar','Por reparar','repara'],['problemas','Problemas','alert']]],
+  ['Calidad y mermas','g-ro',[['mermas','Mermas · scrap','trash'],['perdidas','Por qué se pierde','pastel'],['reparar','Por reparar','repara'],['devoluciones','Devoluciones','camion'],['problemas','Problemas','alert']]],
   ['Almacén y compras','g-na',[['almacen','Inventarios','almacen2'],['comprar','Qué comprar','carrito'],['hojas','Hojas MDF','regla'],['terminadas','Urnas terminadas','cajaok']]],
   ['Administración','g-gr',[['sheets','Google Sheets','hojaG'],['produccion','Producción y gráficas','linea'],['personal','Personal','users'],['catalogos','Catálogos y recetas','catalogo'],['cambios','Quién cambió qué','ojo'],['excel','Bajar a Excel','excel']]]
 ];
-var NUEVOS_ESC={sheets:1, semaforo:1, plan:1, carga:1, atoros:1, perdidas:1, comprar:1, hojas:1};
+var NUEVOS_ESC={sheets:1, semaforo:1, plan:1, carga:1, atoros:1, perdidas:1, comprar:1, hojas:1, devoluciones:1};
 function infoSec(sec){ var r=null; GRUPOS.forEach(function(g){ g[2].forEach(function(t){ if(t[0]===sec) r={nom:t[1], ic:t[2], cls:g[1], grupo:g[0]}; }); }); return r; }
 
 /* ---------- calendario y capacidad (mismas reglas que el celular) ---------- */
@@ -1164,7 +1164,7 @@ function abrirGrupo(i){ var ab=leerLocal('menuAbierto',{}), g=document.querySele
   var v=!g.classList.contains('abierto'); ab[i]=v; guardarLocal('menuAbierto',ab); g.classList.toggle('abierto',v); g.querySelector('.m-cat').setAttribute('aria-expanded',v); }
 /* ---------- GOOGLE SHEETS (4.44): abrir la hoja original en la pestaña que toca, para cambiar lo que sea ---------- */
 var SHEET_DE_SEC={pedidos:['Pedidos','Renglones'], lotes:['Lotes'], piezas:['Estante','Cortes'], almacen:['Inv. Pintura','Inv. Ferretería','Inv. Corte mats'], comprar:['Inv. Pintura','Inv. Ferretería','Inv. Corte mats'],
-  mermas:['Mermas'], perdidas:['Mermas'], reparar:['Reparaciones'], calendario:['Calendario de trabajo'], personal:['Contraseñas'], catalogos:['Catálogo','Modelos','Receta'], registros:['Registro app'],
+  mermas:['Mermas'], perdidas:['Mermas'], reparar:['Reparaciones'], devoluciones:['Devoluciones','Reparaciones','Mov. terminados'], calendario:['Calendario de trabajo'], personal:['Contraseñas'], catalogos:['Catálogo','Modelos','Receta'], registros:['Registro app'],
   problemas:['Registro app'], terminadas:['Almacén terminados'], cambios:['Cambios desde escritorio','Cambios a mano'], mensajes:['Mensajes'], produccion:['Libro de producción'], hojas:['Estante','Inv. Corte mats'], plan:['Lotes'], atoros:['Lotes'], semaforo:['Pedidos']};
 var GRUPOS_SHEETS=[
   ['Pedidos y producción','g-ve',['Pedidos','Renglones','Lotes','Libro de producción','Registro app','Mover lotes','Adelantadas','Adelantos','Recepciones']],
@@ -1217,7 +1217,7 @@ function ir(sec){
   pintarBotonSheets(sec);
   ({inicio:verInicio, pedidos:verPedidos, personal:verPersonal, catalogos:verCatalogos, lotes:verLotes, produccion:verProduccion, piezas:verPiezas, almacen:verAlmacen, mermas:verMermas, registros:verRegistros,
     semaforo:verSemaforo, plan:verPlan, carga:verCarga, atoros:verAtoros, perdidas:verPerdidas, comprar:verComprar, hojas:verHojas, terminadas:verTerminadas,
-    mensajes:verMensajes, calendario:verCalendario, sheets:verSheets, reparar:verReparar, problemas:verProblemas, cambios:verCambios, excel:verExcel}[sec]||verInicio)();
+    mensajes:verMensajes, calendario:verCalendario, sheets:verSheets, reparar:verReparar, devoluciones:verDevoluciones, problemas:verProblemas, cambios:verCambios, excel:verExcel}[sec]||verInicio)();
   window.scrollTo(0,0);
 }
 
@@ -1280,7 +1280,7 @@ function ladoHtml(){
 }
 
 /* ---------- se actualiza solo cada 5 segundos, igual que el celular ---------- */
-var VISTAS_SOLAS={inicio:1, semaforo:1, plan:1, atoros:1, perdidas:1, comprar:1, hojas:1, terminadas:1, reparar:1, mensajes:1, calendario:1};
+var VISTAS_SOLAS={inicio:1, semaforo:1, plan:1, atoros:1, perdidas:1, comprar:1, hojas:1, terminadas:1, reparar:1, devoluciones:1, mensajes:1, calendario:1};
 var revisandoEsc=0;
 function revisarEsc(){
   if(!E.datos || !E.firma || document.hidden || revisandoEsc && Date.now()-revisandoEsc<30000) return;
@@ -1417,6 +1417,39 @@ function verPerdidas(){
   var kf=kfa.slice(0,10); dibujar('pFase',{tipo:'bar', horizontal:true, etiquetas:kf, series:[{nombre:'Perdidas', datos:kf.map(function(k){ return pfa[k]; }), color:'#D85A30'}]});
   var porMes=function(k){ return (E.datos.mermas||[]).filter(function(m){ return mesDe(m.t)===k && (!fp.mod || m.modelo===fp.mod); }).reduce(function(a,m){ return a+m.cant; },0); };
   dibujar('pMeses',{tipo:'line', fijo:true, etiquetas:meses.map(function(k){ return MESES_C[+k.slice(5)-1]; }), series:[{nombre:'Perdidas', datos:meses.map(porMes), color:'#E24B4A'}]});
+}
+
+/* ---------- DEVOLUCIONES (escritorio 3.4 / servidor 4.47): lo que regresa el cliente, por motivo y modelo ---------- */
+var MOTIVOS_DEV_ESC=['Golpe en el envío','Detalle de pintura','Modelo o color equivocado','Otro'];
+function devsEsc(desde){
+  return (E.datos.devoluciones||[]).filter(function(d){ return d.t>=desde; }).map(function(d){
+    var r=(E.datos.rengTodos||[]).filter(function(x){ return x.oc===d.oc && x.codigo===d.codigo; })[0];
+    var mot=String(d.motivo||''), k=MOTIVOS_DEV_ESC.filter(function(m){ return mot.indexOf(m)===0; })[0]||(d.dev?'Otro':'');
+    return Object.assign({modelo:r?r.modelo:'', color:r?r.color:'', desc:r?(r.desc||r.modelo+' '+r.color):d.codigo, causa:k}, d);
+  }).sort(function(a,b){ return b.t-a.t; });
+}
+function verDevoluciones(){
+  var fp=E.fDev||'todo', desde={mes:new Date(new Date().getFullYear(),new Date().getMonth(),1).getTime(), m3:Date.now()-91*86400000, m6:Date.now()-182*86400000, todo:0}[fp]||0;
+  var D=devsEsc(desde), dev=D.reduce(function(a,d){ return a+d.dev; },0), rep=D.reduce(function(a,d){ return a+d.rep; },0);
+  var porOc={}; devsEsc(0).forEach(function(d){ var p=porOc[d.oc]=porOc[d.oc]||0; porOc[d.oc]=p+d.dev-d.rep; });
+  var deben=Object.keys(porOc).filter(function(o){ return porOc[o]>0; }), debenN=deben.reduce(function(a,o){ return a+porOc[o]; },0);
+  var pr=(E.datos.reparaciones||[]).filter(function(x){ return String(x.detalle||'').indexOf('Devolución · ')===0; }), prN=pr.reduce(function(a,x){ return a+x.cant; },0);
+  var h='<p class="sub">Urnas que el cliente regresó después de entregar. Se registran en el celular: Devoluciones (cuadro del encargado). Las que se reparan van a Por reparar; las que no tienen arreglo, a Mermas.</p>'+
+    '<div class="filtros chips">'+[['mes','Este mes'],['m3','3 meses'],['m6','6 meses'],['todo','Todo']].map(function(x){ return '<button class="'+(fp===x[0]?'on':'')+'" onclick="E.fDev=\''+x[0]+'\';ir(\'devoluciones\')">'+x[1]+'</button>'; }).join('')+'</div>';
+  h+='<div class="tiles">'+tile(dev,'regresaron','var(--rojo)','devoluciones')+tile(rep,'repuestas','var(--verde)','devoluciones')+tile(debenN,'por reponer al cliente',debenN?'#EF9F27':'var(--line)','devoluciones')+tile(prN,'de devolución por reparar','var(--line)','reparar')+'</div>';
+  if(!D.length){ $('main').innerHTML=h+'<div class="card vacio">No hay devoluciones con este filtro.</div>'; return; }
+  var sumar=function(fn){ var r={}; D.forEach(function(d){ var k=fn(d); if(k && d.dev) r[k]=(r[k]||0)+d.dev; }); return r; };
+  var orden=function(o){ return Object.keys(o).sort(function(a,b){ return o[b]-o[a]; }); };
+  var pm=sumar(function(d){ return d.causa; }), pmod=sumar(function(d){ return d.modelo||d.codigo; }), km=orden(pm), kmod=orden(pmod);
+  if(km.length && dev) h+='<div class="consejo">Lo que más regresa es por <b>'+esc(km[0])+'</b> ('+Math.round(pm[km[0]]*100/dev)+'%)'+(kmod[0]?' y el modelo que más regresa es <b>'+esc(kmod[0])+'</b>':'')+'.'+(deben.length?' Falta reponer: '+deben.map(function(o){ return '<b>'+esc(o)+'</b> '+porOc[o]; }).join(' · ')+'.':'')+'</div>';
+  var meses=[]; for(var i=5;i>=0;i--) meses.push(mesActual(-i));
+  h+='<div class="grid2">'+graficaHtml('dvPorque','¿Por qué regresan?')+graficaHtml('dvModelo','¿Qué modelo regresa más?')+graficaHtml('dvMeses','¿Las devoluciones van subiendo o bajando?')+'</div>';
+  h+=tablaHtml('devs','Movimientos',[{t:'Fecha',k:'t',f:function(f){ return f.t?new Date(f.t).toLocaleDateString('es-MX',{day:'2-digit',month:'2-digit',year:'2-digit'}):''; }},{t:'Pedido',k:'oc'},{t:'Modelo',k:'desc'},{t:'Regresó',k:'dev',num:true},{t:'Repuestas',k:'rep',num:true},{t:'Motivo / nota',k:'motivo'},{t:'Quién',k:'quien'}],D,{vacio:'Sin devoluciones.'});
+  $('main').innerHTML=h; pintarTabla('devs');
+  dibujar('dvPorque',{tipo:'pie', etiquetas:km, series:[{nombre:'Regresaron', datos:km.map(function(k){ return pm[k]; })}]});
+  dibujar('dvModelo',{tipo:'bar', etiquetas:kmod, series:[{nombre:'Regresaron', datos:kmod.map(function(k){ return pmod[k]; }), color:'#378ADD'}]});
+  var porMes=function(k){ return (E.datos.devoluciones||[]).filter(function(d){ return mesDe(d.t)===k; }).reduce(function(a,d){ return a+d.dev; },0); };
+  dibujar('dvMeses',{tipo:'line', fijo:true, etiquetas:meses.map(function(k){ return MESES_C[+k.slice(5)-1]; }), series:[{nombre:'Regresaron', datos:meses.map(porMes), color:'#E24B4A'}]});
 }
 
 /* ---------- QUÉ COMPRAR ---------- */
@@ -1588,6 +1621,7 @@ var EXCELES={
   cortar:['Por cortar',function(){ csvBajar('Por_cortar',[['Lote','folio'],['Pieza','pieza'],['Necesitan','total'],['Del estante','estante'],['Cortar','cortar']],porCortar()); }],
   inventario:['Inventarios',function(){ csvBajar('Inventarios',[['Área','area'],['Código','codigo'],['Artículo','nombre'],['Unidad','unidad'],['Hay','existencia'],['Estado','estado'],['Mínimo','min'],['Alerta','alerta']],almacenTodo()); }],
   terminadas:['Urnas terminadas',function(){ csvBajar('Terminadas',[['Código','codigo'],['Descripción','desc'],['Modelo','modelo'],['Color','color'],['Hay','existencia']],E.datos.terminados||[]); }],
+  devoluciones:['Devoluciones',function(){ csvBajar('Devoluciones',[['Fecha',function(x){ return x.t?new Date(x.t).toLocaleDateString('es-MX'):''; }],['Pedido','oc'],['Código','codigo'],['Modelo','modelo'],['Regresó','dev'],['Repuestas','rep'],['Motivo','motivo'],['Quién','quien']],devsEsc(0)); }],
   reparar:['Por reparar',function(){ csvBajar('Por_reparar',[['Lote',function(x){ return corto(x.folio); }],['Modelo','modelo'],['Pieza',function(x){ return pzNom(x.pieza); }],['Cantidad','cant'],['Estado','estado'],['Detalle','detalle'],['Quién','quien']],E.datos.reparaciones||[]); }]
 };
 function verExcel(){
