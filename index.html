@@ -321,6 +321,9 @@
   input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
   #tp{display:grid;grid-template-columns:1fr 1fr}
   .llegada{background:var(--narS);border:2px solid var(--nar);border-radius:14px;padding:14px 14px 8px;margin-bottom:14px}
+  .lleg-fl{margin:10px 0 4px}.lleg-fl>span{display:block;font-size:14px;font-weight:700;color:var(--mu);margin-bottom:4px}
+  .lleg-chips{display:flex;flex-wrap:wrap;gap:8px}.lleg-chips button{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 14px;border-radius:999px;border:2px solid var(--nar);background:var(--card);color:var(--tx);font-size:16px;font-weight:700}
+  .lleg-chips button small{font-weight:400;color:var(--mu)}.lleg-chips button.on{background:var(--nar);color:#fff}.lleg-chips button.on small{color:#fff}.lleg-chips .sil,.lleg-chips svg{flex:none}
   .b-emp{background:var(--narS);color:var(--tx);border:2px solid var(--nar);border-radius:14px;margin-top:12px}.b-emp>svg{color:var(--narTx)}
   .emp-av{background:var(--okbg);border:2px solid var(--ok);border-radius:14px;padding:12px 14px 6px;margin-bottom:14px}
   .emp-av .lleg-cab{color:var(--ok)}.emp-av .lleg-cab span{color:var(--ok)}
@@ -490,7 +493,7 @@
 /* ====== Conexión con tu hoja de Google (Apps Script) ======
    Si algún día cambias el enlace de Apps Script, cámbialo solo aquí. */
 var API_URL = 'https://script.google.com/macros/s/AKfycbxJx7SON8zk1Cg_Kz1qXxUC-HbdBosEfj27PFDOpbeavj2bDZT6XF52Gx-NRSSadoPF/exec';
-var VERSION = '4.72';
+var VERSION = '4.73';
 
 function llamarApi(accion, rec){
   var ctrl = ('AbortController' in window) ? new AbortController() : null;
@@ -1124,14 +1127,27 @@ function llegadasHtml(){
   var de={}; ls.forEach(function(x){ de[x.de]=1; });
   var tot=ls.reduce(function(a,x){ return a+x.conf; },0);
   var h='<div class="llegada"><div class="lleg-cab">'+ic('entra',26)+'<div><b>Te mandaron de '+esc(Object.keys(de).join(' y '))+'</b><span>'+tot+' piezas por confirmar</span></div></div>';
+  /* v4.73: filtro por pieza y por modelo, para encontrar rápido lo que va a tomar */
+  var F=S.llegF=S.llegF||{pieza:'', modelo:''}, opP=[], opM=[];
+  ls.forEach(function(x){ if(opP.indexOf(x.pieza)<0) opP.push(x.pieza); if(opM.indexOf(x.l.modelo)<0) opM.push(x.l.modelo); });
+  if(opP.indexOf(F.pieza)<0) F.pieza=''; if(opM.indexOf(F.modelo)<0) F.modelo='';
+  S.llegOps={pieza:opP, modelo:opM};
+  var chipsF=function(tipo,ops,nomFn){ if(ops.length<2) return '';
+    return '<div class="lleg-fl"><span>'+(tipo==='pieza'?'Pieza':'Modelo')+'</span><div class="lleg-chips"><button class="'+(F[tipo]===''?'on':'')+'" onclick="llegFiltro('+(tipo==='pieza'?0:1)+',-1)">Todas</button>'+
+      ops.map(function(o,j){ var n=ls.filter(function(x){ return (tipo==='pieza'?x.pieza:x.l.modelo)===o; }).reduce(function(a,x){ return a+x.conf; },0);
+        return '<button class="'+(F[tipo]===o?'on':'')+'" onclick="llegFiltro('+(tipo==='pieza'?0:1)+','+j+')">'+esc(nomFn(o))+' <small>'+n+'</small></button>'; }).join('')+'</div></div>'; };
+  h+=chipsF('pieza',opP,function(p){ return pzNom(p); })+chipsF('modelo',opM,function(m){ return m; });
+  var filtrado=!!(F.pieza||F.modelo);
   /* Agrupado por lote: una tarjeta con la silueta; al tocarla se ven las piezas y su botón Recibí */
   var orden=[], grupos={}; S.llegAbiertas=S.llegAbiertas||{};
-  ls.forEach(function(x,k){ var f=x.l.folio; if(!grupos[f]){ grupos[f]=[]; orden.push(f); } grupos[f].push(k); });
+  ls.forEach(function(x,k){ if(F.pieza && x.pieza!==F.pieza) return; if(F.modelo && x.l.modelo!==F.modelo) return;
+    var f=x.l.folio; if(!grupos[f]){ grupos[f]=[]; orden.push(f); } grupos[f].push(k); });
+  if(filtrado && !orden.length) h+='<div class="sub" style="margin:8px 0">No hay piezas con ese filtro.</div>';
   orden.sort(function(a,b){ var A=envioInfo(a), B=envioInfo(b); return (B?B.t:0)-(A?A.t:0); }); /* lo más reciente primero */
   S.llegGrupos=orden;
   orden.slice(0,8).forEach(function(f,g){
     var ks=grupos[f], l=ls[ks[0]].l, n=ks.reduce(function(a,k){ return a+ls[k].conf; },0);
-    var ab = orden.length===1 || !!S.llegAbiertas[f];
+    var ab = orden.length===1 || filtrado || !!S.llegAbiertas[f];
     h+='<div class="lleg-lote'+(ab?' abierto':'')+'"><button class="lleg-cab2" aria-expanded="'+ab+'" onclick="toggleLleg('+g+')">'+silTile(l.modelo,l.color,34)+
        '<span class="lleg-t"><b>'+esc(corto(l.folio))+(function(){ var e=envioInfo(f); return e&&esNuevo(e.t)?'<span class="nuevo">NUEVO</span>':''; })()+'</b><small>'+n+' piezas · '+ks.map(function(k){ return esc(ls[k].nom)+' '+ls[k].conf; }).join(', ')+(function(){ var e=envioInfo(f); return e?' · '+haceTxt(e.t)+(e.por.length?' por '+esc(e.por.join(', ')):''):''; })()+'</small></span>'+ic('down',22,0,2.5)+'</button>';
     if(ab) ks.forEach(function(k){ var x=ls[k];
@@ -1142,6 +1158,7 @@ function llegadasHtml(){
   if(orden.length>8) h+='<div class="sub" style="margin:8px 0 0">…y '+(orden.length-8)+' lotes más. Confirma estos primero.</div>';
   return h+'</div>';
 }
+function llegFiltro(t,j){ var tipo=t===0||t==='pieza'?'pieza':'modelo'; S.llegF=S.llegF||{pieza:'',modelo:''}; S.llegF[tipo]=j<0?'':((S.llegOps||{})[tipo]||[])[j]||''; menu(); }
 function toggleLleg(g){ var f=S.llegGrupos[g]; S.llegAbiertas[f]=!S.llegAbiertas[f]; menu(); }
 /* Confirmar lo que llegó: "Sí, llegaron N" o escribir otra cantidad */
 function recibi(k, otra){
