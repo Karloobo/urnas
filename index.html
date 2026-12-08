@@ -321,6 +321,19 @@
   input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
   #tp{display:grid;grid-template-columns:1fr 1fr}
   .llegada{background:var(--narS);border:2px solid var(--nar);border-radius:14px;padding:14px 14px 8px;margin-bottom:14px}
+  .cv-cab{display:flex;align-items:center;gap:12px;margin:4px 0 10px}.cv-sem{flex:none;min-width:52px;height:52px;border-radius:12px;background:var(--y);color:#fff;font-size:22px;font-weight:700;display:flex;align-items:center;justify-content:center}.cv-cab b{display:block;font-size:20px}.cv-cab small{color:var(--mu);font-size:15px}
+  .cv-seg{margin-bottom:4px}
+  .cv-num{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}.cv-num>div{border-radius:12px;padding:10px;text-align:center}.cv-num b{display:block;font-size:26px}.cv-num span{font-size:14px}.cv-num .ok{background:var(--okbg);color:var(--ok)}.cv-num .fa{background:var(--narS);color:var(--narTx)}
+  .cv-lote{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:10px}.cv-lote.adl{background:var(--narS);border-color:var(--nar)}
+  .cv-lt{display:flex;align-items:center;gap:10px;margin-bottom:4px}.cv-lt b{font-size:16px}
+  .cv-pz{margin-top:8px}.cv-pzt{display:flex;justify-content:space-between;gap:8px;font-size:15px}.cv-pzt b{font-weight:700}
+  .cv-bar{height:8px;border-radius:4px;background:var(--vacio,var(--line));overflow:hidden;margin:4px 0 2px}.cv-bar i{display:block;height:100%}
+  .cv-cam{display:flex;align-items:center;gap:4px;color:var(--yx);font-size:14px;margin-top:2px}
+  .cv-ok{display:flex;align-items:center;gap:8px;color:var(--ok);font-size:15px;padding:6px 2px}
+  .cv-hechos{margin-top:8px}.cv-hechos summary{display:flex;align-items:center;gap:6px;color:var(--ok);font-weight:700;padding:8px 2px;cursor:pointer}
+  .cv-dia{font-weight:700;color:var(--mu);font-size:14px;margin:14px 0 6px}
+  .cv-mov{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:10px;background:var(--card);border:1px solid var(--line);margin-bottom:6px;font-size:15px;line-height:1.35}.cv-mov.env{background:var(--narS);border-color:var(--nar)}
+  .cv-mov small{display:block;color:var(--mu);font-size:13px}.cv-h{flex:none;font-weight:700;color:var(--mu);font-size:14px;min-width:42px}.cv-dan{color:var(--red);font-size:13px}
   .lleg-fbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 2px}
   .lleg-fbt{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:6px 12px;border-radius:999px;border:1px solid var(--nar);background:var(--card);color:var(--narTx);font-size:15px;font-weight:700}.lleg-fbt.ab svg:last-child{transform:rotate(180deg)}
   .lleg-fx{min-height:38px;padding:6px 12px;border-radius:999px;border:0;background:var(--nar);color:#fff;font-size:15px;font-weight:700}
@@ -497,7 +510,7 @@
 /* ====== Conexión con tu hoja de Google (Apps Script) ======
    Si algún día cambias el enlace de Apps Script, cámbialo solo aquí. */
 var API_URL = 'https://script.google.com/macros/s/AKfycbxJx7SON8zk1Cg_Kz1qXxUC-HbdBosEfj27PFDOpbeavj2bDZT6XF52Gx-NRSSadoPF/exec';
-var VERSION = '4.74';
+var VERSION = '4.75';
 
 function llamarApi(accion, rec){
   var ctrl = ('AbortController' in window) ? new AbortController() : null;
@@ -526,6 +539,7 @@ Runner.prototype.registrar=function(rec){ this._go('registrar',rec); };
 Runner.prototype.anular=function(rec){ this._go('anular',rec); };
 Runner.prototype.corregir=function(rec){ this._go('corregir',rec); };
 Runner.prototype.historia=function(rec){ this._go('historia',rec); };
+Runner.prototype.movSemana=function(rec){ this._go('movSemana',rec); };
 Runner.prototype.produccion=function(rec){ this._go('produccion',rec); };
 Runner.prototype.panel=function(rec){ this._go('panel',rec); };
 Runner.prototype.resolver=function(rec){ this._go('resolver',rec); };
@@ -979,7 +993,7 @@ function quienHtml(){
 
 /* Versión MÍNIMA de Code.gs con la que esta app funciona completa. Si el servidor es más viejo, se le avisa al encargado.
    (Solo se sube cuando la app de verdad necesita algo nuevo del servidor.) */
-var SERVIDOR_ESPERADO = '4.49';
+var SERVIDOR_ESPERADO = '4.50';
 function versionMenor(a,b){ a=String(a||'0').split('.'); b=String(b).split('.'); for(var i=0;i<Math.max(a.length,b.length);i++){ var x=Number(a[i]||0), y=Number(b[i]||0); if(x!==y) return x<y; } return false; }
 function servidorViejoHtml(){
   if(!esAdmin() || !S.datos || !versionMenor(S.datos.version, SERVIDOR_ESPERADO)) return '';
@@ -1091,6 +1105,7 @@ function menu(){
      '<button class="tile" onclick="problema()"><span class="roja">'+ic('alert',28)+'</span><b>Reportar problema</b></button>'+
      (esAdmin()&&S.datos.mermas?'<button class="tile" onclick="mermas()"><span class="roja">'+ic('trash',28)+'</span><b>Mermas · scrap</b></button>':'')+
      (esAdmin()&&S.datos.devoluciones?'<button class="tile" onclick="devoluciones()">'+ic('camion',28)+'<b>Devoluciones</b></button>':'')+
+     (S.datos.areasFases&&S.datos.hechas?'<button class="tile" onclick="comoVaArea()">'+ic('chart',28)+'<b>'+(miArea()==='Todas'?'Cómo va cada área':'Cómo va mi área')+'</b></button>':'')+
      (S.datos.calendario?'<button class="tile" onclick="calendario()">'+ic('cal',28)+'<b>Calendario</b></button>':'')+
      '</div>';
   h+=barrasAvance();
@@ -4068,6 +4083,128 @@ function produccion(mover){
     .withSuccessHandler(function(d){ if(d.desde!==S.prodSem) return; /* respuesta de otra semana (tocaron las flechas rápido) */ S.prodDatos=d; pintarProd(); })
     .withFailureHandler(function(err){ if($('prodSrv')) $('prodSrv').innerHTML='<div class="card">No se pudo cargar.<br><small>'+errTxt(err)+'</small></div>'; })
     .produccion({ nombre:S.nombre, firma:S.firma, desde:S.prodSem });
+}
+/* ---------- Cómo va mi área (desde v4.75) ----------
+   Para todos: los lotes de la semana que va (y los atrasados y adelantos) con lo hecho y lo que falta de su área,
+   y los movimientos de la semana con quién lo hizo (servidor movSemana). Sin totales por persona.
+   Filtros plegados en "Filtrar": Día, Pieza, Modelo, Persona (solo en Movimientos), Mostrar, y Área (encargado). */
+var CV_KEYS=['dia','pieza','modelo','persona','ver','area'], CV_TIT={dia:'Día',pieza:'Pieza',modelo:'Modelo',persona:'Persona',ver:'Mostrar',area:'Área'};
+var CV_VER={falta:'Lo que falta',completos:'Completos',adelantos:'Adelantos'};
+function cvArea(){ var a=miArea(); return a!=='Todas'?a:(S.cv.f.area||AREAS[0]); }
+function comoVaArea(){
+  S.cv=S.cv||{vista:'lotes', ab:false, f:{dia:'',pieza:'',modelo:'',persona:'',ver:'',area:''}};
+  S.cvMov=null; S.cvErr='';
+  pantalla('<button class="back" onclick="menu()">'+ic('back',18,0,3)+'Inicio</button><div id="cvBox"></div>');
+  pintarCv();
+  if(!hayScript()){ S.cvErr='Se necesita internet para ver los movimientos.'; pintarCv(); return; }
+  google.script.run
+    .withSuccessHandler(function(d){ S.cvMov=(d&&d.movs)||[]; pintarCv(); })
+    .withFailureHandler(function(err){ S.cvErr=errTxt(err); pintarCv(); })
+    .movSemana({ nombre:S.nombre, firma:S.firma });
+}
+/* ¿El movimiento es de esta área? Lo suyo, y también lo que otra área le mandó ("Mandar…" cuya fase siguiente es de esta área) */
+function movDeArea(m,l,a){
+  if(areaDeFase(m.pieza,m.fase)===a) return 'suyo';
+  if(/^mandar/i.test(nomFase(m.fase)) && l){ var b=fasesBase(l,m.pieza), k=b.indexOf(m.fase); if(k>=0 && k<b.length-1 && areaDeFase(m.pieza,b[k+1])===a) return 'llega'; }
+  return '';
+}
+/* Por pieza: fases del área, la última (la que cuenta como terminada) y lo que viene en camino de otra área */
+function cvPiezas(l,a){
+  var r=[];
+  PIEZAS.forEach(function(p){ if(p[0]==='Techo' && !l.techo) return;
+    var b=fasesBase(l,p[0]), fa=b.filter(function(f){ return areaDeFase(p[0],f)===a; }); if(!fa.length) return;
+    var ult=fa[fa.length-1], hechas=hecho(l,p[0],ult), va=null;
+    fa.forEach(function(f){ if(hecho(l,p[0],f)>0) va=f; });
+    var k0=b.indexOf(fa[0]), camino=0, de='';
+    if(k0>=2 && /^mandar/i.test(nomFase(b[k0-1]))){ de=areaDeFase(p[0],b[k0-2])||''; camino=Math.max(0,hecho(l,p[0],b[k0-2])-hecho(l,p[0],b[k0-1])); }
+    r.push({pieza:p[0], nom:p[1], ult:ult, hechas:Math.min(hechas,l.cantidad), falta:Math.max(0,l.cantidad-hechas), va:va, vaN:va?hecho(l,p[0],va):0, camino:camino, de:de});
+  });
+  return r;
+}
+function cvLotesDe(a){
+  return S.datos.lotes.filter(function(l){
+    if(l.adelanto) return false;
+    var sa=Number(l.semAct)||0, s=Number(l.semana)||0;
+    if(!sa || s===sa) return true;
+    if(s<sa) return cvPiezas(l,a).some(function(x){ return x.falta>0; }); /* atrasados: solo si a su área le falta algo */
+    return cvPiezas(l,a).some(function(x){ return x.hechas>0 || x.vaN>0; }) || permisosLote(l).some(function(p){ return p.estado==='Luz verde'; }); /* adelantos ya empezados o con luz verde */
+  });
+}
+function cvDiaTxt(k){ var d=deYmd(k), h=hoy0(), ay=new Date(h); ay.setDate(ay.getDate()-1);
+  if(ymd(h)===k) return 'Hoy'; if(ymd(ay)===k) return 'Ayer'; return ['dom','lun','mar','mié','jue','vie','sáb'][d.getDay()]+' '+('0'+d.getDate()).slice(-2); }
+function cvFiltro(i,j){ var k=CV_KEYS[i], o=(S.cvOps||{})[k]||[]; S.cv.f[k]=j<0?'':(o[j]||''); pintarCv(); }
+function pintarCv(){
+  var el=$('cvBox'); if(!el) return;
+  var C=S.cv, F=C.f, a=cvArea(), ls=cvLotesDe(a), sem=ls.length?Math.max.apply(null,ls.map(function(l){ return Number(l.semAct)||0; })):0;
+  var folios={}; ls.forEach(function(l){ folios[l.folio]=l; });
+  var lotePorF=function(f){ return folios[f]||lotePorFolio(f); };
+  /* movimientos de esta área */
+  var movs=(S.cvMov||[]).map(function(m){ var l=lotePorF(m.folio), t=movDeArea(m,l,a); return t?{m:m,l:l,t:t,dia:ymd(new Date(m.t))}:null; }).filter(Boolean);
+  /* opciones de los filtros */
+  var ops={dia:[], pieza:[], modelo:[], persona:[], ver:['falta','completos','adelantos'], area:esEncargado()&&miArea()==='Todas'?AREAS.slice():[]};
+  var add=function(k,v){ if(v && ops[k].indexOf(v)<0) ops[k].push(v); };
+  ls.forEach(function(l){ add('modelo',l.modelo); cvPiezas(l,a).forEach(function(x){ add('pieza',x.pieza); }); });
+  movs.forEach(function(x){ add('dia',x.dia); add('persona',x.m.quien); add('modelo',x.l&&x.l.modelo); });
+  ops.dia.sort().reverse(); ops.persona.sort();
+  if(C.vista!=='movs') ops.persona=[]; else ops.ver=[];
+  CV_KEYS.forEach(function(k){ if(F[k] && ops[k].indexOf(F[k])<0 && k!=='area' && k!=='ver') F[k]=''; });
+  S.cvOps=ops;
+  var nomOp=function(k,v){ return k==='dia'?cvDiaTxt(v):k==='pieza'?pzNom(v):k==='ver'?CV_VER[v]:v; };
+  var h='<div class="cv-cab"><span class="cv-sem">S'+(sem||'?')+'</span><div><b>Cómo va '+esc(a)+'</b><small>Semana '+(sem||'?')+' · '+ls.length+' lotes</small></div></div>';
+  h+='<div class="seg cv-seg"><button class="'+(C.vista!=='movs'?'on':'')+'" onclick="S.cv.vista=\'lotes\';pintarCv()">Lotes</button><button class="'+(C.vista==='movs'?'on':'')+'" onclick="S.cv.vista=\'movs\';pintarCv()">Quién hizo qué</button></div>';
+  /* barra compacta de filtros */
+  var hay=CV_KEYS.some(function(k){ return ops[k].length>1 || (k==='ver' && ops.ver.length); });
+  if(hay){
+    h+='<div class="lleg-fbar"><button class="lleg-fbt'+(C.ab?' ab':'')+'" aria-expanded="'+!!C.ab+'" onclick="S.cv.ab=!S.cv.ab;pintarCv()">'+ic('filtro',18)+'Filtrar'+ic('down',16,0,2.5)+'</button>'+
+       CV_KEYS.map(function(k,i){ return F[k]&&k!=='area'&&ops[k].length?'<button class="lleg-fx" onclick="cvFiltro('+i+',-1)">'+esc(nomOp(k,F[k]))+' ×</button>':''; }).join('')+
+       (F.area?'<span class="tag t-En">'+esc(F.area)+'</span>':'')+'</div>';
+    if(C.ab){
+      h+='<div class="lleg-fpanel">'+CV_KEYS.map(function(k,i){ var o=ops[k]; if(!o.length || (o.length<2 && k!=='ver')) return '';
+        return '<div class="lleg-fl"><span>'+CV_TIT[k]+'</span><div class="lleg-chips">'+(k==='area'?'':'<button class="'+(F[k]===''?'on':'')+'" onclick="cvFiltro('+i+',-1)">'+(k==='dia'?'Toda la semana':k==='ver'?'Todo':'Todos')+'</button>')+
+          o.map(function(v,j){ return '<button class="'+((F[k]===v || (k==='area'&&!F[k]&&j===0))?'on':'')+'" onclick="cvFiltro('+i+','+j+')">'+esc(nomOp(k,v))+'</button>'; }).join('')+'</div></div>'; }).join('')+
+        '<button class="lleg-flisto" onclick="S.cv.ab=false;pintarCv()">Listo</button></div>';
+    }
+  }
+  var pasaMov=function(x){ return (!F.dia || x.dia===F.dia) && (!F.pieza || x.m.pieza===F.pieza) && (!F.modelo || (x.l&&x.l.modelo)===F.modelo) && (!F.persona || x.m.quien===F.persona); };
+  if(C.vista==='movs'){
+    var ms=movs.filter(pasaMov);
+    if(S.cvMov===null && !S.cvErr) h+='<p class="sub">Cargando movimientos…</p>';
+    else if(S.cvErr) h+='<div class="card">'+S.cvErr+'</div>';
+    else if(!ms.length) h+='<div class="card">No hay movimientos con estos filtros.</div>';
+    else {
+      var diaAnt='';
+      ms.slice(0,200).forEach(function(x){ var m=x.m, d=new Date(m.t), envio=/^mandar/i.test(nomFase(m.fase));
+        if(x.dia!==diaAnt){ h+='<div class="cv-dia">'+esc(cvDiaTxt(x.dia))+'</div>'; diaAnt=x.dia; }
+        var verbo=m.tipo==='rec'?'recibió':envio?(x.t==='llega'?'te mandó':'mandó'):'pasó';
+        h+='<div class="cv-mov'+(envio||m.tipo==='rec'?' env':'')+'"><span class="cv-h">'+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+'</span><div><b>'+esc(m.quien)+'</b> '+verbo+' <b>'+m.cant+' '+esc(pzNom(m.pieza))+'</b>'+
+          (envio||m.tipo==='rec'?'':' a '+esc(nomFase(m.fase)))+(m.dan?' <span class="cv-dan">('+m.dan+' dañadas)</span>':'')+'<small>'+esc(corto(m.folio))+(envio&&m.tipo!=='rec'?' · '+esc(nomFase(m.fase)):'')+'</small></div></div>'; });
+      if(ms.length>200) h+='<p class="sub">…y '+(ms.length-200)+' más. Usa los filtros para verlos.</p>';
+    }
+    el.innerHTML=h; return;
+  }
+  /* vista Lotes */
+  var tot=0, falta=0, cards=[], hechos=[];
+  ls.forEach(function(l){
+    if(F.modelo && l.modelo!==F.modelo) return;
+    var ps=cvPiezas(l,a).filter(function(x){ return !F.pieza || x.pieza===F.pieza; }); if(!ps.length) return;
+    var fut=semFutura(l), atr=Number(l.semana)<Number(l.semAct), completo=ps.every(function(x){ return x.falta===0; });
+    if(F.ver==='falta' && completo) return; if(F.ver==='completos' && !completo) return; if(F.ver==='adelantos' && !fut) return;
+    ps.forEach(function(x){ tot+=x.hechas; falta+=x.falta; });
+    var delDia=F.dia?movs.filter(function(x){ return x.m.folio===l.folio && x.dia===F.dia && x.t==='suyo' && (!F.pieza||x.m.pieza===F.pieza) && !/^mandar/i.test(nomFase(x.m.fase)); }).reduce(function(s,x){ return s+x.m.cant; },0):0;
+    if(completo && !F.ver){ hechos.push('<div class="cv-ok">'+ic('check',18,0,3)+'<span>'+esc(corto(l.folio))+' · '+esc(a)+' completo</span></div>'); return; }
+    var c='<div class="cv-lote'+(fut?' adl':'')+'"><div class="cv-lt">'+silTile(l.modelo,l.color,36)+'<div><b>'+esc(corto(l.folio))+'</b>'+(fut?' <span class="tag t-adl">Adelanto · semana '+esc(l.semana)+'</span>':atr?' <span class="tag t-Atr">Semana '+esc(l.semana)+'</span>':'')+'</div></div>';
+    ps.forEach(function(x){ var pc=l.cantidad?Math.round(x.hechas/l.cantidad*100):0;
+      c+='<div class="cv-pz"><div class="cv-pzt"><span>'+esc(x.nom)+' · '+esc(nomFase(x.ult))+'</span><span><b>'+x.hechas+' de '+l.cantidad+'</b>'+(x.falta?' · faltan '+x.falta:' ✓')+'</span></div>'+
+         '<div class="cv-bar"><i style="width:'+pc+'%;background:'+(fut?'var(--nar)':x.falta?'var(--y)':'var(--ok)')+'"></i></div>'+
+         (x.va && x.va!==x.ult?'<small class="sub">Va en '+esc(nomFase(x.va))+' ('+x.vaN+')</small>':'')+
+         (x.camino?'<small class="cv-cam">'+ic('camion',14)+' '+esc(x.de||'La otra área')+' lleva '+x.camino+' que luego te mandan</small>':'')+'</div>'; });
+    if(F.dia) c+='<small class="sub">'+esc(cvDiaTxt(F.dia))+' se hicieron '+delDia+'</small>';
+    c+='</div>'; cards.push(c);
+  });
+  h+='<div class="cv-num"><div class="ok"><b>'+tot+'</b><span>piezas hechas</span></div><div class="fa"><b>'+falta+'</b><span>faltan</span></div></div>';
+  h+=cards.join('')||(hechos.length?'':'<div class="card">No hay lotes con estos filtros.</div>');
+  if(hechos.length) h+='<details class="cv-hechos"><summary>'+ic('check',18,0,3)+' Completos ('+hechos.length+')</summary>'+hechos.join('')+'</details>';
+  el.innerHTML=h;
 }
 function prodTile(n,area,txt){ return '<div class="pr-t" style="border-color:'+(COLOR_AREA[area]||'var(--line)')+'"><b>'+n+'</b><span style="color:'+(COLOR_AREA[area]||'var(--tx)')+'">'+txt+'</span></div>'; }
 function pintarProd(){
