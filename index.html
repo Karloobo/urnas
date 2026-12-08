@@ -605,6 +605,7 @@
   .mlq-a b{font-size:28px;line-height:1}
   .mlq-nom{font-size:16px;font-weight:800;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   .mlq-d{font-size:14px;opacity:.92;line-height:1.25}
+  .mlq-rep{display:flex;align-items:center;gap:4px;margin-top:4px;font-weight:800;opacity:1}
   .mlq .ml-tag{align-self:flex-start;font-size:13px;padding:2px 9px}
   .mlq .ml-bar{margin-top:auto;height:8px}
   .ml-desl{display:flex;align-items:center;justify-content:center;gap:8px;margin:-2px 0 12px;color:var(--mu);font-size:13px;font-weight:700}
@@ -681,7 +682,7 @@
 /* ====== Conexión con tu hoja de Google (Apps Script) ======
    Si algún día cambias el enlace de Apps Script, cámbialo solo aquí. */
 var API_URL = 'https://script.google.com/macros/s/AKfycbxJx7SON8zk1Cg_Kz1qXxUC-HbdBosEfj27PFDOpbeavj2bDZT6XF52Gx-NRSSadoPF/exec';
-var VERSION = '4.90';
+var VERSION = '4.91';
 
 function llamarApi(accion, rec){
   var ctrl = ('AbortController' in window) ? new AbortController() : null;
@@ -1076,11 +1077,11 @@ function kpisInicio(){
       r.push([L.filter(function(x){ return x.atr; }).length,'atrasados','iniLotesFiltro(\'atr\')']);
       r.push([emp,'listas para empacar','irTab(\'lotes\')']);
     } else {
-      var tot=0, falta=0;
-      cvLotesDe(a).forEach(function(l){ cvPiezas(l,a).forEach(function(x){ tot+=x.hechas; falta+=x.falta; }); });
+      var tot=0, falta=0; /* v4.91: en urnas, no en piezas */
+      cvLotesDe(a).forEach(function(l){ var u=urnasArea(l,a); if(u===null) return; tot+=u; falta+=Math.max(0,(Number(l.cantidad)||0)-u); });
       var lleg=llegadas(a).reduce(function(s,x){ return s+x.conf; },0);
-      r.push([tot,'hechas en la semana','irTab(\'comova\')']);
-      r.push([falta,'faltan','irTab(\'comova\')']);
+      r.push([tot,'urnas listas','irTab(\'comova\')']);
+      r.push([falta,'urnas faltan','irTab(\'comova\')']);
       r.push([lleg,'por recibir',lleg?'irRecibi()':'irTab(\'lotes\')']);
     }
   }catch(e){ return ''; }
@@ -1107,12 +1108,14 @@ function atrasadoReal(l){
 }
 /* El estado que se muestra: si la hoja dice Atrasado pero lo que falta está en reparación, dice 'En reparación' */
 function estadoVisto(l){ if(l && l.estado==='Atrasado' && !atrasadoReal(l)) return enReparar(l)>0?'En reparación':'En proceso'; return l?l.estado:''; }
+/* v4.91: urnas que su área ya dejó completas = la pieza que menos lleva (no la suma de piezas). null si su área no tiene nada en ese lote */
+function urnasArea(l,a){ var ps=cvPiezas(l,a); if(!ps.length) return null; var m=Infinity; ps.forEach(function(x){ m=Math.min(m,x.hechas); }); return Math.min(Number(l.cantidad)||0, m); }
 function lotesInicio(){
   var a=miArea(), r=[];
   if(a!=='Todas'){
     cvLotesDe(a).forEach(function(l){ var tot=0, hec=0; cvPiezas(l,a).forEach(function(x){ hec+=x.hechas; tot+=x.hechas+x.falta; });
       if(!tot || hec>=tot || l.estado==='Terminado') return;
-      r.push({l:l, i:S.datos.lotes.indexOf(l), atr:atrasadoReal(l), rep:enReparar(l), adl:semFutura(l), n:hec, de:tot, pc:hec/tot}); });
+      var u=urnasArea(l,a)||0; r.push({l:l, i:S.datos.lotes.indexOf(l), atr:atrasadoReal(l), rep:enReparar(l), adl:semFutura(l), n:u, de:l.cantidad, pc:l.cantidad?u/l.cantidad:0}); });
   } else {
     S.datos.lotes.forEach(function(l,i){
       if(l.adelanto || l.estado==='Terminado' || (l.empacadas||0)>=l.cantidad) return;
@@ -1133,9 +1136,9 @@ function lotesSemanas(){
   S.datos.lotes.forEach(function(l,i){
     if(vistos[l.folio] || l.adelanto || l.estado==='Terminado' || (l.empacadas||0)>=l.cantidad || difSem(l)<=0) return;
     if(a!=='Todas'){ var tot=0, hec=0; cvPiezas(l,a).forEach(function(x){ hec+=x.hechas; tot+=x.hechas+x.falta; }); if(!tot || hec>=tot) return;
-      r.push({l:l, i:i, atr:false, adl:true, n:hec, de:tot, pc:hec/tot}); }
+      var u=urnasArea(l,a)||0; r.push({l:l, i:i, atr:false, adl:true, rep:enReparar(l), n:u, de:l.cantidad, pc:l.cantidad?u/l.cantidad:0}); }
     else { var av=avanceLote(l), p=0; AREAS.forEach(function(k){ p+=av[k]||0; }); p=AREAS.length?p/AREAS.length:0;
-      r.push({l:l, i:i, atr:false, adl:true, pc:p, emp:Math.min(l.empacadas||0,l.cantidad)}); }
+      r.push({l:l, i:i, atr:false, adl:true, rep:enReparar(l), pc:p, emp:Math.min(l.empacadas||0,l.cantidad)}); }
   });
   var pg={};
   r.forEach(function(x){ var d=difSem(x.l), k=(x.atr || d<0)?-1:Math.max(0,d); (pg[k]=pg[k]||[]).push(x); });
@@ -1158,9 +1161,11 @@ function mlSemHtml(dir){
   if(!V.length) h+='<div class="ml-vacio">No hay lotes '+(k===0?'de esta semana':'aquí')+'</div>';
   else h+='<div class="mlq-g'+(dir?(dir>0?' entra-der':' entra-izq'):'')+'">'+V.slice(0,4).map(function(x){
     var l=x.l, cand=!verAvance() && bloqueado(l), cls=cand?' cand':(x.atr?' atr':(x.adl?' adl':''));
-    var tag=cand?ic('lock',14,'#fff')+'Pide permiso':x.atr?'Atrasado':x.adl?'Adelanto':x.rep&&Number(l.semana)<Number(l.semAct)?x.rep+' en reparación':'';
-    var num=A?Math.round(x.pc*100)+'%':x.n+'<small style="font-size:15px">/'+x.de+'</small>';
-    var det=A?l.cantidad+' urnas · '+x.emp+' empacadas':l.cantidad+' urnas · piezas de '+esc(miArea());
+    var tag=cand?ic('lock',14,'#fff')+'Pide permiso':x.atr?'Atrasado':x.adl?'Adelanto':'';
+    /* v4.91: siempre en urnas: encargado = empacadas de las del lote; trabajador = las que su área ya dejó listas */
+    var num=(A?x.emp:x.n)+'<small style="font-size:15px">/'+l.cantidad+'</small>';
+    var det=A?'empacadas · avance '+Math.round(x.pc*100)+'%':'urnas listas en '+esc(miArea());
+    if(x.rep) det+='<span class="mlq-rep" style="--fxD:#fff">'+fx('reparar',16)+x.rep+' en reparación</span>';
     return '<button class="mlq'+cls+'" onclick="'+(verAvance()?'verLote':(cand?'pedirAdelanto':'detalle'))+'('+x.i+')"><span class="mlq-a">'+silTile(l.modelo,l.color,44)+'<b>'+num+'</b></span>'+
       '<span class="mlq-nom">'+esc(corto(l.folio))+'</span><span class="mlq-d">'+det+(l.oc&&l.oc!=='ADELANTO'?'<br>'+esc(l.oc):'')+'</span>'+(tag?'<i class="ml-tag">'+tag+'</i>':'')+
       '<span class="ml-bar"><i style="width:'+Math.round(Math.min(1,x.pc)*100)+'%"></i></span></button>';
