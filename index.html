@@ -605,6 +605,7 @@
   .mlq-a b{font-size:28px;line-height:1}
   .mlq-nom{font-size:16px;font-weight:800;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   .mlq-d{font-size:14px;opacity:.92;line-height:1.25}
+  .mlq-ent{display:block;margin-top:4px;font-weight:800}
   .mlq-rep{display:flex;align-items:center;gap:4px;margin-top:4px;font-weight:800;opacity:1}
   .mlq .ml-tag{align-self:flex-start;font-size:13px;padding:2px 9px}
   .mlq .ml-bar{margin-top:auto;height:8px}
@@ -682,7 +683,7 @@
 /* ====== Conexión con tu hoja de Google (Apps Script) ======
    Si algún día cambias el enlace de Apps Script, cámbialo solo aquí. */
 var API_URL = 'https://script.google.com/macros/s/AKfycbxJx7SON8zk1Cg_Kz1qXxUC-HbdBosEfj27PFDOpbeavj2bDZT6XF52Gx-NRSSadoPF/exec';
-var VERSION = '4.92';
+var VERSION = '4.93';
 
 function llamarApi(accion, rec){
   var ctrl = ('AbortController' in window) ? new AbortController() : null;
@@ -1121,6 +1122,12 @@ function devueltasLote(l){
     for(var i=0;i<ls.length && n>0;i++){ var t=Math.min(n, Math.min(ls[i].empacadas||0, ls[i].cantidad)); if(ls[i]===l){ tot+=t; break; } n-=t; } });
   return tot;
 }
+/* v4.93: avance del lote para los cuadros del inicio: trabajador = lo que lleva su área (todas sus piezas); encargado = promedio de las áreas */
+function avanceIni(l,x){
+  var a=miArea(); if(a==='Todas') return Math.max(0,Math.min(1,x.pc||0));
+  var ps=cvPiezas(l,a), tot=0, hec=0; ps.forEach(function(p){ tot+=l.cantidad; hec+=Math.min(p.hechas,l.cantidad); });
+  return tot?hec/tot:0;
+}
 function entregadasLote(l){ return Math.max(0, Math.min(l.empacadas||0, l.cantidad) - devueltasLote(l)); }
 function lotesInicio(){
   var a=miArea(), r=[];
@@ -1181,14 +1188,15 @@ function mlSemHtml(dir){
     var ent=entregadasLote(l), listo=ent>=l.cantidad && l.cantidad>0, dev=devueltasLote(l);
     if(listo){ cand=false; cls=' listo'; }
     var tag=listo?ic('check',14,'#fff',3)+'Listo':cand?ic('lock',14,'#fff')+'Pide permiso':x.atr?'Atrasado':x.adl?'Adelanto':'';
-    /* v4.92: para todos, el número grande = urnas entregadas (empacadas − devueltas) de las del lote */
-    var num=listo?ic('check',30,'#fff',3.2):ent+'<small style="font-size:15px">/'+l.cantidad+'</small>';
-    var det=listo?'Entregadas las '+l.cantidad:ent?'entregadas · faltan '+(l.cantidad-ent):'Sin entregar todavía';
+    /* v4.93: el número grande vuelve a ser el AVANCE del lote (trabajador: el de su área); abajo cuántas se entregaron */
+    var av=listo?1:avanceIni(l,x), pa=Math.round(av*100);
+    var num=listo?ic('check',30,'#fff',3.2):pa+'<small style="font-size:15px">%</small>';
+    var det=(A?'Avance del lote':'Avance de '+esc(miArea()))+'<span class="mlq-ent">'+(listo?'Entregadas las '+l.cantidad:'Entregadas '+ent+' de '+l.cantidad)+'</span>';
     if(dev) det+='<span class="mlq-rep">'+dev+' regresaron</span>';
     if(x.rep) det+='<span class="mlq-rep" style="--fxD:#fff">'+fx('reparar',16)+x.rep+' en reparación</span>';
     return '<button class="mlq'+cls+'" onclick="'+(verAvance()?'verLote':(cand?'pedirAdelanto':'detalle'))+'('+x.i+')"><span class="mlq-a">'+silTile(l.modelo,l.color,44)+'<b>'+num+'</b></span>'+
       '<span class="mlq-nom">'+esc(corto(l.folio))+'</span><span class="mlq-d">'+det+(l.oc&&l.oc!=='ADELANTO'?'<br>'+esc(l.oc):'')+'</span>'+(tag?'<i class="ml-tag">'+tag+'</i>':'')+
-      '<span class="ml-bar"><i style="width:'+(l.cantidad?Math.round(Math.min(1,ent/l.cantidad)*100):0)+'%"></i></span></button>';
+      '<span class="ml-bar"><i style="width:'+pa+'%"></i></span></button>';
   }).join('')+'</div>';
   if(V.length>4) h+='<button class="ml-mas" onclick="irTab(\'lotes\')">Ver los otros '+(V.length-4)+' lotes</button>';
   if(ks.length>1) h+='<div class="ml-desl">'+ic('back',16,0,3)+'<div class="ml-pts">'+ks.map(function(q){ return '<i class="'+(q===k?'on':'')+'"></i>'; }).join('')+'</div>'+ic('chev',16,0,3)+'</div>';
@@ -4869,6 +4877,7 @@ function cvPiezas(l,a){
   PIEZAS.forEach(function(p){ if(p[0]==='Techo' && !l.techo) return;
     var b=fasesBase(l,p[0]), fa=b.filter(function(f){ return areaDeFase(p[0],f)===a; }); if(!fa.length) return;
     var ult=fa[fa.length-1], hechas=hecho(l,p[0],ult), va=null;
+    if(l.estado==='Terminado' || ((l.empacadas||0)>=l.cantidad && l.cantidad>0)) hechas=Math.max(hechas,l.cantidad); /* v4.93: lote ya entregado = nada pendiente (p. ej. corte de ángulo de Casita hecho antes de la app) */
     fa.forEach(function(f){ if(hecho(l,p[0],f)>0) va=f; });
     var k0=b.indexOf(fa[0]), camino=0, de='';
     if(k0>=2 && /^mandar/i.test(nomFase(b[k0-1]))){ de=areaDeFase(p[0],b[k0-2])||''; camino=Math.max(0,hecho(l,p[0],b[k0-2])-hecho(l,p[0],b[k0-1])); }
