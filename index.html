@@ -29,7 +29,7 @@
   body{margin:0;font-family:'Legible',Roboto,system-ui,-apple-system,'Segoe UI',Arial,sans-serif;background:var(--bg);color:var(--tx);font-size:17px;line-height:1.45;letter-spacing:.15px;-webkit-tap-highlight-color:transparent}
   svg.ic{flex:none;display:block}
   b,strong{font-weight:700}
-  header{position:sticky;top:0;padding-top:max(10px,env(safe-area-inset-top));z-index:5;background:#15304F;color:#fff;padding:12px 16px;display:flex;align-items:center;gap:8px}
+  header{position:sticky;top:0;padding-top:max(10px,env(safe-area-inset-top));z-index:5;background:var(--top,#15304F);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:8px}
   header h1{font-size:21px;font-weight:700;letter-spacing:1.5px;line-height:1;margin:0;flex:1;color:#fff}
   header h1:after{content:'';display:block;width:30px;height:4px;border-radius:2px;background:#F28C28;margin-top:5px}
   .pill{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700;padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.12);color:#9FE2B9;white-space:nowrap}
@@ -494,6 +494,35 @@
   .cal-preg-bt{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
   .cal-preg-bt button{min-height:68px;border-radius:12px;font-weight:700;font-size:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
   .cal-preg-bt button.on{outline:4px solid var(--tx);outline-offset:-4px}
+  /* v4.76: barra de abajo (como Instagram), hojas que suben, íconos Flex de dos tonos y paletas */
+  svg.fx{flex:none;display:block}
+  .fx .l{fill:var(--fxL,#D7E0FF)} .fx .d{stroke:var(--fxD,currentColor)} .fx .w{fill:var(--fxW,#fff)}
+  .barra{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:center;background:var(--card);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom));box-shadow:0 -2px 12px rgba(0,0,0,.08)}
+  .barra button{flex:1;max-width:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px 0 4px;min-height:60px;font-size:13px;font-weight:700;color:var(--mu);border-radius:12px}
+  .barra button.on{color:var(--tt)}
+  .barra .mas{display:flex;align-items:center;justify-content:center;width:56px;height:38px;border-radius:16px;background:var(--nar)}
+  body.conBarra main{padding-bottom:112px}
+  body.conBarra .aviso-corto{bottom:100px}
+  body.conBarra .dz-tab{bottom:170px}
+  .hj-fondo{position:fixed;inset:0;background:rgba(10,20,35,.5);z-index:40;animation:hjF .2s}
+  .hoja{position:fixed;left:0;right:0;bottom:0;z-index:41;max-width:600px;margin:0 auto;background:var(--card);color:var(--tx);border-radius:24px 24px 0 0;padding:8px 16px calc(18px + env(safe-area-inset-bottom));max-height:88vh;overflow-y:auto;box-shadow:0 -6px 24px rgba(0,0,0,.25);animation:hjS .25s ease-out}
+  .hj-asa{width:52px;height:6px;border-radius:3px;background:var(--line);margin:4px auto 10px}
+  .hj-h{font-size:22px;margin:0 2px 4px}
+  .hj-tit{font-size:15px;font-weight:700;color:var(--mu);margin:10px 2px 8px}
+  .hj-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  .hj-t{aspect-ratio:1;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:6px;text-align:center;font-size:14px;line-height:1.2;background:var(--tb);color:var(--tt)}
+  .hj-cred{font-size:12px;color:var(--mu);text-align:center;margin-top:16px}
+  @keyframes hjS{from{transform:translateY(100%)}to{transform:none}}
+  @keyframes hjF{from{opacity:0}to{opacity:1}}
+  .pal-g{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .pal{border:3px solid var(--line);background:var(--card);border-radius:16px;padding:12px;text-align:left;display:flex;flex-direction:column;gap:10px;font-weight:700;font-size:16px;color:var(--tx)}
+  .pal.on{border-color:var(--tx)}
+  .pal-sw{display:flex;gap:4px}.pal-sw span{flex:1;height:26px;border-radius:6px;border:1px solid var(--line)}
+  .pal-mini{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+  .pal-mini span{aspect-ratio:1;border-radius:10px;display:flex;align-items:center;justify-content:center;background:var(--tb)}
+  .pal-n{display:flex;align-items:center;gap:6px}
+  .ini-vacio{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:22px 16px;border-radius:18px;background:var(--tb);color:var(--tt);margin-bottom:12px}
+  .ini-vacio b{font-size:20px}
   .hide{display:none}
   .ver{font-size:12px;color:var(--mu);text-align:center;margin-top:14px}
 </style>
@@ -510,7 +539,7 @@
 /* ====== Conexión con tu hoja de Google (Apps Script) ======
    Si algún día cambias el enlace de Apps Script, cámbialo solo aquí. */
 var API_URL = 'https://script.google.com/macros/s/AKfycbxJx7SON8zk1Cg_Kz1qXxUC-HbdBosEfj27PFDOpbeavj2bDZT6XF52Gx-NRSSadoPF/exec';
-var VERSION = '4.75';
+var VERSION = '4.76';
 
 function llamarApi(accion, rec){
   var ctrl = ('AbortController' in window) ? new AbortController() : null;
@@ -597,7 +626,7 @@ function histAgregar(rec,resumen){
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
 function uid(){ return Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,9); }
 function $(id){ return document.getElementById(id); }
-function pantalla(html){ S.alCambiar=null; S.vista=null; $('app').innerHTML=html; window.scrollTo(0,0); accesible($('app')); armarAtras(); try{ pintarCampana(); }catch(e){} }
+function pantalla(html){ S.alCambiar=null; S.vista=null; $('app').innerHTML=html; window.scrollTo(0,0); accesible($('app')); armarAtras(); try{ pintarCampana(); }catch(e){} try{ aplicarPaleta(); pintarBarra(); }catch(e){} }
 /* Liga cada título (label) con su campo y marca los mensajes de error como avisos */
 function accesible(raiz){
   [].forEach.call(raiz.querySelectorAll('label'), function(lb){
@@ -618,9 +647,10 @@ function avisoCorto(t){
 window.addEventListener('popstate', function(){
   var m=$('modal');
   if(m){ m.parentNode.removeChild(m); armarAtras(); return; }               /* cierra la ventana de confirmación */
+  if($('hoja')){ cerrarHoja(); armarAtras(); return; }                       /* v4.76: cierra el menú que sube */
   var b=document.querySelector('#app .back');
   if(b){ b.click(); armarAtras(); return; }                                  /* igual que tocar "‹ Regresar" */
-  if(document.querySelector('#app .hero') || document.querySelector('#app .name') || !S.nombre){
+  if(document.querySelector('#app .hola') || document.querySelector('#app .name') || !S.nombre){
     avisoCorto('Toca Atrás otra vez para salir de la app'); return;          /* en el inicio: la siguiente vez sí sale */
   }
   if(S.datos && S.nombre) menu(); else armarAtras();                         /* pantallas sin botón Regresar: al inicio */
@@ -681,6 +711,167 @@ var ICON={
  reloj:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5h-3.5"/>'
 };
 function ic(n,s,c,w){ s=s||22; return '<svg class="ic" aria-hidden="true" width="'+s+'" height="'+s+'" viewBox="0 0 24 24" fill="none" stroke="'+(c||'currentColor')+'" stroke-width="'+(w||2)+'" stroke-linecap="round" stroke-linejoin="round">'+(ICON[n]||'')+'</svg>'; }
+/* ---------- v4.76: íconos Flex de dos tonos (Streamline, licencia CC BY 4.0, streamlinehq.com) ----------
+   El color lo ponen --fxD (línea), --fxL (relleno claro) y --fxW (blanco) del cuadro donde van. */
+var FX={
+ inicio:'<path class="l" d="M3.837 12.796h6.326c.67 0 1.24-.488 1.341-1.15c.162-1.051.2-2.117.112-3.176h1.224a.5.5 0 0 0 .422-.768l-.212-.333a20 20 0 0 0-4.785-5.205l-.66-.501a1 1 0 0 0-1.21 0l-.66.501A20 20 0 0 0 .949 7.37l-.211.333a.5.5 0 0 0 .422.768h1.224a13.6 13.6 0 0 0 .112 3.176c.102.662.671 1.15 1.34 1.15Z"/><path class="d" d="M3.837 12.796h6.326c.67 0 1.24-.488 1.341-1.15c.162-1.051.2-2.117.113-3.176h1.223a.5.5 0 0 0 .422-.768l-.212-.333a20 20 0 0 0-4.785-5.205l-.66-.5a1 1 0 0 0-1.21 0l-.66.5A20 20 0 0 0 .95 7.37l-.212.333a.5.5 0 0 0 .422.768h1.224a13.6 13.6 0 0 0 .112 3.176c.102.662.671 1.15 1.34 1.15Z"/><path class="w" d="M7 8.089c.921 0 1.668.746 1.668 1.667v3.04H5.332v-3.04c0-.92.747-1.667 1.668-1.667"/><path class="d" d="M7 8.089c.92 0 1.667.746 1.667 1.667v3.04H5.332v-3.04c0-.92.747-1.667 1.668-1.667"/>',
+ lotes:'<path class="l" d="M1.233 3.087c-.644.386-.643.942-.003 1.33c.63.38 1.288.77 2.038 1.13s1.562.675 2.356.977c.807.308 1.967.308 2.771-.001c.787-.303 1.59-.618 2.337-.976a25 25 0 0 0 2.035-1.121c.644-.386.644-.943.003-1.33c-.63-.38-1.288-.77-2.038-1.13S9.17 1.291 8.376.988C7.569.681 6.409.681 5.605.99c-.787.302-1.59.618-2.337.976c-.746.358-1.405.743-2.035 1.12"/><path class="d" d="M1.233 3.087c-.644.386-.643.942-.003 1.33c.63.38 1.288.77 2.038 1.13s1.562.675 2.356.977c.807.308 1.967.308 2.771-.001c.787-.303 1.59-.618 2.337-.976a25 25 0 0 0 2.035-1.121c.644-.386.644-.943.003-1.33c-.63-.38-1.288-.77-2.038-1.13S9.17 1.291 8.376.988C7.569.681 6.409.681 5.605.99c-.787.302-1.59.618-2.337.976c-.746.358-1.405.743-2.035 1.12M13.25 7.795a27 27 0 0 1-2.205 1.12c-.81.359-1.68.675-2.533.977c-.871.309-2.128.309-3.003.001c-.86-.302-1.74-.617-2.553-.977S1.43 8.166.747 7.786M13.25 10.92a27 27 0 0 1-2.205 1.12c-.81.359-1.68.675-2.533.977c-.871.309-2.128.309-3.003.002c-.86-.303-1.74-.618-2.553-.978S1.43 11.29.747 10.91"/>',
+ comova:'<path class="l" d="M.96 10.269a3.13 3.13 0 0 0 2.753 2.76c1.07.119 2.167.221 3.287.221s2.218-.102 3.287-.222a3.13 3.13 0 0 0 2.753-2.76c.114-1.063.21-2.155.21-3.268s-.096-2.205-.21-3.269a3.13 3.13 0 0 0-2.753-2.76C9.217.853 8.12.75 7 .75S4.782.852 3.713.972A3.13 3.13 0 0 0 .96 3.732C.846 4.794.75 5.886.75 7s.096 2.205.21 3.269"/><path class="d" d="M.96 10.269a3.13 3.13 0 0 0 2.753 2.76c1.07.119 2.167.221 3.287.221s2.218-.102 3.287-.222a3.13 3.13 0 0 0 2.753-2.76c.114-1.063.21-2.155.21-3.268s-.096-2.205-.21-3.269a3.13 3.13 0 0 0-2.753-2.76C9.217.853 8.12.75 7 .75S4.782.852 3.713.972A3.13 3.13 0 0 0 .96 3.732C.846 4.794.75 5.886.75 7s.096 2.205.21 3.269"/><path class="w" d="M8.187 10.155a4.7 4.7 0 0 0 1.537.123c.446-.038.757-.432.775-.88c.03-.716.061-1.461.061-2.225s-.032-1.509-.061-2.226c-.018-.447-.329-.844-.775-.881a4 4 0 0 0-.701 0c-.446.037-.757.434-.775.881c-.03.717-.061 1.462-.061 2.226zm-2.375.045a7.5 7.5 0 0 0 2.374 0V8.185c0-.413-.02-.818-.044-1.211c-.027-.47-.377-.87-.847-.892a6 6 0 0 0-.592 0c-.47.023-.82.422-.847.892c-.023.393-.044.798-.044 1.21z"/><path class="w" d="M3.456 9.406c.034.481.422.87.904.884q.73.021 1.453-.055V8.97q0-.222-.016-.438a.944.944 0 0 0-.904-.885a10 10 0 0 0-.533 0a.944.944 0 0 0-.904.885q-.016.216-.017.438c0 .222.007.293.017.437"/><path class="d" d="M3.456 9.406c.034.481.422.87.904.884q.73.021 1.453-.055V8.97q0-.222-.016-.438a.944.944 0 0 0-.904-.885a10 10 0 0 0-.533 0a.944.944 0 0 0-.904.885q-.016.216-.017.438c0 .222.007.293.017.437"/><path class="d" d="M5.812 10.2a7.5 7.5 0 0 0 2.374 0V8.185c0-.413-.02-.818-.044-1.211c-.027-.47-.377-.87-.847-.892a6 6 0 0 0-.592 0c-.47.023-.82.422-.847.892c-.023.393-.044.798-.044 1.21zm2.375-.045a4.7 4.7 0 0 0 1.537.123c.446-.038.757-.432.775-.88c.03-.717.061-1.461.061-2.225s-.032-1.51-.061-2.226c-.018-.447-.329-.844-.775-.881a4 4 0 0 0-.701 0c-.446.037-.757.434-.775.881c-.03.717-.061 1.462-.061 2.226z"/>',
+ avance:'<path class="l" d="M.96 10.269a3.13 3.13 0 0 0 2.753 2.76c1.07.119 2.167.221 3.287.221s2.218-.102 3.287-.222a3.13 3.13 0 0 0 2.753-2.76c.114-1.063.21-2.155.21-3.268s-.096-2.205-.21-3.269a3.13 3.13 0 0 0-2.753-2.76C9.217.853 8.12.75 7 .75S4.782.852 3.713.972A3.13 3.13 0 0 0 .96 3.732C.846 4.794.75 5.886.75 7s.096 2.205.21 3.269"/><path class="d" d="M.96 10.269a3.13 3.13 0 0 0 2.753 2.76c1.07.119 2.167.221 3.287.221s2.218-.102 3.287-.222a3.13 3.13 0 0 0 2.753-2.76c.114-1.063.21-2.155.21-3.268s-.096-2.205-.21-3.269a3.13 3.13 0 0 0-2.753-2.76C9.217.853 8.12.75 7 .75S4.782.852 3.713.972A3.13 3.13 0 0 0 .96 3.732C.846 4.794.75 5.886.75 7s.096 2.205.21 3.269"/><path class="d" d="M4.5 7.625L6.318 9.5c.856-2.458 1.568-3.536 3.182-5"/>',
+ estante:'<path class="l" d="M.974 4.632c.13.355.49.557.869.55c3.375-.058 6.796.001 10.305.01c.383.002.742-.213.872-.573a3.5 3.5 0 0 0 .23-1.196c0-.43-.088-.85-.241-1.255c-.125-.329-.45-.527-.802-.543a109 109 0 0 0-10.433 0c-.341.016-.659.204-.783.523c-.158.41-.241.839-.241 1.275c0 .415.08.817.224 1.209"/><path class="l" fill-rule="evenodd" d="M2.069 5.181c2.343-.039 4.708-.022 7.11-.006q1.368.01 2.752.017c.223 1.148.358 2.376.358 3.636c0 1.085-.111 2.134-.277 3.146a.97.97 0 0 1-.85.803A38 38 0 0 1 7 13.023c-1.173 0-2.317-.105-3.423-.207l-.707-.064a.98.98 0 0 1-.894-.805a19 19 0 0 1-.264-3.12c0-1.262.123-2.498.357-3.646"/><path class="d" d="M.974 4.632c.13.355.49.557.869.55c3.375-.058 6.796.001 10.305.01c.383.002.742-.213.872-.573a3.5 3.5 0 0 0 .23-1.196c0-.43-.088-.85-.241-1.255c-.125-.329-.45-.527-.802-.543a109 109 0 0 0-10.433 0c-.341.016-.659.204-.783.523c-.158.41-.241.839-.241 1.275c0 .415.08.817.224 1.209M5.558 8.11h2.884M2.055 5.247a18.4 18.4 0 0 0-.343 3.58c0 1.076.095 2.115.264 3.12a.98.98 0 0 0 .894.805c1.322.116 2.705.271 4.13.271a38 38 0 0 0 4.162-.246a.97.97 0 0 0 .85-.803c.166-1.012.276-2.061.276-3.146c0-1.24-.13-2.448-.346-3.58"/>',
+ almacen:'<path class="l" fill-rule="evenodd" d="m5.497 6.651l3.915-4.894a2.014 2.014 0 1 1 2.831 2.83L7.185 8.635a3.2 3.2 0 0 0-.817-1.356a3.3 3.3 0 0 0-.871-.627"/><path class="w" d="M2.126 7.278c1.414-1.414 3.182-1.06 4.242 0s1.414 2.829 0 4.243s-3.492 1.574-5.303 1.06c1.392-1.392-.48-3.763 1.06-5.303"/><path class="d" d="M2.126 7.278c1.414-1.414 3.182-1.06 4.242 0s1.414 2.829 0 4.243s-3.492 1.574-5.303 1.06c1.392-1.392-.48-3.763 1.06-5.303"/><path class="d" d="m5.494 6.655l3.919-4.898a2.014 2.014 0 0 1 2.996-.166v0a2.014 2.014 0 0 1-.166 2.997L7.185 8.634"/>',
+ recibi:'<defs><path class="w" id="SVGGRswucRt" d="M12.75 4.513s-1-2.5-3-3.5h-5.5c-2 1-3 3.5-3 3.5z"/></defs><path class="l" d="M1.033 11.365C.81 9.89.578 7.202 1.25 4.513h11.5c.672 2.689.44 5.378.217 6.851c-.104.681-.7 1.15-1.388 1.15H2.42c-.688 0-1.284-.469-1.388-1.15Z"/><use href="#SVGGRswucRt"/><path class="d" d="M2.75 12.513h-.329c-.688 0-1.284-.468-1.388-1.148C.81 9.89.578 7.202 1.25 4.513h11.5c.672 2.689.44 5.378.217 6.851c-.104.681-.7 1.15-1.388 1.15h-.329"/><use href="#SVGGRswucRt"/><path class="d" d="M12.75 4.513s-1-2.5-3-3.5h-5.5c-2 1-3 3.5-3 3.5zm-11.5 0h11.5M7 1.013v3.5m2.052 6.622c-.418.837-1.256 1.674-2.093 2.093c-.837-.419-1.674-1.256-2.093-2.093m2.092-3.262v5.332"/>',
+ problema:'<path class="l" d="M1.527 5.552a26.5 26.5 0 0 1 3.968-3.979c.898-.729 1.974-.724 2.873 0a25.7 25.7 0 0 1 3.97 3.979c.688.857.693 1.93 0 2.786a26.5 26.5 0 0 1-4.014 4.012c-.842.68-1.915.675-2.758 0a25.7 25.7 0 0 1-4.04-4.04c-.675-.843-.68-1.916 0-2.758"/><path class="d" d="M1.527 5.552a26.5 26.5 0 0 1 3.968-3.979c.898-.729 1.974-.724 2.873 0a25.7 25.7 0 0 1 3.97 3.979c.688.857.693 1.93 0 2.786a26.5 26.5 0 0 1-4.014 4.012c-.842.68-1.915.675-2.757 0a25.7 25.7 0 0 1-4.04-4.04c-.676-.843-.68-1.916 0-2.758M7 4.092v3.44m0 1.756v.62"/>',
+ reparar:'<path class="l" d="M.885 11.646c.05.953.78 1.847 1.734 1.854h.052c.954-.007 1.684-.901 1.734-1.854q.025-.44.026-.89c0-.586-.039-1.157-.08-1.71c-.034-.476-.395-.87-.87-.908a10.5 10.5 0 0 0-1.67 0c-.476.037-.838.432-.873.908c-.04.553-.08 1.124-.08 1.71q.002.45.027.89"/><path class="w" d="M1.402 2.68c.016.686.556 1.261 1.243 1.261s1.227-.575 1.243-1.261c.01-.424.006-.842-.011-1.268a.936.936 0 0 0-.88-.902a7 7 0 0 0-.705 0a.936.936 0 0 0-.879.902c-.017.426-.02.844-.01 1.268"/><path class="d" d="M1.402 2.68c.016.686.556 1.261 1.243 1.261v0c.687 0 1.227-.575 1.243-1.261c.01-.424.006-.842-.011-1.268a.936.936 0 0 0-.88-.902a7 7 0 0 0-.705 0a.936.936 0 0 0-.879.902c-.017.426-.02.844-.01 1.268m1.242 5.292V3.968"/><path class="l" d="M7.971.64c0 2 .548 2.494 1.521 2.494c.974 0 1.521-.494 1.521-2.494c0-.08.074-.138.15-.116c1.397.4 2.159 1.393 2.159 2.872c0 1.388-.671 2.347-1.909 2.791a.11.11 0 0 0-.072.11c.038.657.071 2.083.071 2.774s-.033 2.133-.07 2.79c-.046.783-.61 1.506-1.39 1.594a4.2 4.2 0 0 1-.92 0c-.779-.088-1.344-.811-1.388-1.594c-.038-.657-.071-2.1-.071-2.79s.033-2.117.07-2.774a.11.11 0 0 0-.071-.11c-1.238-.444-1.91-1.403-1.91-2.791c0-1.48.763-2.471 2.16-2.872a.118.118 0 0 1 .15.116"/><path class="d" d="M.885 11.646c.05.953.78 1.847 1.734 1.854h.052c.954-.007 1.684-.901 1.734-1.854q.025-.44.026-.89c0-.586-.039-1.157-.08-1.71c-.034-.476-.395-.87-.87-.908a10.5 10.5 0 0 0-1.67 0c-.476.037-.838.432-.873.908c-.04.553-.08 1.124-.08 1.71q.002.45.027.89M7.971.64c0 2 .548 2.494 1.521 2.494c.974 0 1.521-.494 1.521-2.494c0-.08.074-.138.15-.116c1.397.4 2.159 1.393 2.159 2.872c0 1.388-.671 2.347-1.909 2.791a.11.11 0 0 0-.072.11c.038.657.071 2.083.071 2.774s-.033 2.133-.07 2.79c-.046.783-.61 1.506-1.39 1.594a4.2 4.2 0 0 1-.92 0c-.779-.088-1.344-.811-1.388-1.594c-.038-.657-.071-2.1-.071-2.79s.033-2.117.07-2.774a.11.11 0 0 0-.071-.11c-1.238-.444-1.91-1.403-1.91-2.791c0-1.48.763-2.471 2.16-2.872a.118.118 0 0 1 .15.116"/>',
+ cal:'<path class="l" d="M1.198 10.525c.161 1.44 1.331 2.582 2.778 2.652c1 .048 2.021.073 3.13.073s2.13-.025 3.13-.073c1.447-.07 2.617-1.212 2.778-2.652c.109-.97.198-1.963.198-2.975s-.09-2.006-.198-2.976c-.161-1.44-1.331-2.582-2.778-2.652c-1-.048-2.021-.073-3.13-.073s-2.13.025-3.13.073c-1.447.07-2.617 1.213-2.778 2.652C1.089 5.544 1 6.537 1 7.55s.09 2.006.198 2.975"/><path class="d" d="M1.198 10.525c.161 1.44 1.331 2.582 2.778 2.652c1 .048 2.021.073 3.13.073s2.13-.025 3.13-.073c1.447-.07 2.617-1.212 2.778-2.652c.109-.97.198-1.963.198-2.975s-.09-2.006-.198-2.976c-.161-1.44-1.331-2.582-2.778-2.652c-1-.048-2.021-.073-3.13-.073s-2.13.025-3.13.073c-1.447.07-2.617 1.213-2.778 2.652C1.089 5.544 1 6.537 1 7.55s.09 2.006.198 2.975M4.253.75v2.5M9.75.75v2.5M4 6.05h.5m-.5 3h.5m2.25-3h.5m2.25 0h.5m-3.25 3h.5"/>',
+ registros:'<path class="l" d="M1.092 10.525c.161 1.44 1.331 2.582 2.778 2.652c1 .048 2.021.073 3.13.073s2.13-.025 3.13-.073c1.447-.07 2.617-1.213 2.778-2.652c.109-.97.198-1.963.198-2.976s-.09-2.006-.198-2.975c-.161-1.44-1.331-2.582-2.778-2.652c-1-.048-2.021-.073-3.13-.073s-2.13.025-3.13.073c-1.447.07-2.617 1.213-2.778 2.652c-.109.97-.198 1.963-.198 2.975s.09 2.007.198 2.976"/><path class="d" d="M1.092 10.525c.161 1.44 1.331 2.582 2.778 2.652c1 .048 2.021.073 3.13.073s2.13-.025 3.13-.073c1.447-.07 2.617-1.213 2.778-2.652c.109-.97.198-1.963.198-2.976s-.09-2.006-.198-2.975c-.161-1.44-1.331-2.582-2.778-2.652c-1-.048-2.021-.073-3.13-.073s-2.13.025-3.13.073c-1.447.07-2.617 1.213-2.778 2.652c-.109.97-.198 1.963-.198 2.975s.09 2.007.198 2.976M4 .75v2.54m6-2.54v2.54M7 .75v2.54M3.922 6.502h6.156M3.922 9.471h2.951"/>',
+ colores:'<path class="w" d="M12.5 6.689L7.75 10.71V1.647a2 2 0 0 1 2.497.266l2.123 2.12c.735.734.778 1.873.13 2.656M.75 8v3.25a2 2 0 0 0 2 2h3a2 2 0 0 0 2-2V8z"/><path class="l" fill-rule="evenodd" d="M4.75 13.25h6.5a2 2 0 0 0 2-2v-3c0-.632-.293-1.195-.75-1.561L7.75 10.71v.54a2 2 0 0 1-2 2zm-4-10.5V8h7V2.75a2 2 0 0 0-2-2h-3a2 2 0 0 0-2 2"/><path class="d" d="M.75 11.25v-8.5a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v8.5a2 2 0 0 1-2 2h-3a2 2 0 0 1-2-2"/><path class="d" d="M.75 8v3.25a2 2 0 0 0 2 2h3a2 2 0 0 0 2-2V8zM1 8h6.5M1 4.5h6.5m-3.25 6.034v.182"/><path class="d" d="M4.75 13.25h6.5a2 2 0 0 0 2-2v-3c0-.632-.293-1.195-.75-1.562"/><path class="d" d="m12.372 6.86l-4.638 4.647q.016-.126.016-.257V1.647a2 2 0 0 1 2.497.266l2.123 2.12a2 2 0 0 1 .002 2.828"/>',
+ papel:'<path class="l" d="M2.716 12.552c.892.124 1.81.24 2.749.24c1.24 0 2.903-.048 4.123-.123a90 90 0 0 0 1.853-.135a1.864 1.864 0 0 0 1.713-1.753c.093-1.703.129-3.53.138-5.315a.996.996 0 0 0-.998-1h-2.189c-.054-.669-.119-1.327-.176-1.97a1.04 1.04 0 0 0-.893-.933c-1.145-.156-2.341-.354-3.571-.354s-2.426.198-3.572.354c-.477.066-.85.452-.893.932C.872 3.937.706 5.446.706 7c0 1.26.11 2.489.219 3.678a2.096 2.096 0 0 0 1.791 1.874"/><path class="w" d="M3.442 6.46a.52.52 0 0 0 .469.444c.512.046 1.046.1 1.595.1c.55 0 1.083-.054 1.596-.1a.52.52 0 0 0 .468-.444c.053-.369.11-.752.11-1.145s-.057-.776-.11-1.145a.52.52 0 0 0-.468-.445c-.513-.045-1.047-.1-1.596-.1s-1.083.055-1.595.1a.52.52 0 0 0-.469.445c-.053.369-.11.752-.11 1.145s.057.776.11 1.145"/><path class="d" d="M3.442 6.46a.52.52 0 0 0 .469.444c.512.046 1.046.1 1.595.1c.55 0 1.083-.054 1.596-.1a.52.52 0 0 0 .468-.444c.053-.369.11-.752.11-1.145s-.057-.776-.11-1.145a.52.52 0 0 0-.468-.445c-.513-.045-1.047-.1-1.596-.1s-1.083.055-1.595.1a.52.52 0 0 0-.469.445c-.053.369-.11.752-.11 1.145s.057.776.11 1.145m3.871 3.01H3.648"/><path class="d" d="M10.043 10.439c.095-1.137.18-2.325.18-3.439c0-1.554-.166-3.063-.294-4.505a1.04 1.04 0 0 0-.893-.932c-1.145-.156-2.341-.354-3.571-.354s-2.426.198-3.572.354c-.477.066-.85.452-.893.932C.872 3.937.706 5.446.706 7c0 1.26.11 2.489.219 3.678a2.096 2.096 0 0 0 1.791 1.874c.892.124 1.81.24 2.749.24c1.24 0 2.903-.048 4.123-.123a90 90 0 0 0 1.853-.135a1.864 1.864 0 0 0 1.713-1.753c.093-1.703.129-3.53.138-5.315a.996.996 0 0 0-.998-1h-2.189"/>',
+ actualizar:'<path class="l" d="M7 13.25c4 0 6.25-2.25 6.25-6.25S11 .75 7 .75S.75 3 .75 7S3 13.25 7 13.25"/><path class="d" d="M7 13.25c4 0 6.25-2.25 6.25-6.25S11 .75 7 .75S.75 3 .75 7S3 13.25 7 13.25"/><path class="d" d="M9.707 6.49A3 3 0 1 0 8.987 9"/><path class="d" d="M10.4 4.474q.158 1.178-.69 2.01q-1.176.157-2.009-.69"/>',
+ salir:'<path class="l" d="M8.587.85a40 40 0 0 0-5.67 0c-1.013.072-1.787.827-1.833 1.746A89 89 0 0 0 .977 7c0 1.512.037 2.985.107 4.405c.046.919.82 1.674 1.833 1.746a40 40 0 0 0 5.67 0c1.012-.072 1.787-.827 1.832-1.746a90 90 0 0 0 0-8.809C10.373 1.677 9.6.922 8.587.85"/><path class="d" d="M9.838 1.38A2.05 2.05 0 0 0 8.587.85a40 40 0 0 0-5.67 0c-1.013.072-1.787.827-1.833 1.746A89 89 0 0 0 .977 7c0 1.512.037 2.985.107 4.405c.046.919.82 1.674 1.833 1.746a40 40 0 0 0 5.67 0a2.05 2.05 0 0 0 1.25-.53M4.536 7h8.862m-2.843-2.844c1.137.569 2.275 1.707 2.843 2.844c-.568 1.137-1.706 2.275-2.843 2.844"/>',
+ mensaje:'<path class="d" d="M2.868 7.595a2.54 2.54 0 0 0-.413 1.39c0 1.424 1.172 2.579 2.618 2.579c1.409 0 2.558-1.097 2.615-2.472"/><path class="l" d="M11.032 10.132L2.218 7.396c-1.876-.582-1.876-3.238 0-3.82L11.032.84c.192-.06.397-.105.588-.042c2.093.694 2.093 8.683 0 9.376c-.19.063-.396.018-.588-.042"/><path class="d" d="M11.032 10.132L2.218 7.396c-1.876-.582-1.876-3.238 0-3.82L11.032.84c.192-.06.397-.105.588-.042c2.093.694 2.093 8.683 0 9.376c-.19.063-.396.018-.588-.042"/>',
+ corte:'<g class="d" fill="none"><path d="M2.375 5.01c3.681 3.243 6.06 4.61 10.875 6.269"/><path d="M2.917 5.053c1.374 0 2.146-.773 2.146-2.146S4.291.761 2.917.761S.771 1.534.771 2.907s.773 2.146 2.146 2.146M2.375 8.99c3.681-3.243 6.06-4.61 10.875-6.269"/><path d="M2.917 8.947c1.374 0 2.146.773 2.146 2.146s-.772 2.146-2.146 2.146s-2.146-.773-2.146-2.146s.773-2.146 2.146-2.146"/>',
+ terminadas:'<path class="w" d="M11.71 2.995a21 21 0 0 1-.64-1.374a1.07 1.07 0 0 0-.888-.677A33 33 0 0 0 7 .787c-1.269 0-2.148.065-3.211.16a1.06 1.06 0 0 0-.868.64c-.17.39-.363.782-.559 1.18c-.395.804-.802 1.63-1.06 2.524c.17-.269.46-.453.794-.479l.892-.07C4.284 4.635 5.626 4.526 7 4.526s2.716.109 4.011.214q.45.038.892.071c.333.026.623.21.793.477c-.268-.85-.633-1.583-.986-2.294Z"/><path class="d" d="M1.302 5.29c.258-.893.665-1.72 1.06-2.524c.196-.397.388-.788.559-1.18c.154-.352.482-.606.868-.64a33 33 0 0 1 3.21-.16c1.258 0 2.132.065 3.183.158c.4.035.736.307.887.677c.19.465.414.915.641 1.374c.353.71.717 1.444.986 2.294M7 4.527V.787"/><path class="l" d="M1.155 12.061c.074.469.464.83.941.867c1.569.12 3.211.285 4.904.285c1.692 0 3.335-.165 4.903-.285c.477-.037.867-.398.94-.867c.162-1.024.355-2.093.355-3.19c0-1.1-.193-2.167-.354-3.192a1.034 1.034 0 0 0-.941-.867c-1.568-.12-3.211-.285-4.903-.285c-1.693 0-3.335.165-4.904.285a1.03 1.03 0 0 0-.94.867C.993 6.704.801 7.772.801 8.87s.192 2.167.353 3.191Z"/><path class="d" d="M1.155 12.061c.074.469.464.83.941.867c1.569.12 3.211.285 4.904.285c1.692 0 3.335-.165 4.903-.285c.477-.037.867-.398.94-.867c.162-1.024.355-2.093.355-3.19c0-1.1-.193-2.167-.354-3.192a1.034 1.034 0 0 0-.941-.867c-1.568-.12-3.211-.285-4.903-.285c-1.693 0-3.335.165-4.904.285a1.03 1.03 0 0 0-.94.867C.993 6.704.801 7.772.801 8.87s.192 2.167.353 3.191Zm7.537-1.486h2.021"/>',
+ inventario:'<path class="l" d="M1.516 3.515C3.356 2.312 4.915 1.537 6.999.87c2.085.667 3.645 1.442 5.485 2.645a.98.98 0 0 1 .437.726c.183 1.968.193 3.562.002 5.523a.97.97 0 0 1-.435.719c-1.842 1.204-3.403 1.98-5.489 2.647c-2.085-.667-3.645-1.443-5.486-2.647a.97.97 0 0 1-.436-.72C.886 7.804.895 6.21 1.08 4.24a.98.98 0 0 1 .437-.725Z"/><path class="w" fill-rule="evenodd" d="m7 6.561l5.688-2.743v-.125a1 1 0 0 0-.204-.178C10.644 2.312 9.084 1.536 7 .87c-2.084.666-3.644 1.442-5.483 2.645a1 1 0 0 0-.205.18v.123l5.69 2.743Z"/><path class="d" d="M1.516 3.515C3.356 2.312 4.916 1.537 7 .87c2.084.667 3.644 1.442 5.484 2.645c.249.163.41.43.437.726c.183 1.968.193 3.562.002 5.523a.97.97 0 0 1-.435.719C10.646 11.687 9.085 12.463 7 13.13c-2.086-.667-3.646-1.443-5.487-2.647a.97.97 0 0 1-.436-.72C.887 7.804.896 6.21 1.08 4.24a.98.98 0 0 1 .437-.725Z"/><path class="d" d="M12.688 3.822L7 6.562L1.31 3.82M7 6.562v6.568"/>',
+ mermas:'<path class="l" d="M1.862 11.512C1.017 8.438.883 4 .954 1.672A.96.96 0 0 1 1.926.75h10.148c.522 0 .956.4.972.922c.07 2.328-.063 6.766-.908 9.84c-.301 1.096-1.356 1.738-2.492 1.738H4.354c-1.136 0-2.191-.642-2.492-1.738"/><path class="d" d="M1.862 11.512C1.017 8.438.883 4 .954 1.672A.96.96 0 0 1 1.926.75h10.148c.522 0 .956.4.972.922c.07 2.328-.063 6.766-.908 9.84c-.301 1.096-1.356 1.738-2.492 1.738H4.354c-1.136 0-2.191-.642-2.492-1.738"/><path class="d" d="M4.811 9.751c-.065-.481-.074-1.404-.042-1.868a2.63 2.63 0 0 0 4.724-.216M9.433 3.5c.064.481.074 1.404.042 1.868a2.63 2.63 0 0 0-4.724.216"/>',
+ devol:'<path class="l" d="M13.04 10.269a3.13 3.13 0 0 1-2.753 2.76c-1.07.119-2.167.221-3.287.221s-2.218-.102-3.287-.222a3.13 3.13 0 0 1-2.753-2.76C.846 9.205.75 8.114.75 7s.096-2.205.21-3.269A3.13 3.13 0 0 1 3.713.971C4.783.853 5.88.75 7 .75s2.218.102 3.287.222a3.13 3.13 0 0 1 2.753 2.76c.114 1.063.21 2.155.21 3.268s-.096 2.205-.21 3.269"/><path class="d" d="M13.04 10.269a3.13 3.13 0 0 1-2.753 2.76c-1.07.119-2.167.221-3.287.221s-2.218-.102-3.287-.222a3.13 3.13 0 0 1-2.753-2.76C.846 9.205.75 8.114.75 7s.096-2.205.21-3.269A3.13 3.13 0 0 1 3.713.971C4.783.853 5.88.75 7 .75s2.218.102 3.287.222a3.13 3.13 0 0 1 2.753 2.76c.114 1.063.21 2.155.21 3.268s-.096 2.205-.21 3.269"/><path class="d" d="M9.5 8H6.527a2 2 0 0 1-2-1.973L4.5 4"/><path class="d" d="M8.078 6.005c.798.399 1.596 1.197 1.995 1.995c-.399.798-1.197 1.596-1.995 1.995"/>',
+ tema:'<path class="l" d="M7 13.25c4 0 6.25-2.25 6.25-6.25S11 .75 7 .75S.75 3 .75 7S3 13.25 7 13.25"/><path class="w" d="M9.675 4.522a2.46 2.46 0 0 0 0 4.919c.25 0 .442.3.258.47a3.996 3.996 0 1 1 0-5.86c.184.17-.007.471-.258.471"/><path class="d" d="M9.675 4.522a2.46 2.46 0 0 0 0 4.919c.25 0 .442.3.258.47a3.996 3.996 0 1 1 0-5.86c.184.17-.007.471-.258.471"/><path class="d" d="M7 13.25c4 0 6.25-2.25 6.25-6.25S11 .75 7 .75S.75 3 .75 7S3 13.25 7 13.25"/>',
+ campana:'<path class="l" d="M.852 9.507a6.148 6.148 0 0 1 12.296 0l-2.082.483a18 18 0 0 1-8.133 0z"/><path class="d" d="M.852 9.507a6.148 6.148 0 0 1 12.296 0l-2.082.483a18 18 0 0 1-8.133 0zM7 3.359V.994m-1.419 0H8.42M.852 12.278l2.081.482a18 18 0 0 0 8.133 0l2.082-.482"/>',
+ area:'<path class="d" d="m2.374 9.907l.024.43a1.9 1.9 0 0 0 1.788 1.789q.697.04 1.383.062M8.601 1.854a48 48 0 0 1 1.464.064c.964.057 1.73.824 1.788 1.788q.029.481.047.957"/><path class="l" d="M3.83 4.585c1.47 0 2.418 1.155 2.418 2.676H1.413c0-1.521.948-2.676 2.417-2.676"/><path class="d" d="M3.83 4.585c1.47 0 2.418 1.155 2.418 2.676H1.413c0-1.521.948-2.676 2.417-2.676"/><path class="l" d="M10.47 10.262c1.47 0 2.418 1.154 2.418 2.676H8.052c0-1.522.949-2.676 2.418-2.676"/><path class="d" d="M10.47 10.262c1.47 0 2.418 1.154 2.418 2.676H8.052c0-1.522.949-2.676 2.418-2.676"/><path class="l" d="M3.83 4.585c1.055 0 1.648-.593 1.648-1.647S4.885 1.29 3.83 1.29s-1.647.593-1.647 1.648s.593 1.647 1.647 1.647"/><path class="d" d="M3.83 4.585c1.055 0 1.648-.593 1.648-1.647S4.885 1.29 3.83 1.29s-1.647.593-1.647 1.648s.593 1.647 1.647 1.647"/><path class="l" d="M10.47 10.262c1.054 0 1.648-.593 1.648-1.647s-.594-1.648-1.648-1.648c-1.055 0-1.648.593-1.648 1.648s.593 1.647 1.648 1.647"/><path class="d" d="M10.47 10.262c1.054 0 1.648-.593 1.648-1.647s-.594-1.648-1.648-1.648c-1.055 0-1.648.593-1.648 1.648s.593 1.647 1.648 1.647"/>'
+};
+ICON.menu3='<path d="M4 7h16M4 12h16M4 17h16"/>';
+function fx(n,s){ s=s||40; return '<svg class="fx" aria-hidden="true" width="'+s+'" height="'+s+'" viewBox="0 0 14 14" fill="none" stroke-linecap="round" stroke-linejoin="round">'+(FX[n]||'')+'</svg>'; }
+
+/* ---------- v4.76: paletas de colores. Cada quien elige la suya en "Mis colores" (se guarda en este celular, por nombre).
+   Los colores con significado no cambian: rojo atrasado, verde listo y colores de cada área. ---------- */
+var PALETAS=[
+ {id:'azul',   n:'Original (azul)', s:['#15304F','#1F5FA8','#E8892B','#B9520B','#1D7748'], top:'#15304F', pri:'#1F5FA8', reg:'#B9520B', hacer:'#1F5FA8', alm:'#E8892B', prob:'#BE3326', cons:'#1D7748'},
+ {id:'selva',  n:'Selva',           s:['#00a878','#d8f1a0','#f3c178','#fe5e41','#0b0500'], top:'#00a878', pri:'#00a878', reg:'#fe5e41', hacer:'#00a878', alm:'#f3c178', prob:'#fe5e41', cons:'#9cc94a'},
+ {id:'mar',    n:'Mar y chile',     s:['#00916e','#feefe5','#ffcf00','#ee6123','#fa003f'], top:'#00916e', pri:'#00916e', reg:'#ee6123', hacer:'#00916e', alm:'#ffcf00', prob:'#fa003f', cons:'#e0a37a'},
+ {id:'cereza', n:'Cereza y oro',    s:['#ad343e','#474747','#f2af29','#000000','#e0e0ce'], top:'#ad343e', pri:'#ad343e', reg:'#f2af29', hacer:'#474747', alm:'#f2af29', prob:'#ad343e', cons:'#b8b89a'},
+ {id:'bosque', n:'Bosque y ámbar',  s:['#012622','#003b36','#ece5f0','#e98a15','#59114d'], top:'#012622', pri:'#003b36', reg:'#e98a15', hacer:'#003b36', alm:'#e98a15', prob:'#59114d', cons:'#8f7fa0'},
+ {id:'noche',  n:'Noche y miel',    s:['#090446','#786f52','#feb95f','#f71735','#c2095a'], top:'#090446', pri:'#090446', reg:'#f71735', hacer:'#090446', alm:'#feb95f', prob:'#c2095a', cons:'#786f52'}
+];
+var GRIS_OTROS='#6B7785';
+function hexRgb(h){ h=String(h).replace('#',''); if(h.length===3) h=h.replace(/(.)/g,'$1$1'); return [0,2,4].map(function(i){ return parseInt(h.substr(i,2),16)||0; }); }
+function mezcla(a,b,p){ var A=hexRgb(a),B=hexRgb(b); return '#'+A.map(function(v,i){ return ('0'+Math.round(v*p+B[i]*(1-p)).toString(16)).slice(-2); }).join(''); }
+function luz(c){ return hexRgb(c).map(function(v){ v/=255; return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4); }).reduce(function(a,v,i){ return a+v*[0.2126,0.7152,0.0722][i]; },0); }
+function contraste(a,b){ var x=luz(a),y=luz(b); return (Math.max(x,y)+0.05)/(Math.min(x,y)+0.05); }
+/* acerca el color a "hacia" (negro o blanco) hasta que se lea bien sobre "fondo" */
+function legible(c,fondo,hacia,min){ var p=1, r=c; while(p>0 && contraste(r,fondo)<(min||4.5)){ p-=0.05; r=mezcla(c,hacia,p); } return r; }
+function oscuroActivo(){ return document.body.classList.contains('oscuro'); }
+function paletaMia(){ var id=S.nombre?leer('paleta_'+S.nombre,'azul'):'azul'; for(var i=0;i<PALETAS.length;i++) if(PALETAS[i].id===id) return PALETAS[i]; return PALETAS[0]; }
+/* estilo de un cuadro con el color de su grupo: fondo suave, letra e ícono del mismo tono */
+function tonoVars(c){
+  var o=oscuroActivo(), card=o?'#182637':'#FFFFFF', bg=o?mezcla(c,card,0.3):mezcla(c,'#FFFFFF',0.16);
+  var tx=o?legible(mezcla(c,'#FFFFFF',0.5),bg,'#FFFFFF'):legible(c,bg,'#000000');
+  return '--tb:'+bg+';--tt:'+tx+';--fxD:'+tx+';--fxL:'+(o?mezcla(c,card,0.65):mezcla(c,'#FFFFFF',0.45))+';--fxW:'+(o?card:'#FFFFFF');
+}
+var paletaPuesta='';
+function aplicarPaleta(){
+  var p=paletaMia(), o=oscuroActivo(), k=p.id+(o?'o':'c'), st=document.body.style;
+  if(k===paletaPuesta) return; paletaPuesta=k;
+  ['--top','--y','--yx','--azS','--nar','--narTx','--narS'].forEach(function(v){ st.removeProperty(v); });
+  var top=legible(p.top,'#FFFFFF','#000000');
+  st.setProperty('--top',top);
+  var m=document.querySelector('meta[name=theme-color]'); if(m) m.setAttribute('content', top);
+  if(p.id==='azul') return;   /* la original se queda con los colores de siempre */
+  var card=o?'#182637':'#FFFFFF', y=legible(p.pri,'#FFFFFF','#000000'), n=legible(p.reg,'#FFFFFF','#000000');
+  st.setProperty('--y',y); st.setProperty('--nar',n);
+  st.setProperty('--yx', o?legible(p.pri,card,'#FFFFFF'):y);
+  st.setProperty('--narTx', o?legible(p.reg,card,'#FFFFFF'):n);
+  st.setProperty('--azS', o?mezcla(p.pri,card,0.3):mezcla(p.pri,'#FFFFFF',0.12));
+  st.setProperty('--narS', o?mezcla(p.reg,card,0.3):mezcla(p.reg,'#FFFFFF',0.12));
+}
+function misColores(){
+  S.tab=''; var mia=paletaMia().id;
+  var h='<button class="back" onclick="menu()">'+ic('back',18,0,3)+'Inicio</button><h2>Mis colores</h2><p class="sub">Elige cómo se ve tu app. Solo cambia para ti.</p><div class="pal-g">';
+  PALETAS.forEach(function(p,i){
+    var on=p.id===mia;
+    h+='<button class="pal'+(on?' on':'')+'" aria-pressed="'+on+'" onclick="elegirPaleta('+i+')">'+
+       '<span class="pal-sw">'+p.s.map(function(c){ return '<span style="background:'+c+'"></span>'; }).join('')+'</span>'+
+       '<span class="pal-mini">'+['hacer','alm','prob','cons'].map(function(g,j){ return '<span style="'+tonoVars(p[g])+'">'+fx(['avance','almacen','problema','comova'][j],28)+'</span>'; }).join('')+'</span>'+
+       '<span class="pal-n">'+(on?ic('check',20,0,3):'')+esc(p.n)+'</span></button>';
+  });
+  pantalla(h+'</div>');
+}
+function elegirPaleta(i){ guardar('paleta_'+S.nombre, PALETAS[i].id); aplicarPaleta(); misColores(); avisoCorto('Listo: '+PALETAS[i].n); }
+
+/* ---------- v4.76: barra de abajo (como Instagram) y hojas que suben con los cuadros ---------- */
+function hayBarra(){ return !!(S.nombre && S.datos && S.datos.lotes) && !$('app').querySelector('.fijo,.name,.teclado'); }
+function pintarBarra(){
+  var b=$('barra'); if(!b){ b=document.createElement('nav'); b.id='barra'; b.className='barra'; b.setAttribute('aria-label','Menú principal'); document.body.appendChild(b); }
+  var si=hayBarra(); document.body.classList.toggle('conBarra',si); b.style.display=si?'':'none'; if(!si) return;
+  var t=S.tab, p=paletaMia();
+  var bt=function(k,txt){ var on=t===k; return '<button class="'+(on?'on':'')+'"'+(on?' aria-current="page"':'')+' onclick="irTab(\''+k+'\')" style="'+(on?tonoVars(p.pri):'--fxD:var(--mu);--fxL:var(--chip);--fxW:var(--card)')+'">'+fx(k,28)+txt+'</button>'; };
+  b.innerHTML=bt('inicio','Inicio')+bt('lotes','Lotes')+
+    '<button onclick="hoja(\'reg\')"><span class="mas">'+ic('plus',26,'#fff',3)+'</span>Registrar</button>'+
+    bt('comova','Cómo va')+
+    '<button onclick="hoja(\'menu\')">'+ic('menu3',28,0,2.4)+'Menú</button>';
+}
+function irTab(k){
+  cerrarHoja(); S.tab=k;
+  if(k==='inicio') return menu();
+  if(k==='lotes') return lotes();
+  if(k==='comova') return (S.datos.areasFases && S.datos.hechas) ? comoVaArea() : calendario();
+}
+function temaTxt(){ return {claro:'Tema: claro', oscuro:'Tema: oscuro', auto:'Tema: automático'}[leer('tema','claro')]||'Tema'; }
+/* Qué cuadros salen en cada hoja: 'reg' (botón Registrar) o 'menu' (botón Menú) */
+function opcionesHoja(k){
+  var A=esAdmin(), p=paletaMia(), g=[];
+  var it=function(ico,n,f,col,tab){ return {ico:ico, n:n, f:f, c:p[col]||col, tab:tab||''}; };
+  var rep=(S.datos.reparaciones||[]).reduce(function(a,x){ return a+x.cant; },0);
+  var alm=S.datos.almacen?it('almacen',tituloAlm(),"almacen(null,'Salida')",'alm'):null;
+  if(k==='reg'){
+    if(A){
+      g.push({t:'¿Qué hiciste?', i:[it('corte','Corté piezas','corte()','hacer'), it('estante','Tomé del estante','estante()','hacer'), alm, S.datos.mensajes?it('mensaje','Mandar mensaje','mensajes()','alm'):null]});
+      g.push({t:'Calidad', i:[it('problema','Reportar problema','problema()','prob'), rep?it('reparar','Por reparar ('+rep+')','reparaciones()','prob'):null,
+        S.datos.mermas?it('mermas','Mermas · scrap','mermas()','prob'):null, S.datos.devoluciones?it('devol','Devoluciones','devoluciones()','prob'):null]});
+    } else {
+      var lleg=0; try{ lleg=llegadas(miArea()).filter(function(x){ return x.conf>0; }).length; }catch(e){}
+      g.push({t:'¿Qué hiciste?', i:[it('avance','Avance de un lote','lotes()','hacer','lotes'), puedeEstante()?it('estante','Tomé del estante','estante()','hacer'):null, alm,
+        lleg?it('recibi','Recibí piezas','irRecibi()','alm','inicio'):null]});
+      g.push({t:'Algo salió mal', i:[it('problema','Reportar problema','problema()','prob'), rep?it('reparar','Por reparar ('+rep+')','reparaciones()','prob'):null]});
+    }
+  } else {
+    var cv=S.datos.areasFases && S.datos.hechas;
+    g.push({t:'Consultar', i:[A?it('avance','Avance de los lotes','lotes()','cons','lotes'):null,
+      cv?it('comova',miArea()==='Todas'?'Cómo va cada área':'Cómo va mi área','comoVaArea()','cons','comova'):null,
+      A?it('inventario','Inventario de piezas','inventarioPiezas()','cons'):null, A&&S.datos.terminados?it('terminadas','Urnas terminadas','terminados()','cons'):null,
+      S.datos.calendario?it('cal','Calendario','calendario()','cons'):null, it('registros','Mis registros','misRegistros()','cons')]});
+    g.push({t:'Otros', i:[it('colores','Mis colores','misColores()','pri'), it('papel','Hoja de papel','S.papel=true;menu()',GRIS_OTROS,'inicio'),
+      it('actualizar','Actualizar','actualizar()',GRIS_OTROS), it('tema',temaTxt(),"cambiarTema();hoja('menu')",GRIS_OTROS,'inicio'), it('salir','Salir','salirConPendientes()',GRIS_OTROS)]});
+  }
+  g.forEach(function(x){ x.i=x.i.filter(Boolean); });
+  return g.filter(function(x){ return x.i.length; });
+}
+function hoja(k){
+  cerrarHoja();
+  var h='<div class="hj-asa"></div><h2 class="hj-h">'+(k==='reg'?'Registrar':'Menú')+'</h2>';
+  opcionesHoja(k).forEach(function(x){
+    h+='<div class="hj-tit">'+esc(x.t)+'</div><div class="hj-g">'+x.i.map(function(o){
+      return '<button class="hj-t" style="'+tonoVars(o.c)+'" onclick="hojaIr(\''+o.tab+'\');'+o.f+'">'+fx(o.ico,42)+'<b>'+esc(o.n)+'</b></button>'; }).join('')+'</div>';
+  });
+  if(k==='menu') h+='<div class="hj-cred">Íconos: Streamline (streamlinehq.com) · CC BY 4.0</div>';
+  var f=document.createElement('div'); f.id='hojaFondo'; f.className='hj-fondo'; f.onclick=function(){ cerrarHoja(); };
+  var d=document.createElement('div'); d.id='hoja'; d.className='hoja'; d.setAttribute('role','dialog'); d.setAttribute('aria-modal','true'); d.setAttribute('aria-label',k==='reg'?'Registrar':'Menú');
+  d.innerHTML=h; document.body.appendChild(f); document.body.appendChild(d);
+  arrastreHoja(d); armarAtras(); S.hojaAb=k;
+}
+/* nombres de los cuadros de "Registrar" y de "Consultar" (lo usan las pruebas) */
+function textosHojas(){ var r=[]; opcionesHoja('reg').concat(opcionesHoja('menu').slice(0,1)).forEach(function(x){ x.i.forEach(function(o){ r.push(o.n); }); }); return r; }
+function todasOps(){ return opcionesHoja('reg').concat(opcionesHoja('menu')).map(function(x){ return x.i.map(function(o){ return o.n; }).join(' | '); }).join(' | '); }
+function hojaIr(tab){ cerrarHoja(); S.tab=tab; }
+function cerrarHoja(){ ['hoja','hojaFondo'].forEach(function(id){ var e=$(id); if(e) e.parentNode.removeChild(e); }); S.hojaAb=null; }
+/* deslizar la hoja hacia abajo la cierra */
+function arrastreHoja(d){
+  var y0=null, dy=0;
+  d.addEventListener('touchstart',function(e){ if(d.scrollTop>0) return; y0=e.touches[0].clientY; dy=0; d.style.transition='none'; },{passive:true});
+  d.addEventListener('touchmove',function(e){ if(y0===null) return; dy=Math.max(0,e.touches[0].clientY-y0); d.style.transform='translateY('+dy+'px)'; },{passive:true});
+  d.addEventListener('touchend',function(){ if(y0===null) return; y0=null; d.style.transition='transform .2s'; if(dy>90) cerrarHoja(); else d.style.transform=''; });
+}
+/* "Recibí piezas": lleva al inicio, a la tarjeta naranja de lo que te mandaron */
+function irRecibi(){ S.tab='inicio'; menu(); setTimeout(function(){ var c=document.querySelector('#app .llegada'); if(c && c.scrollIntoView) c.scrollIntoView({behavior:'smooth', block:'start'}); },60); }
 function dot(c){ return '<i class="dot '+c+'"></i>'; }
 function ahoraLocal(){ var d=new Date(); d.setMinutes(d.getMinutes()-d.getTimezoneOffset()); return d.toISOString().slice(0,16); }
 
@@ -771,7 +962,7 @@ function redibujarSiSeguro(){
   if($('modal') || $('filtModal')) return;
   var ae=document.activeElement; if(ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName) && $('app').contains(ae)) return; /* está escribiendo */
   var y=window.scrollY||0;
-  if(document.querySelector('#app .hero')) menu();
+  if(document.querySelector('#app .hola')) menu();
   else if($('listaLotes') && $('busca')) { filtrarLotes($('busca').value); return; }
   else if(document.querySelector('#app .grid2 .name')) elegirNombre();
   else if(S.vista){ /* pantallas de solo ver (v4.61) */
@@ -1091,34 +1282,17 @@ function menu(){
   h+=desliza('lleg',llegadasHtml());
   h+=desliza('emp',empacarHtml());
   h+=pestanasDz();
-  /* El encargado tiene como tarea principal el corte: para él el botón grande es Corté piezas */
-  h+=esAdmin() ? '<button class="hero" onclick="corte()">'+ic('tijeras',34)+'<span><b>Corté piezas</b><small>Dejé piezas nuevas en el estante</small></span></button>'
-               : '<button class="hero" onclick="lotes()">'+ic('avance',34)+'<span><b>Avance de un lote</b><small>Terminé una fase</small></span></button>';
-  h+='<div class="tiles">'+
-     (puedeEstante()?'<button class="tile" onclick="estante()">'+ic('estante',28)+'<b>Tomé del estante</b></button>':'')+
-     (esAdmin()?'<button class="tile" onclick="lotes()">'+ic('avance',28)+'<b>Avance de los lotes</b></button>':'')+
-     (S.datos.almacen?'<button class="tile" onclick="almacen(null,\'Salida\')">'+(areasAlm().length===1?icAlm(areasAlm()[0],28):ic('brocha',28))+'<b>'+tituloAlm()+'</b></button>':'')+
-     (S.datos.terminados&&esAdmin()?'<button class="tile" onclick="terminados()">'+ic('cajaok',28)+'<b>Urnas terminadas</b></button>':'')+
-     (esAdmin()?'<button class="tile" onclick="inventarioPiezas()">'+ic('estante',28)+'<b>Inventario de piezas</b></button>':'')+
-     (esAdmin()&&S.datos.mensajes?'<button class="tile" onclick="mensajes()">'+ic('megafono',28)+'<b>Mandar mensaje</b></button>':'')+
-     (S.datos.reparaciones&&S.datos.reparaciones.length?'<button class="tile" onclick="reparaciones()">'+ic('llave',28)+'<b>Por reparar ('+S.datos.reparaciones.reduce(function(a,x){ return a+x.cant; },0)+')</b></button>':'')+
-     '<button class="tile" onclick="problema()"><span class="roja">'+ic('alert',28)+'</span><b>Reportar problema</b></button>'+
-     (esAdmin()&&S.datos.mermas?'<button class="tile" onclick="mermas()"><span class="roja">'+ic('trash',28)+'</span><b>Mermas · scrap</b></button>':'')+
-     (esAdmin()&&S.datos.devoluciones?'<button class="tile" onclick="devoluciones()">'+ic('camion',28)+'<b>Devoluciones</b></button>':'')+
-     (S.datos.areasFases&&S.datos.hechas?'<button class="tile" onclick="comoVaArea()">'+ic('chart',28)+'<b>'+(miArea()==='Todas'?'Cómo va cada área':'Cómo va mi área')+'</b></button>':'')+
-     (S.datos.calendario?'<button class="tile" onclick="calendario()">'+ic('cal',28)+'<b>Calendario</b></button>':'')+
-     '</div>';
+  /* v4.76: los cuadros de antes ahora están en la barra de abajo: "Registrar" (lo que hiciste) y "Menú" (consultar y otros).
+     El inicio se queda con los avisos y el avance de la semana. */
+  if(!avisosEnInicio(h)) h+='<div class="ini-vacio" style="'+tonoVars(paletaMia().hacer)+'">'+fx('avance',48)+'<b>Todo al día</b><span>Toca <b>Registrar</b> abajo para anotar lo que hiciste</span></div>';
   h+=barrasAvance();
-  h+='<div class="herr">'+
-     '<button onclick="misRegistros()">'+ic('registros')+'Mis registros</button>'+
-     '<button onclick="S.papel=true;menu()">'+ic('paper')+'Hoja de papel</button>'+
-     '<button onclick="actualizar()">'+ic('refresh')+'Actualizar</button>'+
-     '<button onclick="salirConPendientes()">'+ic('salir')+'Salir</button></div>';
-  h+='<button class="link tema" onclick="cambiarTema()">'+TEMAS[leer('tema','claro')]+'</button>';
   if(!esInstalada() && (promptInstalar || esIphone())) h+='<button class="big b4" onclick="instalar()">'+ic('install',28)+'<span>Instalar la app en este celular<small>Para abrirla aunque no haya internet</small></span></button>';
   h+='<div class="ver">Versión '+VERSION+(S.datos&&S.datos.actualizado?' · datos del '+new Date(S.datos.actualizado).toLocaleString('es-MX',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'')+'</div>';
+  S.tab='inicio';
   pantalla(h);
 }
+/* ¿quedó algún aviso visible en el inicio? (si no, sale "Todo al día") */
+function avisosEnInicio(h){ var d=document.createElement('div'); d.innerHTML=h; return !!d.querySelector('.dz,.warn,.card,.perm-enc'); }
 function puedeEstante(){ return esAdmin() || miArea()==='Lijado'; }
 /* ---------- lo que otra área le mandó a la mía (fases "Mandar ...") ----------
    Llegaron = piezas registradas en la fase "Mandar…"; pendientes = llegaron − las que mi área ya registró en la fase que sigue. */
@@ -2407,7 +2581,7 @@ function avisoArea(nuevos){
     else { d.style.transition='transform .2s'; d.style.transform=''; d.style.opacity=''; if(Math.abs(dx)>8){ movio=true; setTimeout(function(){ movio=false; },400); } } });
   document.body.appendChild(d);
   try{ navigator.vibrate && navigator.vibrate([200,100,200]); }catch(e){}
-  try{ if(document.querySelector('#app .hero')) menu(); else pintarCampana(); }catch(e){}
+  try{ if(document.querySelector('#app .hola')) menu(); else pintarCampana(); }catch(e){}
   try{
     if(puedeAvisar() && Notification.permission==='granted' && document.hidden){
       var t='Tu área: '+x.quien, o={ body:avanceTxt(x)+' · '+corto(x.folio), tag:'area-'+x.id };
@@ -4469,6 +4643,7 @@ function aplicarTema(){
   var osc = t==='oscuro' || (t==='auto' && sis);
   document.body.classList.toggle('oscuro', osc);
   var m=document.querySelector('meta[name=theme-color]'); if(m) m.setAttribute('content', '#15304F');
+  paletaPuesta=''; try{ aplicarPaleta(); }catch(e){}
 }
 function cambiarTema(){ var orden=['claro','oscuro','auto'], t=leer('tema','claro'); guardar('tema', orden[(orden.indexOf(t)+1)%3]); aplicarTema(); menu(); }
 if(window.matchMedia){ var mq=matchMedia('(prefers-color-scheme: dark)'); if(mq.addEventListener) mq.addEventListener('change',aplicarTema); else if(mq.addListener) mq.addListener(aplicarTema); }
