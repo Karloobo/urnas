@@ -524,6 +524,7 @@
   .pal-n{display:flex;align-items:center;gap:6px}
   .ini-vacio{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:22px 16px;border-radius:18px;background:var(--tb);color:var(--tt);margin-bottom:12px}
   .ini-vacio b{font-size:20px}
+  body.oscuro .acc-t,body.oscuro .hj-t,body.oscuro .cf-a.on,body.oscuro .ini-vacio,body.oscuro .pal-mini span{box-shadow:inset 0 0 0 2px rgba(255,255,255,.22)} /* v4.81: que no se pierdan en el fondo oscuro */
   /* v4.77: accesos del inicio y Configuración */
   .acc-tit{display:flex;align-items:center;justify-content:space-between;margin:6px 2px 8px;font-size:16px;font-weight:700;color:var(--mu)}
   .acc-tit .link{display:flex;align-items:center;gap:4px;font-size:15px;--fxD:var(--yx);--fxL:var(--azS);--fxW:var(--card)}
@@ -594,8 +595,8 @@
   .mn-s{background:var(--azS);border:1px solid var(--line);min-height:10px}
   .cf-acc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
   .cf-a{position:relative;aspect-ratio:1;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:6px;text-align:center;font-size:13px;line-height:1.2;background:var(--card);color:var(--tx);border:3px dashed var(--line)}
-  .cf-a.on{background:var(--tb);color:var(--tt);border:3px solid var(--tt)}
-  .cf-n{position:absolute;top:6px;left:6px;width:24px;height:24px;border-radius:50%;background:var(--tt);color:var(--card);font-style:normal;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center}
+  .cf-a.on{background:var(--tb);color:var(--tt);border:3px solid var(--tx)}
+  .cf-n{position:absolute;top:6px;left:6px;width:24px;height:24px;border-radius:50%;background:var(--tt);color:var(--tb);font-style:normal;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center}
   .cf-tema{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
   .cf-tema button{min-height:70px;border:3px solid var(--line);background:var(--card);border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-weight:700;font-size:15px;color:var(--tx)}
   .cf-tema button.on{border-color:var(--yx);background:var(--azS)}
@@ -615,7 +616,7 @@
 /* ====== Conexión con tu hoja de Google (Apps Script) ======
    Si algún día cambias el enlace de Apps Script, cámbialo solo aquí. */
 var API_URL = 'https://script.google.com/macros/s/AKfycbxJx7SON8zk1Cg_Kz1qXxUC-HbdBosEfj27PFDOpbeavj2bDZT6XF52Gx-NRSSadoPF/exec';
-var VERSION = '4.80';
+var VERSION = '4.81';
 
 function llamarApi(accion, rec){
   var ctrl = ('AbortController' in window) ? new AbortController() : null;
@@ -846,7 +847,17 @@ function legible(c,fondo,hacia,min){ var p=1, r=c; while(p>0 && contraste(r,fond
 function oscuroActivo(){ return document.body.classList.contains('oscuro'); }
 function paletaMia(){ var id=S.nombre?leer('paleta_'+S.nombre,'azul'):'azul'; for(var i=0;i<PALETAS.length;i++) if(PALETAS[i].id===id) return PALETAS[i]; return PALETAS[0]; }
 /* estilo de un cuadro con el color de su grupo: fondo suave, letra e ícono del mismo tono */
+/* v4.81: Karlo pidió cuadros de "colores cerrados": fondo sólido del color del grupo con letra e ícono blancos
+   (o negros si el color es muy claro, como los amarillos), contraste de 4.5 o más. */
 function tonoVars(c){
+  var bg, tx;
+  if(contraste(c,'#FFFFFF')>=4.5){ bg=c; tx='#FFFFFF'; }
+  else if(contraste(c,'#1A1A1A')>=7){ bg=c; tx='#1A1A1A'; }
+  else { bg=legible(c,'#FFFFFF','#000000'); tx='#FFFFFF'; }
+  return '--tb:'+bg+';--tt:'+tx+';--fxD:'+tx+';--fxL:'+mezcla(bg,tx,0.6)+';--fxW:'+bg;
+}
+/* tono suave de antes (fondo clarito, letra del color): solo la barra de abajo y los accesos sin elegir en Configuración */
+function tintVars(c){
   var o=oscuroActivo(), card=o?'#182637':'#FFFFFF', bg=o?mezcla(c,card,0.3):mezcla(c,'#FFFFFF',0.16);
   var tx=o?legible(mezcla(c,'#FFFFFF',0.5),bg,'#FFFFFF'):legible(c,bg,'#000000');
   return '--tb:'+bg+';--tt:'+tx+';--fxD:'+tx+';--fxL:'+(o?mezcla(c,card,0.65):mezcla(c,'#FFFFFF',0.45))+';--fxW:'+(o?card:'#FFFFFF');
@@ -982,7 +993,7 @@ function configuracion(){
   if(e!=='av'){
     h+='<h3 class="cf-tit">Mis accesos <small>'+(e==='acc'?'Toca hasta 4. El número es el orden.':'El 1 va en el botón grande.')+'</small></h3><div class="cf-acc">'+
        catalogoAccesos().map(function(o){ var n=acc.indexOf(o.ico);
-         return '<button class="cf-a'+(n>=0?' on':'')+'" aria-pressed="'+(n>=0)+'" onclick="tocarAcceso(\''+o.ico+'\')" style="'+tonoVars(o.c)+'">'+(n>=0?'<i class="cf-n">'+(n+1)+'</i>':'')+fx(o.ico,34)+'<b>'+esc(o.n)+'</b></button>'; }).join('')+'</div>';
+         return '<button class="cf-a'+(n>=0?' on':'')+'" aria-pressed="'+(n>=0)+'" onclick="tocarAcceso(\''+o.ico+'\')" style="'+(n>=0?tonoVars(o.c):tintVars(o.c))+'">'+(n>=0?'<i class="cf-n">'+(n+1)+'</i>':'')+fx(o.ico,34)+'<b>'+esc(o.n)+'</b></button>'; }).join('')+'</div>';
   }
   h+='<h3 class="cf-tit" id="cfColores">Mis colores</h3><div class="pal-g">';
   PALETAS.forEach(function(p,i){
@@ -1015,7 +1026,7 @@ function pintarBarra(){
   var b=$('barra'); if(!b){ b=document.createElement('nav'); b.id='barra'; b.className='barra'; b.setAttribute('aria-label','Menú principal'); document.body.appendChild(b); }
   var si=hayBarra(); document.body.classList.toggle('conBarra',si); b.style.display=si?'':'none'; if(!si) return;
   var t=S.tab, p=paletaMia();
-  var bt=function(k,txt){ var on=t===k; return '<button class="'+(on?'on':'')+'"'+(on?' aria-current="page"':'')+' onclick="irTab(\''+k+'\')" style="'+(on?tonoVars(p.pri):'--fxD:var(--mu);--fxL:var(--chip);--fxW:var(--card)')+'">'+fx(k,28)+txt+'</button>'; };
+  var bt=function(k,txt){ var on=t===k; return '<button class="'+(on?'on':'')+'"'+(on?' aria-current="page"':'')+' onclick="irTab(\''+k+'\')" style="'+(on?tintVars(p.pri):'--fxD:var(--mu);--fxL:var(--chip);--fxW:var(--card)')+'">'+fx(k,28)+txt+'</button>'; };
   b.innerHTML=bt('inicio','Inicio')+bt('lotes','Lotes')+
     '<button onclick="hoja(\'reg\')"><span class="mas">'+ic('plus',26,'#fff',3)+'</span>Registrar</button>'+
     bt('comova','Cómo va')+
