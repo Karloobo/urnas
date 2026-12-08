@@ -523,6 +523,19 @@
   .pal-mini{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
   .pal-mini span{aspect-ratio:1;border-radius:10px;display:flex;align-items:center;justify-content:center;background:var(--tb)}
   .pal-n{display:flex;align-items:center;gap:6px}
+  /* v4.90: rueda de color */
+  .rueda-sw span{height:26px;border-radius:13px;background:conic-gradient(red,#ff0,lime,aqua,blue,#f0f,red)}
+  .rueda-box{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:14px;margin-top:12px}
+  .rueda-partes{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+  .rueda-partes button{display:flex;align-items:center;gap:6px;border-radius:20px;padding:8px 12px;min-height:42px;background:var(--chip);color:var(--tx);font-weight:700;font-size:14px;border:2px solid transparent}
+  .rueda-partes button.on{border-color:var(--yx)}
+  .rueda-partes i{width:20px;height:20px;border-radius:50%;border:2px solid rgba(255,255,255,.8);box-shadow:0 0 0 1px var(--line)}
+  .rueda{position:relative;width:min(78vw,280px);aspect-ratio:1;margin:0 auto;border-radius:50%;background:radial-gradient(circle closest-side,#fff,rgba(255,255,255,0)),conic-gradient(red,#ff0,lime,aqua,blue,#f0f,red);touch-action:none;cursor:crosshair}
+  .rueda-pt{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;border:4px solid #fff;box-shadow:0 0 0 2px #000;pointer-events:none}
+  .rueda-luz{display:flex;flex-direction:column;gap:6px;margin:16px 0 8px;font-weight:700}
+  .rueda-luz input{width:100%}
+  .rueda-fin{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .rueda-ej{width:64px;height:40px;border-radius:12px;border:2px solid var(--line)}
   .ini-vacio{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:22px 16px;border-radius:18px;background:var(--tb);color:var(--tt);margin-bottom:12px}
   .ini-vacio b{font-size:20px}
   body.oscuro .acc-t,body.oscuro .hj-t,body.oscuro .cf-a.on,body.oscuro .ini-vacio,body.oscuro .pal-mini span{box-shadow:inset 0 0 0 2px rgba(255,255,255,.22)} /* v4.81: que no se pierdan en el fondo oscuro */
@@ -642,6 +655,13 @@
   .cf-a{position:relative;aspect-ratio:1;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:6px;text-align:center;font-size:13px;line-height:1.2;background:var(--card);color:var(--tx);border:3px dashed var(--line)}
   .cf-a.on{background:var(--tb);color:var(--tt);border:3px solid var(--tx)}
   .cf-n{position:absolute;top:6px;left:6px;width:24px;height:24px;border-radius:50%;background:var(--tt);color:var(--tb);font-style:normal;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center}
+  .cf-secs{display:flex;flex-direction:column;gap:8px}
+  .cf-secs button{display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 14px;border-radius:16px;border:2px solid var(--line);background:var(--card);color:var(--mu);font-size:16px;text-align:left}
+  .cf-secs button b{flex:1}
+  .cf-secs button.on{color:var(--tx)}
+  .cf-secs .sw{position:relative;width:52px;height:30px;border-radius:15px;background:var(--line);flex:0 0 auto;transition:background .2s}
+  .cf-secs .sw i{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+  .cf-secs button.on .sw{background:var(--y)}.cf-secs button.on .sw i{left:25px}
   .cf-tema{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
   .cf-tema button{min-height:70px;border:3px solid var(--line);background:var(--card);border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-weight:700;font-size:15px;color:var(--tx)}
   .cf-tema button.on{border-color:var(--yx);background:var(--azS)}
@@ -661,7 +681,7 @@
 /* ====== Conexión con tu hoja de Google (Apps Script) ======
    Si algún día cambias el enlace de Apps Script, cámbialo solo aquí. */
 var API_URL = 'https://script.google.com/macros/s/AKfycbxJx7SON8zk1Cg_Kz1qXxUC-HbdBosEfj27PFDOpbeavj2bDZT6XF52Gx-NRSSadoPF/exec';
-var VERSION = '4.89';
+var VERSION = '4.90';
 
 function llamarApi(accion, rec){
   var ctrl = ('AbortController' in window) ? new AbortController() : null;
@@ -892,8 +912,15 @@ function luz(c){ return hexRgb(c).map(function(v){ v/=255; return v<=0.03928?v/1
 function contraste(a,b){ var x=luz(a),y=luz(b); return (Math.max(x,y)+0.05)/(Math.min(x,y)+0.05); }
 /* acerca el color a "hacia" (negro o blanco) hasta que se lea bien sobre "fondo" */
 function legible(c,fondo,hacia,min){ var p=1, r=c; while(p>0 && contraste(r,fondo)<(min||4.5)){ p-=0.05; r=mezcla(c,hacia,p); } return r; }
+function hslHex(h,s,l){ s/=100; l/=100; var k=function(n){ return (n+h/30)%12; }, a=s*Math.min(l,1-l), f=function(n){ return l-a*Math.max(-1,Math.min(k(n)-3,Math.min(9-k(n),1))); };
+  return '#'+[0,8,4].map(function(n){ return ('0'+Math.round(f(n)*255).toString(16)).slice(-2); }).join(''); }
 function oscuroActivo(){ return document.body.classList.contains('oscuro'); }
-function paletaMia(){ var id=S.nombre?leer('paleta_'+S.nombre,'azul'):'azul'; for(var i=0;i<PALETAS.length;i++) if(PALETAS[i].id===id) return PALETAS[i]; return PALETAS[0]; }
+/* v4.90: colores propios con la rueda de color (colMio_<nombre>). Los semáforos (rojo atrasado, verde listo, naranja de avisos) no cambian. */
+var MIO_PARTES=[['top','Encabezado'],['pri','Botones y lotes'],['reg','Botón Registrar'],['hacer','Producción'],['alm','Almacén'],['prob','Algo salió mal'],['cons','Consultar']];
+function paletaPropia(){ var b=PALETAS[0], g=(S.nombre?leer('colMio_'+S.nombre,null):null)||{}, p={id:'mio', n:'Mis propios colores'};
+  MIO_PARTES.forEach(function(x){ p[x[0]]=/^#[0-9a-fA-F]{6}$/.test(g[x[0]]||'')?g[x[0]]:b[x[0]]; });
+  p.s=[p.top,p.pri,p.reg,p.alm,p.cons]; return p; }
+function paletaMia(){ var id=S.nombre?leer('paleta_'+S.nombre,'azul'):'azul'; if(id==='mio') return paletaPropia(); for(var i=0;i<PALETAS.length;i++) if(PALETAS[i].id===id) return PALETAS[i]; return PALETAS[0]; }
 /* estilo de un cuadro con el color de su grupo: fondo suave, letra e ícono del mismo tono */
 /* v4.81: Karlo pidió cuadros de "colores cerrados": fondo sólido del color del grupo con letra e ícono blancos
    (o negros si el color es muy claro, como los amarillos), contraste de 4.5 o más. */
@@ -912,7 +939,7 @@ function tintVars(c){
 }
 var paletaPuesta='';
 function aplicarPaleta(){
-  var p=paletaMia(), o=oscuroActivo(), k=p.id+(o?'o':'c'), st=document.body.style;
+  var p=paletaMia(), o=oscuroActivo(), k=p.id+(o?'o':'c')+(p.id==='mio'?p.s.join(''):''), st=document.body.style;
   if(k===paletaPuesta) return; paletaPuesta=k;
   ['--top','--y','--yx','--azS','--reg'].forEach(function(v){ st.removeProperty(v); });
   var top=legible(p.top,'#FFFFFF','#000000');
@@ -959,8 +986,7 @@ function inicioAccesosHtml(){
   if(e==='acc'){ var tres=acc.length>4;
     return tit('Lo de siempre')+'<div class="acc-g'+(tres?' acc-g3':'')+(S.arr?' arr':'')+'" id="accG">'+acc.map(function(o){ return cuadroAcceso(o,tres?38:46); }).join('')+'</div>'+ayuda; }
   /* Botones grandes: el acceso 1 en grande y todos los de Registrar abajo. v4.85: también se acomodan (orden en ordenBig_<nombre>) */
-  var h0=botonGrande(), resto=[], ord=leer('ordenBig_'+S.nombre,[])||[]; if(!h0) return '';
-  opcionesHoja('reg').forEach(function(g){ g.i.forEach(function(o){ if(o.ico!==h0.ico) resto.push(o); }); });
+  var h0=botonGrande(), resto=abajoBig(), ord=leer('ordenBig_'+S.nombre,[])||[]; if(!h0) return '';
   var pos=function(o,i){ var k=ord.indexOf(o.ico); return k<0?1000+i:k; };
   resto=resto.map(function(o,i){ return {o:o,p:pos(o,i)}; }).sort(function(a,b){ return a.p-b.p; }).map(function(x){ return x.o; });
   return heroAcceso(h0)+tit('Registrar','cambiarInicio()')+'<div class="acc-g acc-g3'+(S.arr?' arr':'')+'" id="accG" data-big="1">'+resto.map(function(o){ return cuadroAcceso(o,38); }).join('')+'</div>'+ayuda;
@@ -1172,12 +1198,19 @@ function configuracion(){
     h+='<h3 class="cf-tit" id="cfGrande">Tu botón grande <small>Toca el que quieras ver en grande arriba de tu inicio.</small></h3><div class="cf-acc">'+
        catalogoAccesos().map(function(o){ var on=o.ico===kg;
          return '<button class="cf-a'+(on?' on':'')+'" aria-pressed="'+on+'" onclick="elegirGrande(\''+o.ico+'\')" style="'+(on?tonoVars(o.c):tintVars(o.c))+'">'+(on?'<i class="cf-n">'+ic('check',16,0,3.5)+'</i>':'')+fx(o.ico,34)+'<b>'+esc(o.n)+'</b></button>'; }).join('')+'</div>';
+    var ab=abajoBig().map(function(o){ return o.ico; });
+    h+='<h3 class="cf-tit" id="cfAbajo">Cuadros de abajo ('+ab.length+' de '+MAX_ABAJO+') <small>Toca los que quieras debajo del botón grande. Hasta '+MAX_ABAJO+'.</small></h3><div class="cf-acc">'+
+       catalogoAccesos().filter(function(o){ return o.ico!==kg; }).map(function(o){ var n=ab.indexOf(o.ico);
+         return '<button class="cf-a'+(n>=0?' on':'')+'" aria-pressed="'+(n>=0)+'" onclick="tocarAbajo(\''+o.ico+'\')" style="'+(n>=0?tonoVars(o.c):tintVars(o.c))+'">'+(n>=0?'<i class="cf-n">'+(n+1)+'</i>':'')+fx(o.ico,34)+'<b>'+esc(o.n)+'</b></button>'; }).join('')+'</div>';
   }
   else if(e!=='av'){
     h+='<h3 class="cf-tit">Mis accesos <small>'+(e==='acc'?'Toca los que quieras. El número es el orden; en el inicio deja presionado un cuadro para moverlo.':'El 1 va en el botón grande.')+'</small></h3><div class="cf-acc">'+
        catalogoAccesos().map(function(o){ var n=acc.indexOf(o.ico);
          return '<button class="cf-a'+(n>=0?' on':'')+'" aria-pressed="'+(n>=0)+'" onclick="tocarAcceso(\''+o.ico+'\')" style="'+(n>=0?tonoVars(o.c):tintVars(o.c))+'">'+(n>=0?'<i class="cf-n">'+(n+1)+'</i>':'')+fx(o.ico,34)+'<b>'+esc(o.n)+'</b></button>'; }).join('')+'</div>';
   }
+  var sv=secIni();
+  h+='<h3 class="cf-tit" id="cfSecs">Qué sale en tu inicio <small>Los avisos siempre salen arriba.</small></h3><div class="cf-secs">'+SECS_INICIO.map(function(x){ var on=sv[x[0]];
+     return '<button class="'+(on?'on':'')+'" role="switch" aria-checked="'+on+'" onclick="tocarSec(\''+x[0]+'\')">'+fx(x[2],30)+'<b>'+esc(x[1])+'</b><i class="sw"><i></i></i></button>'; }).join('')+'</div>';
   h+='<h3 class="cf-tit" id="cfColores">Mis colores</h3><div class="pal-g">';
   PALETAS.forEach(function(p,i){
     var on=p.id===mia;
@@ -1186,7 +1219,13 @@ function configuracion(){
        '<span class="pal-mini">'+['hacer','alm','prob','cons'].map(function(g,j){ return '<span style="'+tonoVars(p[g])+'">'+fx(['avance','almacen','problema','comova'][j],28)+'</span>'; }).join('')+'</span>'+
        '<span class="pal-n">'+(on?ic('check',20,0,3):'')+esc(p.n)+'</span></button>';
   });
-  h+='</div><h3 class="cf-tit">Tema</h3><div class="cf-tema">'+[['claro','sun','Claro'],['oscuro','moon','Oscuro'],['auto','half','Automático']].map(function(x){ var on=x[0]===t;
+  var pm=paletaPropia(), onM=mia==='mio';
+  h+='<button class="pal'+(onM?' on':'')+'" aria-pressed="'+onM+'" onclick="elegirPropia()"><span class="pal-sw rueda-sw"><span></span></span>'+
+     '<span class="pal-mini">'+['hacer','alm','prob','cons'].map(function(g,j){ return '<span style="'+tonoVars(pm[g])+'">'+fx(['avance','almacen','problema','comova'][j],28)+'</span>'; }).join('')+'</span>'+
+     '<span class="pal-n">'+(onM?ic('check',20,0,3):'')+'Mis propios colores</span></button>';
+  h+='</div>';
+  if(onM) h+=ruedaHtml(pm);
+  h+='<h3 class="cf-tit">Tema</h3><div class="cf-tema">'+[['claro','sun','Claro'],['oscuro','moon','Oscuro'],['auto','half','Automático']].map(function(x){ var on=x[0]===t;
        return '<button class="'+(on?'on':'')+'" aria-pressed="'+on+'" onclick="ponerTema(\''+x[0]+'\')">'+ic(x[1],24)+esc(x[2])+'</button>'; }).join('')+'</div>';
   pantalla(h);
 }
@@ -1198,6 +1237,20 @@ function botonGrande(){
   for(var i=0;i<cat.length;i++) if(cat[i].ico===g) return cat[i];
   return misAccesos()[0]||null;
 }
+/* v4.90: los cuadros de abajo del botón grande los elige cada quien (hasta 8; si no eligió, los de Registrar) */
+var MAX_ABAJO=8;
+function abajoBig(){
+  var h0=botonGrande(), k0=h0?h0.ico:'', cat=catalogoAccesos(), keys=cat.map(function(o){ return o.ico; }), g=S.nombre?leer('abajoBig_'+S.nombre,null):null, r=[];
+  if(g && g.length) g.forEach(function(k){ var i=keys.indexOf(k); if(i>=0 && k!==k0) r.push(cat[i]); });
+  else opcionesHoja('reg').forEach(function(x){ x.i.forEach(function(o){ if(o.ico!==k0) r.push(o); }); });
+  return r.slice(0,MAX_ABAJO);
+}
+function tocarAbajo(k){
+  var a=abajoBig().map(function(o){ return o.ico; }), i=a.indexOf(k);
+  if(i>=0) a.splice(i,1);
+  else { if(a.length>=MAX_ABAJO){ avisoCorto('Ya tienes '+MAX_ABAJO+'. Primero toca uno para sacarlo'); return; } a.push(k); }
+  guardar('abajoBig_'+S.nombre, a.length?a:['_']); cfRepinta();
+}
 function elegirGrande(k){ guardar('grande_'+S.nombre,k); cfRepinta(); var o=botonGrande(); avisoCorto('Listo: '+(o?o.n:'')); }
 function cambiarInicio(){ configuracion(); var c=$('cfGrande'); if(c && c.scrollIntoView) c.scrollIntoView({block:'start'}); }
 function ponerEstilo(id){ guardar('inicio_'+S.nombre,id); cfRepinta(); avisoCorto('Listo: '+ESTILOS_INICIO.filter(function(x){ return x.id===id; })[0].n); }
@@ -1207,8 +1260,44 @@ function tocarAcceso(k){
   else a.push(k); /* v4.82: los que quiera */
   guardar('accesos_'+S.nombre,a); cfRepinta();
 }
+/* v4.90: qué partes del inicio ve cada quien (los avisos no se pueden quitar) */
+var SECS_INICIO=[['kpis','Números de arriba','comova'],['semana','Esta semana (calendario)','cal'],['lotes','Lotes','lotes'],['avance','Avance del pedido','avance'],['act','Botón Actualizar','actualizar']];
+function secIni(){ var g=(S.nombre?leer('secIni_'+S.nombre,null):null)||{}, r={}; SECS_INICIO.forEach(function(x){ r[x[0]]=g[x[0]]!==false; }); return r; }
+function verSec(k){ return secIni()[k]!==false; }
+function tocarSec(k){ var g=leer('secIni_'+S.nombre,null)||{}; g[k]=!verSec(k); guardar('secIni_'+S.nombre,g); cfRepinta(); avisoCorto((g[k]?'Se ve: ':'Ya no sale: ')+SECS_INICIO.filter(function(x){ return x[0]===k; })[0][1]); }
 function ponerTema(t){ guardar('tema',t); aplicarTema(); cfRepinta(); }
 function misColores(){ configuracion(); var c=$('cfColores'); if(c && c.scrollIntoView) c.scrollIntoView({block:'start'}); }
+function elegirPropia(){ guardar('paleta_'+S.nombre,'mio'); paletaPuesta=''; aplicarPaleta(); cfRepinta(); avisoCorto('Elige un color en la rueda'); var r=$('cfRueda'); if(r && r.scrollIntoView) r.scrollIntoView({block:'center'}); }
+/* la rueda: el ángulo es el color, la distancia al centro qué tan vivo; la barrita de abajo, qué tan claro u oscuro */
+function ruedaHtml(pm){
+  var sel=S.mioParte||'top';
+  var h='<div class="rueda-box" id="cfRueda"><div class="rueda-partes">'+MIO_PARTES.map(function(x){ var on=x[0]===sel;
+    return '<button class="'+(on?'on':'')+'" aria-pressed="'+on+'" onclick="S.mioParte=\''+x[0]+'\';cfRepinta()"><i style="background:'+pm[x[0]]+'"></i>'+esc(x[1])+'</button>'; }).join('')+'</div>';
+  h+='<div class="rueda" id="rueda" role="img" aria-label="Rueda de color"><i class="rueda-pt" id="ruedaPt"'+(S.mioH!=null?' style="left:'+(50+Math.sin(S.mioH*Math.PI/180)*S.mioS/2)+'%;top:'+(50-Math.cos(S.mioH*Math.PI/180)*S.mioS/2)+'%"':'')+'></i></div>';
+  h+='<label class="rueda-luz">Claro / oscuro<input type="range" id="ruedaLuz" min="15" max="75" step="1" value="'+(S.mioLuz||42)+'"></label>';
+  h+='<div class="rueda-fin"><span class="rueda-ej" id="ruedaEj" style="background:'+pm[sel]+'"></span><button class="link" onclick="borrarPropios()">Volver a los de siempre</button></div>';
+  h+='<p class="sub">Los colores que avisan (rojo atrasado, verde listo, naranja de avisos) no cambian.</p></div>';
+  setTimeout(armarRueda,0);
+  return h;
+}
+function armarRueda(){
+  var r=$('rueda'); if(!r || r._ok) return; r._ok=1;
+  var pick=function(x,y){ var b=r.getBoundingClientRect(), cx=b.left+b.width/2, cy=b.top+b.height/2, dx=x-cx, dy=y-cy, R=b.width/2, d=Math.min(1,Math.sqrt(dx*dx+dy*dy)/R);
+    var hue=(Math.atan2(dx,-dy)*180/Math.PI+360)%360, L=Number(($('ruedaLuz')||{}).value||42);
+    S.mioH=hue; S.mioS=Math.round(d*100); ponerColorMio(hslHex(hue,S.mioS,L));
+    var pt=$('ruedaPt'); if(pt){ pt.style.left=(50+dx/R*50*(d<1?1:R/Math.sqrt(dx*dx+dy*dy)))+'%'; pt.style.top=(50+dy/R*50*(d<1?1:R/Math.sqrt(dx*dx+dy*dy)))+'%'; } };
+  var mov=function(e){ var t=e.touches?e.touches[0]:e; if(!t) return; if(e.cancelable) e.preventDefault(); pick(t.clientX,t.clientY); };
+  r.addEventListener('touchstart',mov,{passive:false}); r.addEventListener('touchmove',mov,{passive:false});
+  r.addEventListener('mousedown',function(e){ r._m=1; mov(e); }); document.addEventListener('mousemove',function(e){ if(r._m) mov(e); }); document.addEventListener('mouseup',function(){ r._m=0; });
+  var l=$('ruedaLuz'); if(l) l.addEventListener('input',function(){ S.mioLuz=Number(l.value); if(S.mioH!=null) ponerColorMio(hslHex(S.mioH,S.mioS,S.mioLuz)); });
+}
+function ponerColorMio(c){
+  var k=S.mioParte||'top', g=leer('colMio_'+S.nombre,null)||{}; g[k]=c; guardar('colMio_'+S.nombre,g);
+  aplicarPaleta(); var e=$('ruedaEj'); if(e) e.style.background=c;
+  var b=document.querySelector('.rueda-partes button.on i'); if(b) b.style.background=c;
+  clearTimeout(S.mioT); S.mioT=setTimeout(function(){ if($('rueda')) cfRepinta(); },900);
+}
+function borrarPropios(){ guardar('colMio_'+S.nombre,{}); paletaPuesta=''; aplicarPaleta(); cfRepinta(); avisoCorto('Listo: colores de siempre'); }
 function elegirPaleta(i){ guardar('paleta_'+S.nombre, PALETAS[i].id); aplicarPaleta(); cfRepinta(); avisoCorto('Listo: '+PALETAS[i].n); }
 
 /* ---------- v4.76: barra de abajo (como Instagram) y hojas que suben con los cuadros ---------- */
@@ -1694,7 +1783,7 @@ function menu(){
   av+=desliza('emp',empacarHtml());
   var hayAv=!!av.replace(/<[^>]*>/g,'').trim();
   var accH=inicioAccesosHtml(), sube=!!accH && !hayAv && !debajo.replace(/<[^>]*>/g,'').trim();
-  h='<div class="hero3'+(sube?' sube':'')+'">'+hola+kpisInicio()+'</div>'+debajo;
+  h='<div class="hero3'+(sube?' sube':'')+'">'+hola+(verSec('kpis')?kpisInicio():'')+'</div>'+debajo;
   /* lo urgente (modo papel, app vieja, registros sin enviar) */
   var urg='';
   if(S.papel) urg+='<div class="warn"><b>Modo hoja de papel:</b> vas a poder poner la fecha y hora en que se hizo cada registro'+(esAdmin()?' y quién lo hizo':'')+'. <button class="link" onclick="S.papel=false;menu()">Salir de este modo</button></div>';
@@ -1707,12 +1796,12 @@ function menu(){
     h+=av+pestanasDz();
     if(accH) h+='<div class="ini-sube" style="margin-top:0">'+accH+'</div>';
   }
-  h+=semanaTira();
+  if(verSec('semana')) h+=semanaTira();
   if(sube) h+=av+pestanasDz();
   if(!accH && !avisosEnInicio(h)) h+='<div class="ini-vacio" style="'+tonoVars(paletaMia().hacer)+'">'+fx('avance',48)+'<b>Todo al día</b><span>Toca <b>Registrar</b> abajo para anotar lo que hiciste</span></div>';
-  h+=misLotesHtml();
-  h+=barrasAvance();
-  h+=botonActualizarHtml();
+  if(verSec('lotes')) h+=misLotesHtml();
+  if(verSec('avance')) h+=barrasAvance();
+  if(verSec('act')) h+=botonActualizarHtml();
   if(!esInstalada() && (promptInstalar || esIphone())) h+='<button class="big b4" onclick="instalar()">'+ic('install',28)+'<span>Instalar la app en este celular<small>Para abrirla aunque no haya internet</small></span></button>';
   h+='<div class="ver">Versión '+VERSION+(S.datos&&S.datos.actualizado?' · datos del '+new Date(S.datos.actualizado).toLocaleString('es-MX',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'')+'</div>';
   S.tab='inicio';

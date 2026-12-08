@@ -377,6 +377,8 @@ function luz(c){ return hexRgb(c).map(function(v){ v/=255; return v<=0.03928?v/1
 function contraste(a,b){ var x=luz(a),y=luz(b); return (Math.max(x,y)+0.05)/(Math.min(x,y)+0.05); }
 /* acerca el color a "hacia" (negro o blanco) hasta que se lea bien sobre "fondo" */
 function legible(c,fondo,hacia,min){ var p=1, r=c; while(p>0 && contraste(r,fondo)<(min||4.5)){ p-=0.05; r=mezcla(c,hacia,p); } return r; }
+function hslHex(h,s,l){ s/=100; l/=100; var k=function(n){ return (n+h/30)%12; }, a=s*Math.min(l,1-l), f=function(n){ return l-a*Math.max(-1,Math.min(k(n)-3,Math.min(9-k(n),1))); };
+  return '#'+[0,8,4].map(function(n){ return ('0'+Math.round(f(n)*255).toString(16)).slice(-2); }).join(''); }
 
 if(typeof PALETAS==='undefined'){ window.PALETAS=[{id:'azul',n:'Original (azul)',s:['#15304F','#1F5FA8','#E8892B','#B9520B','#1D7748'],top:'#15304F',pri:'#1F5FA8'}]; window.legible=function(c){ return c; }; }
 /* Se guarda con el mismo nombre que en el celular (urnas_paleta_<nombre>), así en esta computadora se ve igual */
