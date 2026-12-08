@@ -234,6 +234,21 @@
   .modal .linea{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:12px 0;border-bottom:1px solid var(--line);font-size:15px;color:var(--mu)}
   .modal .linea b{font-size:18px;text-align:right;color:var(--tx)}
   .modal .btnrow .b2{flex:.8}
+  .pq-grande{display:flex;align-items:center;justify-content:center;gap:16px;margin:6px 0 10px;padding:12px;border-radius:16px;background:var(--card2)}
+  .pq-grande b{display:block;font-size:54px;line-height:1;font-weight:800;color:var(--tx)} .pq-grande span{display:block;font-size:16px;font-weight:700;color:var(--mu);margin-top:4px}
+  .pq-grande.rojo{background:var(--redbg)} .pq-grande.rojo b{color:var(--red)}
+  .pq-extra{display:block;margin:12px auto 0;color:var(--red)!important;text-align:center}
+  .big.deshacer{color:var(--red)} .big.deshacer small{color:var(--mu)}
+  .cd-aviso{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:2px solid var(--red);color:var(--tx);font:inherit;cursor:pointer}
+  .cd-aviso>svg:first-child{color:var(--red)} .cd-aviso div{flex:1} .cd-aviso b{display:block;font-size:17px} .cd-aviso small{display:block;color:var(--mu);font-size:15px}
+  .cd-ok{display:flex;align-items:center;gap:12px;color:var(--ok)} .cd-ok b{display:block;font-size:18px;color:var(--tx)} .cd-ok small{color:var(--mu);font-size:15px}
+  .cd-lote{border-left:6px solid var(--red)} .cd-cab{display:flex;align-items:center;gap:12px;margin-bottom:6px} .cd-cab b{display:block;font-size:18px} .cd-cab small{color:var(--mu);font-size:15px}
+  .cd-fila{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)} .cd-fila div{flex:1} .cd-fila b{display:block;font-size:16px} .cd-fila small{color:var(--mu);font-size:15px}
+  .cd-sob{font-size:22px;font-weight:800;color:var(--red);white-space:nowrap}
+  .cd-bts{display:flex;gap:8px;margin-top:8px} .cd-bts button{flex:1;min-height:48px;display:flex;align-items:center;justify-content:center;gap:6px} .cd-bts .b2{flex:.6}
+  .cd-tit{margin:22px 0 8px;font-size:19px}
+  .rech{border:2px solid var(--red)} .rech>b{display:flex;align-items:center;gap:8px;color:var(--red)} .rech-it{padding:8px 0;border-top:1px solid var(--line);font-size:16px} .rech-it small{display:block;color:var(--mu);font-size:15px}
+  .rech .b2{width:100%;min-height:48px}
   .mas{margin-top:12px}
   .chico{padding:12px 10px;font-size:14px;font-weight:700}
   button.bR.chico{min-height:44px;padding:8px 16px;font-size:14px}
@@ -683,7 +698,7 @@
 /* ====== Conexión con tu hoja de Google (Apps Script) ======
    Si algún día cambias el enlace de Apps Script, cámbialo solo aquí. */
 var API_URL = 'https://script.google.com/macros/s/AKfycbxJx7SON8zk1Cg_Kz1qXxUC-HbdBosEfj27PFDOpbeavj2bDZT6XF52Gx-NRSSadoPF/exec';
-var VERSION = '4.93';
+var VERSION = '4.94';
 
 function llamarApi(accion, rec){
   var ctrl = ('AbortController' in window) ? new AbortController() : null;
@@ -760,7 +775,7 @@ function cola(){ return leer('cola',[]); }
 function setCola(c){ guardar('cola',c); pintarEstado(); }
 /* Historial de lo que se registró en este celular (para "Mis registros de hoy") */
 function hist(){ return leer('hist',[]); }
-function histMarcar(id,estado){ var h=hist(); h.forEach(function(x){ if(x.id===id) x.estado=estado; }); guardar('hist',h); }
+function histMarcar(id,estado,motivo){ var h=hist(); h.forEach(function(x){ if(x.id===id){ x.estado=estado; if(motivo) x.motivo=String(motivo).replace(/^Error:\s*/,''); } }); guardar('hist',h); }
 function histAgregar(rec,resumen){
   var lim=Date.now()-3*86400000, h=hist().filter(function(x){ return x.t>lim; });
   h.push({ id:rec.id, tipo:rec.tipo, nombre:rec.nombre, por:S.nombre, resumen:resumen, t:Date.now(), estado:'pendiente' }); guardar('hist',h);
@@ -1370,7 +1385,8 @@ function opcionesHoja(k){
     var cv=S.datos.areasFases && S.datos.hechas;
     g.push({t:'Consultar', i:[A?it('avance','Avance de los lotes','lotes()','cons','lotes'):null, cv?it('comova',miArea()==='Todas'?'Cómo va cada área':'Cómo va mi área','comoVaArea()','cons','comova'):null,
       A?it('inventario','Inventario de piezas','inventarioPiezas()','cons'):null, A&&S.datos.terminados?it('terminadas','Urnas terminadas','terminados()','cons'):null,
-      S.datos.calendario?it('cal','Calendario','calendario()','cons'):null, it('registros','Mis registros','misRegistros()','cons')]});
+      S.datos.calendario?it('cal','Calendario','calendario()','cons'):null, it('registros','Mis registros','misRegistros()','cons'),
+      A&&S.datos.hechas?it('avance','Revisar cuadre','revisarCuadre()','cons'):null]});
     g.push({t:'Ajustes y más', i:[it('config','Configuración','configuracion()','pri'), it('papel','Hoja de papel','S.papel=true;menu()',GRIS_OTROS,'inicio'),
       it('salir','Salir','salirConPendientes()',GRIS_OTROS)]});
   }
@@ -1480,7 +1496,7 @@ function enviarPendientes(){
         return;
       }
       if(/cantidad|no válid|No encuentro/i.test(msg)){ /* error de datos: se descarta para no trabar la cola */
-        var c3=cola().filter(function(r){return r.id!==rec.id;}); setCola(c3); histMarcar(rec.id,'rechazado');
+        var c3=cola().filter(function(r){return r.id!==rec.id;}); setCola(c3); histMarcar(rec.id,'rechazado',msg);
         alert('Un registro no se pudo guardar: '+msg);
       } else { enLinea=false; pintarEstado(); }
     })
@@ -1515,8 +1531,11 @@ function refrescarSolo(){
   cargarDatos(redibujarSiSeguro, true);
 }
 var REVISAR_CADA=3000; /* v4.92: Karlo pidió que lo nuevo salga en 3 s o menos */
-document.addEventListener('visibilitychange', function(){ if(!document.hidden && Date.now()-ultimaCarga>REVISAR_CADA) refrescarSolo(); });
-setInterval(function(){ if(Date.now()-ultimaCarga>=REVISAR_CADA) refrescarSolo(); }, 1000);
+var REVISAR_QUIETO=20000, ultToque=Date.now(); /* v4.94: si nadie toca la app en 2 minutos, cada 20 s (menos gasto de batería y de Google) */
+['touchstart','mousedown','keydown','wheel'].forEach(function(t){ document.addEventListener(t,function(){ var quieto=Date.now()-ultToque>120000; ultToque=Date.now(); if(quieto && Date.now()-ultimaCarga>REVISAR_CADA) refrescarSolo(); },{passive:true,capture:true}); });
+function cadaCuanto(){ return Date.now()-ultToque>120000 ? REVISAR_QUIETO : REVISAR_CADA; }
+document.addEventListener('visibilitychange', function(){ if(!document.hidden){ ultToque=Date.now(); if(Date.now()-ultimaCarga>REVISAR_CADA) refrescarSolo(); } });
+setInterval(function(){ if(Date.now()-ultimaCarga>=cadaCuanto()) refrescarSolo(); }, 1000);
 window.addEventListener('online',function(){ enLinea=true; pintarEstado(); enviarPendientes(); cargarDatos(); });
 window.addEventListener('offline',function(){ enLinea=false; pintarEstado(); });
 
@@ -1814,6 +1833,7 @@ function menu(){
   av+=desliza('porTi',porTiHtml());
   av+=desliza('lleg',llegadasHtml());
   av+=desliza('emp',empacarHtml());
+  av+=desliza('cuadre',cuadreAvisoHtml());
   var hayAv=!!av.replace(/<[^>]*>/g,'').trim();
   var accH=inicioAccesosHtml(), sube=!!accH && !hayAv && !debajo.replace(/<[^>]*>/g,'').trim();
   h='<div class="hero3'+(sube?' sube':'')+'">'+hola+(verSec('kpis')?kpisInicio():'')+'</div>'+debajo;
@@ -1822,6 +1842,7 @@ function menu(){
   if(S.papel) urg+='<div class="warn"><b>Modo hoja de papel:</b> vas a poder poner la fecha y hora en que se hizo cada registro'+(esAdmin()?' y quién lo hizo':'')+'. <button class="link" onclick="S.papel=false;menu()">Salir de este modo</button></div>';
   urg+=servidorViejoHtml();
   if(n) urg+=pendHtml();
+  urg+=rechazadosHtml();
   if(sube){ h+='<div class="ini-sube">'+accH+'</div>'+urg; }
   else {
     h+=urg;
@@ -3517,9 +3538,11 @@ function yaInfo(f){
   return t;
 }
 function textoTodo(f){ var m=maxFase(f), h=yaHay(f), n=S.lote.cantidad;
+  if(h>=n && n>0) return 'Ya está completa ('+h+' de '+n+')'; /* v4.94: antes ofrecía "Todo el lote" otra vez */
   if(h>0 && h<n && m>=n) return 'Lo que falta ('+(n-h)+')';
   return m>=n?'Todo el lote ('+n+')':'Todas las que se pueden ('+m+')'; }
-function todoLote(){ var f=$('fase').value, h=yaHay(f), n=S.lote.cantidad, m=maxFase(f); $('cant').value=(h>0 && h<n && m>=n)?n-h:m; avisoCant(); }
+function todoLote(){ var f=$('fase').value, h=yaHay(f), n=S.lote.cantidad, m=maxFase(f);
+  if(h>=n && n>0){ $('cant').value=0; avisoCant(); avisoCorto('Esta fase ya está completa en el lote'); return; } $('cant').value=(h>0 && h<n && m>=n)?n-h:m; avisoCant(); }
 /* Avisos de cantidad: no bloquean, pero avisan si con lo que ya se registró se pasaría del lote */
 function avisosCantidad(f,c){
   var r=[], h=yaHay(f), n=S.lote.cantidad, pv=previa(S.lote,S.pieza,f), hp=pv?yaHay(pv):0;
@@ -3585,10 +3608,26 @@ function guardarAvance(){
   } else {
     porOtros().filter(function(x){ return x.folio===l.folio && x.pieza===S.pieza && x.fase===fase; }).forEach(function(x){
       av.push(x.por+' ya registró por ti '+x.cantidad+' de '+nomFase(fase)+' en este lote. Si son las mismas piezas, no las registres otra vez.'); });
+    /* v4.94: el mismo registro dos veces (Karlo vio fases con más urnas que el lote) */
+    var yo=recientes().filter(function(x){ return x.nombre===S.nombre && (!x.por || x.por===S.nombre) && x.folio===l.folio && x.pieza===S.pieza && x.fase===fase; }).reduce(function(a,x){ return a+x.cantidad; },0);
+    if(yo) av.push('Hoy ya registraste '+yo+' de '+nomFase(fase)+' en este lote. Si son las mismas piezas, no las registres otra vez.');
   }
   var T=S.datos.tornillos, torn=T && nomFase(fase).toLowerCase()===String(T.fase).toLowerCase() ? cant*T.porUrna : 0;
-  preguntar([['Lote',corto(l.folio)+' · Semana '+l.semana],['Pieza',pz],['Fase que terminó',nomFase(fase)],['Piezas que pasaron',cant]].concat(lineasVarios).concat(dan?[['Dañadas',dan]]:[]).concat(torn?[['Tornillos que se descuentan',torn+' ('+(Math.round(torn/T.porBolsa*100)/100)+' '+(T.porBolsa>1?'bolsas':'pzas')+')']]:[]),
-    av, function(){ if(torn) descontarTornillosLocal(torn/T.porBolsa); encolar(rec, corto(l.folio)+' · '+pz+' · '+nomFase(fase)+' · '+cant+(rec.reparto?' (entre varios: '+rec.reparto.map(function(x){ return x.nombre+' '+x.cantidad; }).join(', ')+')':'')+(rec.manda?' · y las mandó':''), 'avance'); S.variosOn=false; });
+  /* v4.94: número grande con el dibujo, y freno si con esto se pasa del tamaño del lote */
+  var hY=yaHay(fase), nL=Number(l.cantidad)||0, sobra=hY+cant-nL, silG=silTile(l.modelo,l.color,52);
+  var G={n:cant, u:pz+' → '+nomFase(fase), sil:silG};
+  var seguir=function(){ preguntar([['Lote',corto(l.folio)+' · Semana '+l.semana],['Pieza',pz],['Fase que terminó',nomFase(fase)],['Piezas que pasaron',cant]].concat(lineasVarios).concat(dan?[['Dañadas',dan]]:[]).concat(torn?[['Tornillos que se descuentan',torn+' ('+(Math.round(torn/T.porBolsa*100)/100)+' '+(T.porBolsa>1?'bolsas':'pzas')+')']]:[]),
+    av, function(){ if(torn) descontarTornillosLocal(torn/T.porBolsa); encolar(rec, corto(l.folio)+' · '+pz+' · '+nomFase(fase)+' · '+cant+(rec.reparto?' (entre varios: '+rec.reparto.map(function(x){ return x.nombre+' '+x.cantidad; }).join(', ')+')':'')+(rec.manda?' · y las mandó':''), 'avance'); S.variosOn=false; }, {grande:G}); };
+  if(nL>0 && sobra>0){
+    var falta=Math.max(0,nL-hY);
+    preguntar([['Lote',corto(l.folio)],['Ya registradas en '+nomFase(fase), hY+' de '+nL]], [], function(){
+        if(falta>0){ $('cant').value=falta; if(S.alCambiar) S.alCambiar('cant'); } else { $('cant').value=0; if(S.alCambiar) S.alCambiar('cant'); if($('cant').focus) $('cant').focus(); } },
+      { titulo:'Revisa la cantidad', sub: falta>0 ? 'Con estas '+cant+' te pasas por '+sobra+' del lote. Solo faltan '+falta+'.' : 'Esta fase ya está completa: ya hay '+hY+' de '+nL+'.',
+        grande:{n:cant, u:pz+' → '+nomFase(fase), sil:silG, rojo:true}, si: falta>0 ? ic('check',22,0,3)+'Poner '+falta : 'Cambiar el número', no:false,
+        extra:{ t:'Sí las hice: registrar '+cant+' de todos modos', fn:function(){ rec.comentario=(rec.comentario?rec.comentario+' · ':'')+'Se pasó del lote: ya había '+hY+' de '+nL; seguir(); } } });
+    return;
+  }
+  seguir();
 }
 /* ---------- piezas adelantadas: sobrantes o devoluciones guardadas en el estante ----------
    El encargado las da de alta; al abrir un lote del mismo modelo, la app ofrece usarlas. */
@@ -4400,13 +4439,17 @@ function prepModal(d){
 function preguntar(lineas, avisos, ok, op){
   op=op||{};
   var d=document.createElement('div'); d.className='modal'; d.id='modal';
+  var G=op.grande;
   d.innerHTML='<div class="caja"><h3>'+esc(op.titulo||'¿Estás seguro?')+'</h3><p class="sub">'+esc(op.sub||'Revisa que la cantidad sea correcta')+'</p>'+
+    (G?'<div class="pq-grande'+(G.rojo?' rojo':'')+'">'+(G.sil||'')+'<div><b>'+esc(G.n)+'</b><span>'+esc(G.u||'')+'</span></div></div>':'')+
     lineas.map(function(x){ return '<div class="linea"><span>'+esc(x[0])+'</span><b>'+esc(x[1])+'</b></div>'; }).join('')+
     (avisos||[]).filter(Boolean).map(function(a){ return '<div class="warn"><b>Ojo:</b> '+esc(a)+'</div>'; }).join('')+
-    '<div class="btnrow"><button class="b2" id="mNo">'+(op.no||'Corregir')+'</button><button class="'+(op.peligro?'bR':'b3')+'" id="mSi">'+(op.si||ic('check',22,0,3)+'Sí, registrar')+'</button></div></div>';
+    '<div class="btnrow">'+(op.no===false?'':'<button class="b2" id="mNo">'+(op.no||'Corregir')+'</button>')+'<button class="'+(op.peligro?'bR':'b3')+'" id="mSi">'+(op.si||ic('check',22,0,3)+'Sí, registrar')+'</button></div>'+
+    (op.extra?'<button class="link pq-extra" id="mExtra">'+esc(op.extra.t)+'</button>':'')+'</div>';
   document.body.appendChild(d); prepModal(d);
-  $('mNo').onclick=function(){ d.parentNode.removeChild(d); };
+  if($('mNo')) $('mNo').onclick=function(){ d.parentNode.removeChild(d); };
   $('mSi').onclick=function(){ d.parentNode.removeChild(d); ok(); };
+  if(op.extra) $('mExtra').onclick=function(){ d.parentNode.removeChild(d); op.extra.fn(); };
 }
 
 /* Todo registro pasa primero por el celular: si no hay internet, ahí se queda hasta que se pueda enviar */
@@ -4415,7 +4458,7 @@ function encolar(rec, resumen, tipo){
   if(S.firma) rec.firma=S.firma;
   var c=cola(); c.push(rec); setCola(c); histAgregar(rec,resumen);
   aplicarRecLocal(rec);
-  S.ultimo=tipo;
+  S.ultimo=tipo; S.ultId=rec.id;
   pantalla('<div class="ok"><div class="icon" style="color:var(--y)">'+ic('clock',72,0,1.6)+'</div><h2>Enviando…</h2><p class="sub">'+esc(resumen)+'</p></div>');
   if(!hayScript()){ confirmar(false,resumen); return; }
   google.script.run
@@ -4423,7 +4466,7 @@ function encolar(rec, resumen, tipo){
     .withFailureHandler(function(err){
       var msg=String(err&&err.message||err);
       if(/^(Error: )?SESION/.test(msg)){ enLinea=true; pintarEstado(); confirmar(false,resumen); sesionVencida(); return; }
-      if(/cantidad|no válid|No encuentro/i.test(msg)){ setCola(cola().filter(function(r){return r.id!==rec.id;})); histMarcar(rec.id,'rechazado'); pantalla('<div class="card err">No se guardó: '+esc(msg)+'</div><button class="big b2" onclick="menu()">Volver</button>'); return; }
+      if(/cantidad|no válid|No encuentro/i.test(msg)){ setCola(cola().filter(function(r){return r.id!==rec.id;})); histMarcar(rec.id,'rechazado',msg); pantalla('<div class="card err">No se guardó: '+esc(msg)+'</div><button class="big b2" onclick="menu()">Volver</button>'); return; }
       enLinea=false; pintarEstado(); confirmar(false,resumen);
     })
     .registrar(rec);
@@ -4453,6 +4496,7 @@ function confirmar(enviado,resumen){
   else if(S.ultimo==='problema'){ h+='<button class="big b1" onclick="problema()">Reportar otro problema</button>'; }
   else if(S.ultimo==='devolucion'){ h+='<button class="big b1" onclick="altaDevolucion()">Registrar otra devolución</button><button class="big b2" onclick="devoluciones()">'+ic('camion')+'Ver devoluciones</button>'+((S.datos.reparaciones||[]).length?'<button class="big b2" onclick="reparaciones()">'+ic('llave')+'Ver por reparar</button>':''); }
   else if(S.ultimo==='merma'){ h+='<button class="big b1" onclick="altaMerma()">Registrar otra merma</button><button class="big b2" onclick="mermas()">'+ic('trash')+'Ver mermas</button>'; }
+  if(S.ultId) h+='<button class="big b2 deshacer" onclick="anularReg(\''+S.ultId+'\',menu)">'+ic('back',24,0,3)+'<span>Me equivoqué: deshacer<small>Borra este registro</small></span></button>';
   h+='<button class="big b2" onclick="misRegistros()">'+ic('registros')+'Ver mis registros de hoy</button>';
   h+='<button class="big b2" onclick="menu()">Inicio</button>';
   pantalla(h);
@@ -4468,6 +4512,8 @@ function misRegistros(){
     '<p class="sub">'+(esAdmin()?'Los últimos 7 días, de todos. Puedes anular cualquiera.':'Si te equivocaste, puedes anular un registro durante los primeros '+minutosAnular()+' minutos. Después, pídeselo al encargado.')+'</p>';
   if(pend.length) html+='<button class="big b2" onclick="compartirPendientes()">'+ic('registros',28)+'<span>Mandar copia de los que no se han enviado<small>Por WhatsApp o a otro celular, por si este se pierde</small></span></button>';
   pend.forEach(function(x){ html+=regHtml({id:x.id, texto:x.resumen, cuando:new Date(x.t).toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'}), nombre:x.nombre, puede:true}, '<span class="tag t-Sin">sin enviar</span>'); });
+  rechazados(true).forEach(function(x){ html+=regHtml({id:x.id, texto:x.resumen+(x.motivo?' · '+x.motivo:''), cuando:new Date(x.t).toLocaleString('es-MX',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}), nombre:x.nombre}, '<span class="tag t-Atr">no se guardó</span>'); });
+  if(rechazados().length) guardar('rechVisto_'+S.nombre, leer('rechVisto_'+S.nombre,[]).concat(rechazados().map(function(x){ return x.id; })).slice(-60));
   html+='<div id="regsSrv">'+cargandoHtml('Cargando registros…')+'</div>';
   pantalla(html);
   if(!hayScript()){ regsLocal(); return; }
@@ -4619,6 +4665,53 @@ function anularReg(id, alTerminar){
       .anular({ id:id, nombre:S.nombre, firma:S.firma });
   }, { titulo:'¿Anular este registro?', sub:'Revisa que sea el correcto', si:'Sí, anular', no:'Cancelar', peligro:true });
 }
+
+
+/* ---------- v4.94: Revisar cuadre y registros que no se guardaron ----------
+   Una fase con más urnas registradas que el tamaño del lote casi siempre es un registro repetido
+   o un número mal puesto (en la hoja real hubo "Mandar a pintura" con 155 de 65). */
+function descuadres(){
+  var H=(S.datos&&S.datos.hechas)||{}, r=[];
+  ((S.datos&&S.datos.lotes)||[]).forEach(function(l,i){
+    var hf=H[l.folio], n=Number(l.cantidad)||0; if(!hf || !n) return;
+    var it=[];
+    Object.keys(hf).forEach(function(p){ Object.keys(hf[p]||{}).forEach(function(f){ var h=Number(hf[p][f])||0; if(h>n) it.push({pieza:p, fase:f, h:h, n:n, sobran:h-n}); }); });
+    if(it.length){ it.sort(function(a,b){ return b.sobran-a.sobran; }); r.push({i:i, l:l, items:it, sobran:it.reduce(function(a,x){ return a+x.sobran; },0)}); }
+  });
+  return r.sort(function(a,b){ return b.sobran-a.sobran; });
+}
+function cuadreAvisoHtml(){
+  if(!esAdmin()) return ''; var d=descuadres(); if(!d.length) return '';
+  return '<button class="card cd-aviso" onclick="revisarCuadre()">'+ic('alert',26)+'<div><b>'+(d.length===1?'1 lote':d.length+' lotes')+' con cantidades de más</b><small>'+
+    esc(d.slice(0,2).map(function(x){ return corto(x.l.folio); }).join(', '))+(d.length>2?' y '+(d.length-2)+' más':'')+' · Toca para revisar</small></div>'+ic('chev',22)+'</button>';
+}
+function revisarCuadre(){
+  var d=descuadres(), rech=rechazados(true);
+  var h='<button class="back" onclick="menu()">'+ic('back',18,0,3)+'Inicio</button><h2>Revisar cuadre</h2>'+
+    '<p class="sub">Fases donde se registró más de lo que tiene el lote. Casi siempre es un registro repetido o un número mal puesto.</p>';
+  if(!d.length) h+='<div class="card cd-ok">'+ic('check',30,0,3)+'<div><b>Todo cuadra</b><small>Ninguna fase tiene más urnas que su lote.</small></div></div>';
+  d.forEach(function(x){
+    h+='<div class="card cd-lote"><div class="cd-cab">'+silTile(x.l.modelo,x.l.color,44)+'<div><b>'+esc(corto(x.l.folio))+'</b><small>Lote de '+x.l.cantidad+' urnas</small></div></div>'+
+      x.items.map(function(t){ return '<div class="cd-fila"><div><b>'+esc(nomPieza(t.pieza))+' · '+esc(nomFase(t.fase))+'</b><small>'+t.h+' registradas · el lote es de '+t.n+'</small></div><span class="cd-sob">+'+t.sobran+'</span></div>'; }).join('')+
+      '<div class="cd-bts"><button class="b1" onclick="cuadreVer('+x.i+')">'+ic('registros',22)+'Ver sus registros</button><button class="b2" onclick="historiaLote('+x.i+')">Historia</button></div></div>';
+  });
+  if(d.length) h+='<p class="sub">Para arreglarlo: en sus registros busca el repetido o el número mal puesto y toca <b>Anular</b> o <b>Corregir</b>. Este número se actualiza solo. Registros muestra los últimos 7 días; lo más viejo está en Historia.</p>';
+  if(rech.length) h+='<h3 class="cd-tit">No se guardaron en este celular</h3>'+rech.map(function(x){ return '<div class="card rech-it"><b>'+esc(x.resumen)+'</b>'+(x.motivo?'<small>'+esc(x.motivo)+'</small>':'')+'</div>'; }).join('');
+  pantalla(h);
+}
+function cuadreVer(i){ var l=S.datos.lotes[i]; if(!l) return; S.fTexto=corto(l.folio); misRegistros(); }
+/* Registros que el servidor no aceptó (se quitan de la cola para no trabarla): que no se pierdan en silencio */
+function rechazados(todos){
+  if(!S.nombre) return []; var vis=leer('rechVisto_'+S.nombre,[]);
+  return hist().filter(function(x){ return x.estado==='rechazado' && (x.nombre===S.nombre || x.por===S.nombre) && (todos || vis.indexOf(x.id)<0); });
+}
+function rechazadosHtml(){
+  var r=rechazados(); if(!r.length) return '';
+  return '<div class="card rech"><b>'+ic('alert',22)+(r.length===1?' 1 registro no se guardó':' '+r.length+' registros no se guardaron')+'</b>'+
+    r.map(function(x){ return '<div class="rech-it">'+esc(x.resumen)+(x.motivo?'<small>'+esc(x.motivo)+'</small>':'')+'</div>'; }).join('')+
+    '<p class="sub">Revisa el número. Si sí lo hiciste, regístralo otra vez.</p><button class="b2" onclick="rechVisto()">Entendido</button></div>';
+}
+function rechVisto(){ guardar('rechVisto_'+S.nombre, leer('rechVisto_'+S.nombre,[]).concat(rechazados().map(function(x){ return x.id; })).slice(-60)); menu(); }
 
 /* ---------- reportar un problema (con foto) ---------- */
 var TIPOS_PROBLEMA=['Pieza dañada','Falta material','Máquina o herramienta','Otro'];
