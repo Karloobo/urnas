@@ -625,7 +625,7 @@
 /* ====== Conexión con tu hoja de Google (Apps Script) ======
    Si algún día cambias el enlace de Apps Script, cámbialo solo aquí. */
 var API_URL = 'https://script.google.com/macros/s/AKfycbxJx7SON8zk1Cg_Kz1qXxUC-HbdBosEfj27PFDOpbeavj2bDZT6XF52Gx-NRSSadoPF/exec';
-var VERSION = '4.86';
+var VERSION = '4.87';
 
 function llamarApi(accion, rec){
   var ctrl = ('AbortController' in window) ? new AbortController() : null;
@@ -1033,18 +1033,28 @@ function semanaTira(){
   return '<div class="acc-tit"><span>Esta semana</span><button class="link" onclick="S.tab=\'\';calendario()">'+fx('cal',20)+'Calendario</button></div><div class="st">'+r+'</div>';
 }
 /* Lotes del inicio: trabajador = los de su área (semana, atrasados y adelantos); encargado = los de la semana que va y los atrasados */
+/* Urnas completas de este lote que están en Por reparar (no cuentan las devoluciones) */
+function enReparar(l){ var n=0; (S.datos.reparaciones||[]).forEach(function(x){ if(x.folio===l.folio && !x.pieza && x.estado==='Por reparar' && String(x.detalle||'').indexOf(PREF_DEV)!==0) n+=Number(x.cant)||0; }); return n; }
+/* Atrasado de verdad: ya pasó su semana (o la hoja dice Atrasado) y todavía falta algo que no está en reparación */
+function atrasadoReal(l){
+  if(!l || l.adelanto || l.estado==='Terminado') return false;
+  if(!(l.estado==='Atrasado' || (Number(l.semAct) && Number(l.semana)<Number(l.semAct)))) return false;
+  return (Number(l.cantidad)||0)-(Number(l.empacadas)||0)-enReparar(l)>0;
+}
+/* El estado que se muestra: si la hoja dice Atrasado pero lo que falta está en reparación, dice 'En reparación' */
+function estadoVisto(l){ if(l && l.estado==='Atrasado' && !atrasadoReal(l)) return enReparar(l)>0?'En reparación':'En proceso'; return l?l.estado:''; }
 function lotesInicio(){
   var a=miArea(), r=[];
   if(a!=='Todas'){
     cvLotesDe(a).forEach(function(l){ var tot=0, hec=0; cvPiezas(l,a).forEach(function(x){ hec+=x.hechas; tot+=x.hechas+x.falta; });
-      if(!tot || hec>=tot) return;
-      r.push({l:l, i:S.datos.lotes.indexOf(l), atr:Number(l.semana)<Number(l.semAct), adl:semFutura(l), n:hec, de:tot, pc:hec/tot}); });
+      if(!tot || hec>=tot || l.estado==='Terminado') return;
+      r.push({l:l, i:S.datos.lotes.indexOf(l), atr:atrasadoReal(l), rep:enReparar(l), adl:semFutura(l), n:hec, de:tot, pc:hec/tot}); });
   } else {
     S.datos.lotes.forEach(function(l,i){
       if(l.adelanto || l.estado==='Terminado' || (l.empacadas||0)>=l.cantidad) return;
       if(Number(l.semAct) && Number(l.semana)>Number(l.semAct)) return;
       var av=avanceLote(l), p=0; AREAS.forEach(function(k){ p+=av[k]||0; }); p=AREAS.length?p/AREAS.length:0;
-      r.push({l:l, i:i, atr:l.estado==='Atrasado' || Number(l.semana)<Number(l.semAct), adl:false, pc:p, emp:Math.min(l.empacadas||0,l.cantidad)});
+      r.push({l:l, i:i, atr:atrasadoReal(l), rep:enReparar(l), adl:false, pc:p, emp:Math.min(l.empacadas||0,l.cantidad)});
     });
   }
   r.sort(function(x,y){ return (y.atr-x.atr) || ((Number(x.l.semana)||0)-(Number(y.l.semana)||0)) || (x.pc-y.pc); });
@@ -1061,7 +1071,7 @@ function misLotesHtml(){
     return '<button class="'+(F===c[0]?'on':'')+'" aria-pressed="'+(F===c[0])+'" onclick="iniLotesFiltro(\''+c[0]+'\')">'+c[1]+' '+cnt[c[0]]+'</button>'; }).join('')+'</div>';
   V.slice(0,4).forEach(function(x){
     var l=x.l, cand=!verAvance() && bloqueado(l), cls=cand?' cand':(x.atr?' atr':(x.adl?' adl':''));
-    var tag=cand?ic('lock',16,'#fff')+'Pide permiso':x.atr?'Atrasado':x.adl?'Adelanto':(l.semana?'Semana '+esc(l.semana):'');
+    var tag=cand?ic('lock',16,'#fff')+'Pide permiso':x.atr?'Atrasado':x.adl?'Adelanto':x.rep&&Number(l.semana)<Number(l.semAct)?x.rep+' en reparación':(l.semana?'Semana '+esc(l.semana):'');
     var num=miArea()==='Todas'?Math.round(x.pc*100)+'%':x.n, txt=miArea()==='Todas'?'avance · '+x.emp+' de '+l.cantidad+' empacadas':'de '+x.de+' piezas de '+esc(miArea());
     h+='<button class="ml'+cls+'" onclick="'+(verAvance()?'verLote':(cand?'pedirAdelanto':'detalle'))+'('+x.i+')"><span class="ml-t">'+silTile(l.modelo,l.color,48)+'<span class="ml-tx"><b>'+esc(corto(l.folio))+'</b><span>'+(l.oc&&l.oc!=='ADELANTO'?'Pedido '+esc(l.oc)+' · ':'')+l.cantidad+' urnas</span>'+(tag?'<i class="ml-tag">'+tag+'</i>':'')+'</span></span>'+
        '<span class="ml-n"><b>'+num+'</b><span>'+txt+'</span></span><span class="ml-bar"><i style="width:'+Math.round(Math.min(1,x.pc)*100)+'%"></i></span></button>';
@@ -2348,7 +2358,7 @@ function resumenModelos(){
   if(!orden.length) return h;
   h+='<details class="card" '+(S.modAbierto!==false?'open':'')+' ontoggle="S.modAbierto=this.open"><summary><b>Avance por modelo</b> <span class="sub">('+orden.length+')</span></summary>';
   orden.forEach(function(m){
-    var ls=grupos[m], a=avanceGrupo(ls), atr=ls.filter(function(l){ return l.estado==='Atrasado'; }).length;
+    var ls=grupos[m], a=avanceGrupo(ls), atr=ls.filter(function(l){ return atrasadoReal(l); }).length;
     h+='<div class="mod-fila">'+silTile(m,ls[0].color,36)+'<div><b>'+esc(m)+'</b><br><small>'+a.urnas+' urnas · '+ls.length+' lote(s)'+(atr?' · <span style="color:var(--red)">'+atr+' atrasado(s)</span>':'')+'</small></div></div>'+barrasAreas(a,true,null);
   });
   return h+'</details>';
@@ -2358,7 +2368,7 @@ function verLote(i){
   var a=avanceLote(l); a.Empacado=l.cantidad?Math.min(1,(l.empacadas||0)/l.cantidad):0;
   var h='<button class="back" onclick="lotes()">'+ic('back',18,0,3)+'Lotes</button>'+
         '<div class="mod-fila" style="margin-top:0">'+silTile(l.modelo,l.color,52)+'<div><h2 style="margin:0">'+esc(corto(l.folio))+'</h2><small>'+l.cantidad+' piezas · '+(l.adelanto?'adelanto':'pedido '+esc(l.oc)+' · semana '+esc(l.semana))+'</small></div></div>'+
-        '<p style="margin:10px 0">'+tagEstado(l.estado)+' <span class="sub">Empacadas: <b>'+Math.min(l.empacadas||0,l.cantidad)+' de '+l.cantidad+'</b></span></p>'+
+        '<p style="margin:10px 0">'+tagEstado(estadoVisto(l))+' <span class="sub">Empacadas: <b>'+Math.min(l.empacadas||0,l.cantidad)+' de '+l.cantidad+'</b></span></p>'+
         (S.datos.areasFases?'<div class="card avance">'+barras(a)+'</div>':'')+permisosLoteHtml(l);
   PIEZAS.forEach(function(p){
     /* las fases de Corte no se muestran: el corte se mide con el estante ("Corté piezas") */
@@ -2391,7 +2401,7 @@ function verLote(i){
 }
 /* Filtros de la lista de lotes: botón Filtros con casillas (v4.56) y solo atrasados */
 function filtrosLotes(){
-  var atr=0; S.datos.lotes.forEach(function(l){ if(l.estado==='Atrasado') atr++; });
+  var atr=0; S.datos.lotes.forEach(function(l){ if(atrasadoReal(l)) atr++; });
   var h=filtrosBoton('lotes', opsLotes(S.datos.lotes), function(){ filtrarLotes($('busca')?$('busca').value:''); });
   if(atr) h+='<div class="chips"><button class="chip'+(S.fAtrL?' on':'')+'" id="fAtrL" onclick="S.fAtrL=!S.fAtrL;this.className=\'chip\'+(S.fAtrL?\' on\':\'\');filtrarLotes($(\'busca\').value)">'+dot('rojo')+' Solo atrasados ('+atr+')</button></div>';
   return h;
@@ -2400,7 +2410,7 @@ function filtrosLotes(){
 function loteCard(i,destacado){
   var l=S.datos.lotes[i], x=llegadaDe(l), n=x.reduce(function(a,y){ return a+y.pend; },0), e=n?envioInfo(l.folio):null;
   var cand=!verAvance() && bloqueado(l);
-  return '<button class="lote'+(destacado?' destacado':'')+(cand?' cand':'')+'" onclick="'+(verAvance()?'verLote':(cand?'pedirAdelanto':'detalle'))+'('+i+')"><div class="fila">'+silTile(l.modelo,l.color,42)+'<b>'+esc(corto(l.folio))+'</b>'+(cand?ic('lock',20):(e&&esNuevo(e.t)?'<span class="nuevo">NUEVO</span>':tagEstado(l.estado)))+ic('chev',18)+'</div>'+
+  return '<button class="lote'+(destacado?' destacado':'')+(cand?' cand':'')+'" onclick="'+(verAvance()?'verLote':(cand?'pedirAdelanto':'detalle'))+'('+i+')"><div class="fila">'+silTile(l.modelo,l.color,42)+'<b>'+esc(corto(l.folio))+'</b>'+(cand?ic('lock',20):(e&&esNuevo(e.t)?'<span class="nuevo">NUEVO</span>':tagEstado(estadoVisto(l))))+ic('chev',18)+'</div>'+
     '<span class="cant">'+l.cantidad+' piezas'+(cand?'':' '+tagAdelanto(l))+'</span>'+(cand?lineaCandado(l):'')+
     (n?'<span class="tag t-lleg">'+ic('entra',16)+' Te mandaron '+n+' piezas'+(e?' · '+haceTxt(e.t)+(e.por.length?' · '+esc(e.por.join(', ')):''):'')+'</span>':'')+trackLote(l)+'</button>';
 }
@@ -2417,7 +2427,7 @@ function filtrarLotes(f){
   S.datos.lotes.forEach(function(l,i){
     var t=norm(l.folio+' '+l.modelo+' '+l.color+' '+l.oc); if(f.length && !f.every(function(w){ return t.indexOf(w)>=0; })) return;
     if(!pasaLoteFiltro('lotes',l)) return;
-    if(S.fAtrL && l.estado!=='Atrasado') return;
+    if(S.fAtrL && !atrasadoReal(l)) return;
     /* Pendientes = a mi área le falta algo en ese lote; Terminados = mi área ya hizo todas sus fases */
     if(miArea()!=='Todas' && (avanceLote(l)[miArea()]>=1) !== !!S.verListos) return;
     /* Lo que le mandaron a mi área va primero, aparte, para que no se confunda de lote */
@@ -3169,7 +3179,7 @@ function detalleRapido(i,pieza){
   var areas=miArea()!=='Todas'?[miArea()]:AREAS;
   var ops=areas.map(function(a){ return {area:a, items:itemsArea(l,a)}; }).filter(function(o){ return o.items.length; });
   S.rapido=ops;
-  var h='<button class="back" onclick="lotes()">'+ic('back',18,0,3)+'Lotes</button><h2>'+esc(corto(l.folio))+'</h2><p class="sub">'+l.cantidad+' piezas · pedido '+esc(l.oc)+' · '+tagEstado(l.estado)+'</p>';
+  var h='<button class="back" onclick="lotes()">'+ic('back',18,0,3)+'Lotes</button><h2>'+esc(corto(l.folio))+'</h2><p class="sub">'+l.cantidad+' piezas · pedido '+esc(l.oc)+' · '+tagEstado(estadoVisto(l))+'</p>';
   if(!ops.length) h+='<div class="card">'+(miArea()!=='Todas'?'Tu área ya terminó todo lo de este lote.':'Este lote ya pasó por todas las fases.')+'</div>';
   ops.forEach(function(o,k){
     h+='<button class="big b3 rapido" onclick="terminarArea('+i+','+k+')">✓<span>Terminé '+esc(o.area)+' · '+l.cantidad+' piezas<small>'+
@@ -4950,7 +4960,7 @@ function progresoAreas(){
   if(!ocs.length) h+='<div class="card">No hay pedidos activos.</div>';
   ocs.forEach(function(oc){
     var ls=S.datos.lotes.filter(function(l){ return l.oc===oc; }); if(!ls.length) return;
-    var a=avanceGrupo(ls), atr=ls.filter(function(l){ return l.estado==='Atrasado'; }).length;
+    var a=avanceGrupo(ls), atr=ls.filter(function(l){ return atrasadoReal(l); }).length;
     h+='<div class="card avance"><div class="av-tit">Pedido <b>'+esc(oc)+'</b> · '+a.urnas+' urnas · '+ls.length+' lotes'+(atr?' · <span style="color:var(--red)">'+atr+' atrasado(s)</span>':'')+'</div>'+barras(a)+'</div>';
     var sems={}; ls.forEach(function(l){ (sems[l.semana]=sems[l.semana]||[]).push(l); });
     var lista=function(sm){ return sems[sm].every(function(l){ return l.estado==='Terminado' || (l.empacadas||0)>=l.cantidad; }); };
@@ -4959,7 +4969,7 @@ function progresoAreas(){
       h+='<div class="card'+(ok?' sem-ok':'')+'"><b>'+(ok?'✓ ':'')+'Semana '+esc(sm)+(ok?' · terminada':'')+'</b> <span class="sub">· '+ag.urnas+' urnas</span>'+barras(ag,true)+
          '<details style="margin-top:6px"><summary class="sub">Ver cada lote ('+g.length+')</summary>'+
          g.map(function(l){ var al=avanceLote(l), e=Math.round(Math.min(l.empacadas||0,l.cantidad)/(l.cantidad||1)*100);
-           return '<div style="margin-top:8px"><b style="font-size:13px">'+esc(corto(l.folio))+'</b> '+tagEstado(l.estado)+'<div class="mini" style="font-size:12px">'+
+           return '<div style="margin-top:8px"><b style="font-size:13px">'+esc(corto(l.folio))+'</b> '+tagEstado(estadoVisto(l))+'<div class="mini" style="font-size:12px">'+
              AREAS.map(function(k){ return '<em style="font-style:normal;margin-right:8px;color:'+COLOR_AREA[k]+'">'+k+' '+Math.round(al[k]*100)+'%</em>'; }).join('')+
              '<em style="font-style:normal;color:'+COLOR_AREA.Empacado+'">Empacado '+e+'%</em></div></div>'; }).join('')+
          '</details></div>';
@@ -4971,7 +4981,7 @@ function progresoAreas(){
 function panelEncargado(){
   if(!esAdmin()) return menu();
   var h='<button class="back" onclick="vistaEncargado()">'+ic('back',18,0,3)+'Vista de encargado</button><h2>Panel del encargado</h2>'+barrasAvance();
-  var atr=(S.datos.lotes||[]).filter(function(l){ return l.estado==='Atrasado'; });
+  var atr=(S.datos.lotes||[]).filter(function(l){ return atrasadoReal(l); });
   h+='<div class="card"><b>Lotes atrasados ('+atr.length+')</b><br>'+(atr.length?atr.map(function(l){ return esc(corto(l.folio))+' <small>(semana '+esc(l.semana)+')</small>'; }).join('<br>'):'<span class="sub">Ninguno</span>')+'</div>';
   var cortar=Object.keys(S.datos.estante||{}).filter(function(k){ return S.datos.estante[k].estado==='CORTAR YA'; });
   h+='<div class="card"><b>'+dot('rojo')+' Piezas que hay que cortar ya ('+cortar.length+')</b><br>'+(cortar.length?cortar.slice(0,25).map(esc).join('<br>')+(cortar.length>25?'<br>…':''):'<span class="sub">Ninguna</span>')+'</div>';
