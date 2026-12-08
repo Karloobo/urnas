@@ -579,13 +579,23 @@
   .ml-bar{display:block;height:10px;border-radius:6px;background:rgba(255,255,255,.28);overflow:hidden}
   .ml-bar i{display:block;height:100%;background:#fff;border-radius:6px}
   /* v4.88: lotes por semana con flechas a los lados, botón Actualizar alargado y animación de carga */
-  .ml-sem{display:flex;align-items:stretch;gap:8px}
-  .ml-sem .ml-col{flex:1;min-width:0}
-  .ml-fl{flex:0 0 40px;border-radius:16px;background:var(--card);border:2px solid var(--line);color:var(--tx);display:flex;align-items:flex-start;justify-content:center;margin-bottom:10px;padding:0}
-  .ml-fl svg.ic{position:sticky;top:45vh;margin:40px 0}
-  .ml-fl svg.ic path{stroke:currentColor}
-  .ml-fl:disabled{opacity:.35}
-  .ml-pts{display:flex;justify-content:center;gap:6px;margin:-2px 0 12px}
+  /* v4.89: lotes en cuadros de 2x2; se cambia de semana deslizando */
+  #mlSem{touch-action:pan-y}
+  .mlq-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:10px}
+  .mlq-g.entra-izq{animation:mlEntraI .25s ease-out}.mlq-g.entra-der{animation:mlEntraD .25s ease-out}
+  @keyframes mlEntraI{from{transform:translateX(-40px);opacity:.3}to{transform:none;opacity:1}}
+  @keyframes mlEntraD{from{transform:translateX(40px);opacity:.3}to{transform:none;opacity:1}}
+  .mlq{position:relative;display:flex;flex-direction:column;gap:6px;text-align:left;border-radius:22px;padding:12px;min-height:178px;color:#fff;background:var(--y)}
+  .mlq.atr{background:#B3261E}.mlq.adl{background:var(--nar)}.mlq.cand{background:#5B6878}
+  .mlq-a{display:flex;justify-content:space-between;align-items:flex-start;gap:6px}
+  .mlq-a .sil{width:52px;height:52px;border-radius:12px;background:rgba(255,255,255,.92);flex:0 0 auto}
+  .mlq-a b{font-size:28px;line-height:1}
+  .mlq-nom{font-size:16px;font-weight:800;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .mlq-d{font-size:14px;opacity:.92;line-height:1.25}
+  .mlq .ml-tag{align-self:flex-start;font-size:13px;padding:2px 9px}
+  .mlq .ml-bar{margin-top:auto;height:8px}
+  .ml-desl{display:flex;align-items:center;justify-content:center;gap:8px;margin:-2px 0 12px;color:var(--mu);font-size:13px;font-weight:700}
+  .ml-pts{display:flex;justify-content:center;gap:6px}
   .ml-pts i{width:8px;height:8px;border-radius:50%;background:var(--line)}
   .ml-pts i.on{background:var(--top,#15304F);width:20px;border-radius:4px}
   .ml-vacio{border-radius:22px;padding:18px 16px;margin-bottom:10px;background:var(--chip);color:var(--mu);font-weight:700;text-align:center}
@@ -651,7 +661,7 @@
 /* ====== Conexión con tu hoja de Google (Apps Script) ======
    Si algún día cambias el enlace de Apps Script, cámbialo solo aquí. */
 var API_URL = 'https://script.google.com/macros/s/AKfycbxJx7SON8zk1Cg_Kz1qXxUC-HbdBosEfj27PFDOpbeavj2bDZT6XF52Gx-NRSSadoPF/exec';
-var VERSION = '4.88';
+var VERSION = '4.89';
 
 function llamarApi(accion, rec){
   var ctrl = ('AbortController' in window) ? new AbortController() : null;
@@ -1107,7 +1117,7 @@ function lotesSemanas(){
 }
 function nomSem(k){ return k<0?'Atrasados':k===0?'Esta semana':k===1?'La próxima semana':'En '+k+' semanas'; }
 function iniLotesFiltro(k){ S.iniSem=(k==='atr')?-1:0; menu(); setTimeout(function(){ var e=$('mlSem'); if(e && e.scrollIntoView) e.scrollIntoView({behavior:'smooth', block:'start'}); },60); }
-function iniSemMover(d){ var ks=S.iniKs||[0], j=ks.indexOf(S.iniSem); if(j<0) j=ks.indexOf(0); j=Math.max(0,Math.min(ks.length-1,j+d)); S.iniSem=ks[j]; var e=$('mlSem'); if(e) e.outerHTML=mlSemHtml(); }
+function iniSemMover(d){ var ks=S.iniKs||[0], j=ks.indexOf(S.iniSem); if(j<0) j=ks.indexOf(0); j=Math.max(0,Math.min(ks.length-1,j+d)); if(ks[j]===S.iniSem) return; S.iniSem=ks[j]; var e=$('mlSem'); if(e) e.outerHTML=mlSemHtml(d); }
 function misLotesHtml(){
   var pg; try{ pg=lotesSemanas(); }catch(e){ return ''; }
   var ks=Object.keys(pg).map(Number); if(!ks.length) return '';
@@ -1116,23 +1126,34 @@ function misLotesHtml(){
   if(S.iniSem==null || ks.indexOf(S.iniSem)<0) S.iniSem=0;
   return mlSemHtml();
 }
-function mlSemHtml(){
-  var ks=S.iniKs, pg=S.iniPg, k=S.iniSem, j=ks.indexOf(k), V=pg[k]||[];
-  var h='<div id="mlSem"><div class="acc-tit"><span>'+(miArea()==='Todas'?'Lotes':'Mis lotes')+' · '+nomSem(k)+'</span><button class="link" onclick="irTab(\'lotes\')">'+fx('lotes',20)+'Ver todos</button></div>';
-  h+='<div class="ml-sem"><button class="ml-fl" aria-label="Semana anterior" onclick="iniSemMover(-1)"'+(j<=0?' disabled':'')+'>'+ic('back',26,0,3)+'</button><div class="ml-col">';
+function mlSemHtml(dir){
+  var ks=S.iniKs, pg=S.iniPg, k=S.iniSem, V=pg[k]||[], A=miArea()==='Todas';
+  var h='<div id="mlSem"><div class="acc-tit"><span>'+(A?'Lotes':'Mis lotes')+' · '+nomSem(k)+'</span><button class="link" onclick="irTab(\'lotes\')">'+fx('lotes',20)+'Ver todos</button></div>';
   if(!V.length) h+='<div class="ml-vacio">No hay lotes '+(k===0?'de esta semana':'aquí')+'</div>';
-  V.slice(0,4).forEach(function(x){
+  else h+='<div class="mlq-g'+(dir?(dir>0?' entra-der':' entra-izq'):'')+'">'+V.slice(0,4).map(function(x){
     var l=x.l, cand=!verAvance() && bloqueado(l), cls=cand?' cand':(x.atr?' atr':(x.adl?' adl':''));
-    var tag=cand?ic('lock',16,'#fff')+'Pide permiso':x.atr?'Atrasado':x.adl?'Adelanto':x.rep&&Number(l.semana)<Number(l.semAct)?x.rep+' en reparación':(l.semana?'Semana '+esc(l.semana):'');
-    var num=miArea()==='Todas'?Math.round(x.pc*100)+'%':x.n, txt=miArea()==='Todas'?'avance · '+x.emp+' de '+l.cantidad+' empacadas':'de '+x.de+' piezas de '+esc(miArea());
-    h+='<button class="ml'+cls+'" onclick="'+(verAvance()?'verLote':(cand?'pedirAdelanto':'detalle'))+'('+x.i+')"><span class="ml-t">'+silTile(l.modelo,l.color,48)+'<span class="ml-tx"><b>'+esc(corto(l.folio))+'</b><span>'+(l.oc&&l.oc!=='ADELANTO'?'Pedido '+esc(l.oc)+' · ':'')+l.cantidad+' urnas</span>'+(tag?'<i class="ml-tag">'+tag+'</i>':'')+'</span></span>'+
-       '<span class="ml-n"><b>'+num+'</b><span>'+txt+'</span></span><span class="ml-bar"><i style="width:'+Math.round(Math.min(1,x.pc)*100)+'%"></i></span></button>';
-  });
+    var tag=cand?ic('lock',14,'#fff')+'Pide permiso':x.atr?'Atrasado':x.adl?'Adelanto':x.rep&&Number(l.semana)<Number(l.semAct)?x.rep+' en reparación':'';
+    var num=A?Math.round(x.pc*100)+'%':x.n+'<small style="font-size:15px">/'+x.de+'</small>';
+    var det=A?l.cantidad+' urnas · '+x.emp+' empacadas':l.cantidad+' urnas · piezas de '+esc(miArea());
+    return '<button class="mlq'+cls+'" onclick="'+(verAvance()?'verLote':(cand?'pedirAdelanto':'detalle'))+'('+x.i+')"><span class="mlq-a">'+silTile(l.modelo,l.color,44)+'<b>'+num+'</b></span>'+
+      '<span class="mlq-nom">'+esc(corto(l.folio))+'</span><span class="mlq-d">'+det+(l.oc&&l.oc!=='ADELANTO'?'<br>'+esc(l.oc):'')+'</span>'+(tag?'<i class="ml-tag">'+tag+'</i>':'')+
+      '<span class="ml-bar"><i style="width:'+Math.round(Math.min(1,x.pc)*100)+'%"></i></span></button>';
+  }).join('')+'</div>';
   if(V.length>4) h+='<button class="ml-mas" onclick="irTab(\'lotes\')">Ver los otros '+(V.length-4)+' lotes</button>';
-  h+='</div><button class="ml-fl" aria-label="Semana siguiente" onclick="iniSemMover(1)"'+(j>=ks.length-1?' disabled':'')+'>'+ic('chev',26,0,3)+'</button></div>';
-  if(ks.length>1) h+='<div class="ml-pts">'+ks.map(function(q){ return '<i class="'+(q===k?'on':'')+'"></i>'; }).join('')+'</div>';
+  if(ks.length>1) h+='<div class="ml-desl">'+ic('back',16,0,3)+'<div class="ml-pts">'+ks.map(function(q){ return '<i class="'+(q===k?'on':'')+'"></i>'; }).join('')+'</div>'+ic('chev',16,0,3)+'</div>';
   return h+'</div>';
 }
+/* deslizar a los lados sobre los lotes cambia de semana */
+(function(){
+  var x0=null, y0=0;
+  function ini(x,y,t){ var m=t && t.closest && t.closest('#mlSem'); x0=m?x:null; y0=y; }
+  function fin(x,y){ if(x0===null) return; var dx=x-x0, dy=y-y0; x0=null; if(Math.abs(dx)>50 && Math.abs(dx)>Math.abs(dy)*1.3){ S.mlDesl=Date.now(); iniSemMover(dx<0?1:-1); } }
+  document.addEventListener('touchstart',function(e){ if(e.touches && e.touches.length===1 && e.touches[0]) ini(e.touches[0].clientX,e.touches[0].clientY,e.target); },{passive:true});
+  document.addEventListener('touchend',function(e){ var t=e.changedTouches&&e.changedTouches[0]; if(t) fin(t.clientX,t.clientY); else x0=null; },{passive:true});
+  document.addEventListener('pointerdown',function(e){ if(e.pointerType==='mouse') ini(e.clientX,e.clientY,e.target); });
+  document.addEventListener('pointerup',function(e){ if(e.pointerType==='mouse') fin(e.clientX,e.clientY); });
+  document.addEventListener('click',function(e){ if(S.mlDesl && Date.now()-S.mlDesl<400 && e.target.closest && e.target.closest('#mlSem')){ e.preventDefault(); e.stopPropagation(); } },true);
+})();
 /* v4.88: botón Actualizar alargado al centro del inicio */
 function botonActualizarHtml(){ return '<button class="btn-act" onclick="this.className+=\' gira\';actualizar()">'+ic('refresh',26,0,2.6)+'Actualizar</button>'; }
 function miniEstilo(id){
