@@ -625,7 +625,7 @@
 /* ====== Conexión con tu hoja de Google (Apps Script) ======
    Si algún día cambias el enlace de Apps Script, cámbialo solo aquí. */
 var API_URL = 'https://script.google.com/macros/s/AKfycbxJx7SON8zk1Cg_Kz1qXxUC-HbdBosEfj27PFDOpbeavj2bDZT6XF52Gx-NRSSadoPF/exec';
-var VERSION = '4.85';
+var VERSION = '4.86';
 
 function llamarApi(accion, rec){
   var ctrl = ('AbortController' in window) ? new AbortController() : null;
@@ -916,16 +916,16 @@ function heroAcceso(o){
 function inicioAccesosHtml(){
   var e=estiloInicio(); if(e==='av') return '';
   var acc=misAccesos(); if(!acc.length) return '';
-  var tit=function(nom){ return '<div class="acc-tit">'+(S.arr?'<span>Arrastra para acomodar</span><button class="link" onclick="salirArr()">'+ic('check',20,0,3)+'Listo</button>':'<span>'+nom+'</span><span class="acc-bts"><button class="link" onclick="modoAcomodar()">'+ic('move',20,0,2.4)+'Acomodar</button><button class="link" onclick="configuracion()">'+fx('config',20)+'Cambiar</button></span>')+'</div>'; };
+  var tit=function(nom,cambiar){ return '<div class="acc-tit">'+(S.arr?'<span>Arrastra para acomodar</span><button class="link" onclick="salirArr()">'+ic('check',20,0,3)+'Listo</button>':'<span>'+nom+'</span><span class="acc-bts"><button class="link" onclick="modoAcomodar()">'+ic('move',20,0,2.4)+'Acomodar</button><button class="link" onclick="'+(cambiar||'configuracion()')+'">'+fx('config',20)+'Cambiar</button></span>')+'</div>'; };
   var ayuda=(S.arr||leer('arrSabe_'+S.nombre,0)?'':'<p class="acc-ayuda">Deja presionado un cuadro o toca Acomodar para moverlos</p>');
   if(e==='acc'){ var tres=acc.length>4;
     return tit('Lo de siempre')+'<div class="acc-g'+(tres?' acc-g3':'')+(S.arr?' arr':'')+'" id="accG">'+acc.map(function(o){ return cuadroAcceso(o,tres?38:46); }).join('')+'</div>'+ayuda; }
   /* Botones grandes: el acceso 1 en grande y todos los de Registrar abajo. v4.85: también se acomodan (orden en ordenBig_<nombre>) */
-  var h0=acc[0], resto=[], ord=leer('ordenBig_'+S.nombre,[])||[];
+  var h0=botonGrande(), resto=[], ord=leer('ordenBig_'+S.nombre,[])||[]; if(!h0) return '';
   opcionesHoja('reg').forEach(function(g){ g.i.forEach(function(o){ if(o.ico!==h0.ico) resto.push(o); }); });
   var pos=function(o,i){ var k=ord.indexOf(o.ico); return k<0?1000+i:k; };
   resto=resto.map(function(o,i){ return {o:o,p:pos(o,i)}; }).sort(function(a,b){ return a.p-b.p; }).map(function(x){ return x.o; });
-  return heroAcceso(h0)+tit('Registrar')+'<div class="acc-g acc-g3'+(S.arr?' arr':'')+'" id="accG" data-big="1">'+resto.map(function(o){ return cuadroAcceso(o,38); }).join('')+'</div>'+ayuda;
+  return heroAcceso(h0)+tit('Registrar','cambiarInicio()')+'<div class="acc-g acc-g3'+(S.arr?' arr':'')+'" id="accG" data-big="1">'+resto.map(function(o){ return cuadroAcceso(o,38); }).join('')+'</div>'+ayuda;
 }
 /* ---------- v4.82: acomodar los cuadros del inicio dejando presionado y arrastrando (los demás se hacen a un lado) ----------
    Deja presionado 0.45 s → modo acomodar (los cuadros tiemblan, sale "Listo"). Al soltar se guarda el orden en accesos_<nombre>. */
@@ -1080,7 +1080,13 @@ function configuracion(){
   var h='<button class="back" onclick="menu()">'+ic('back',18,0,3)+'Inicio</button><h2>Configuración</h2><p class="sub">Solo cambia para ti, en este celular.</p>';
   h+='<h3 class="cf-tit">Cómo se ve tu inicio</h3><div class="cf-est">'+ESTILOS_INICIO.map(function(x){ var on=x.id===e;
        return '<button class="cf-op'+(on?' on':'')+'" aria-pressed="'+on+'" onclick="ponerEstilo(\''+x.id+'\')">'+miniEstilo(x.id)+'<b>'+(on?ic('check',16,0,3):'')+esc(x.n)+'</b><span>'+esc(x.d)+'</span></button>'; }).join('')+'</div>';
-  if(e!=='av'){
+  if(e==='big'){ /* v4.86: cada quien elige su botón grande */
+    var hg=botonGrande(), kg=hg?hg.ico:'';
+    h+='<h3 class="cf-tit" id="cfGrande">Tu botón grande <small>Toca el que quieras ver en grande arriba de tu inicio.</small></h3><div class="cf-acc">'+
+       catalogoAccesos().map(function(o){ var on=o.ico===kg;
+         return '<button class="cf-a'+(on?' on':'')+'" aria-pressed="'+on+'" onclick="elegirGrande(\''+o.ico+'\')" style="'+(on?tonoVars(o.c):tintVars(o.c))+'">'+(on?'<i class="cf-n">'+ic('check',16,0,3.5)+'</i>':'')+fx(o.ico,34)+'<b>'+esc(o.n)+'</b></button>'; }).join('')+'</div>';
+  }
+  else if(e!=='av'){
     h+='<h3 class="cf-tit">Mis accesos <small>'+(e==='acc'?'Toca los que quieras. El número es el orden; en el inicio deja presionado un cuadro para moverlo.':'El 1 va en el botón grande.')+'</small></h3><div class="cf-acc">'+
        catalogoAccesos().map(function(o){ var n=acc.indexOf(o.ico);
          return '<button class="cf-a'+(n>=0?' on':'')+'" aria-pressed="'+(n>=0)+'" onclick="tocarAcceso(\''+o.ico+'\')" style="'+(n>=0?tonoVars(o.c):tintVars(o.c))+'">'+(n>=0?'<i class="cf-n">'+(n+1)+'</i>':'')+fx(o.ico,34)+'<b>'+esc(o.n)+'</b></button>'; }).join('')+'</div>';
@@ -1099,6 +1105,14 @@ function configuracion(){
 }
 /* vuelve a pintar Configuración sin brincar hasta arriba */
 function cfRepinta(){ var y=window.scrollY||0; configuracion(); try{ window.scrollTo(0,y); }catch(e){} }
+/* v4.86: el botón grande del estilo "Botones grandes" lo elige cada quien (grande_<nombre>); si no eligió, es su acceso 1 */
+function botonGrande(){
+  var cat=catalogoAccesos(), g=S.nombre?leer('grande_'+S.nombre,''):'';
+  for(var i=0;i<cat.length;i++) if(cat[i].ico===g) return cat[i];
+  return misAccesos()[0]||null;
+}
+function elegirGrande(k){ guardar('grande_'+S.nombre,k); cfRepinta(); var o=botonGrande(); avisoCorto('Listo: '+(o?o.n:'')); }
+function cambiarInicio(){ configuracion(); var c=$('cfGrande'); if(c && c.scrollIntoView) c.scrollIntoView({block:'start'}); }
 function ponerEstilo(id){ guardar('inicio_'+S.nombre,id); cfRepinta(); avisoCorto('Listo: '+ESTILOS_INICIO.filter(function(x){ return x.id===id; })[0].n); }
 function tocarAcceso(k){
   var a=misAccesos().map(function(o){ return o.ico; }), i=a.indexOf(k);
