@@ -567,6 +567,9 @@
   .ml-t{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
   .ml-t b{display:block;font-size:18px;line-height:1.2}
   .ml-t span{font-size:14px;opacity:.9}
+  .ml-t .sil{width:62px;height:62px;border-radius:14px;background:rgba(255,255,255,.92);opacity:1} /* v4.80: dibujo del modelo en Mis lotes */
+  .ml-t .ml-tx{flex:1;min-width:0;opacity:1;font-size:inherit;align-self:center}
+  .ml-tx .ml-tag{display:inline-flex;margin-top:5px}
   .ml-tag{font-style:normal;font-size:14px;font-weight:700;background:rgba(255,255,255,.2);border-radius:12px;padding:3px 10px;white-space:nowrap;display:flex;align-items:center;gap:4px}
   .ml-n{display:flex;align-items:baseline;gap:8px;margin:8px 0}
   .ml-n b{font-size:34px;line-height:1}
@@ -612,7 +615,7 @@
 /* ====== Conexión con tu hoja de Google (Apps Script) ======
    Si algún día cambias el enlace de Apps Script, cámbialo solo aquí. */
 var API_URL = 'https://script.google.com/macros/s/AKfycbxJx7SON8zk1Cg_Kz1qXxUC-HbdBosEfj27PFDOpbeavj2bDZT6XF52Gx-NRSSadoPF/exec';
-var VERSION = '4.79';
+var VERSION = '4.80';
 
 function llamarApi(accion, rec){
   var ctrl = ('AbortController' in window) ? new AbortController() : null;
@@ -959,7 +962,7 @@ function misLotesHtml(){
     var l=x.l, cand=!verAvance() && bloqueado(l), cls=cand?' cand':(x.atr?' atr':(x.adl?' adl':''));
     var tag=cand?ic('lock',16,'#fff')+'Pide permiso':x.atr?'Atrasado':x.adl?'Adelanto':(l.semana?'Semana '+esc(l.semana):'');
     var num=miArea()==='Todas'?Math.round(x.pc*100)+'%':x.n, txt=miArea()==='Todas'?'avance · '+x.emp+' de '+l.cantidad+' empacadas':'de '+x.de+' piezas de '+esc(miArea());
-    h+='<button class="ml'+cls+'" onclick="'+(verAvance()?'verLote':(cand?'pedirAdelanto':'detalle'))+'('+x.i+')"><span class="ml-t"><span><b>'+esc(corto(l.folio))+'</b><span>'+(l.oc&&l.oc!=='ADELANTO'?'Pedido '+esc(l.oc)+' · ':'')+l.cantidad+' urnas</span></span>'+(tag?'<i class="ml-tag">'+tag+'</i>':'')+'</span>'+
+    h+='<button class="ml'+cls+'" onclick="'+(verAvance()?'verLote':(cand?'pedirAdelanto':'detalle'))+'('+x.i+')"><span class="ml-t">'+silTile(l.modelo,l.color,48)+'<span class="ml-tx"><b>'+esc(corto(l.folio))+'</b><span>'+(l.oc&&l.oc!=='ADELANTO'?'Pedido '+esc(l.oc)+' · ':'')+l.cantidad+' urnas</span>'+(tag?'<i class="ml-tag">'+tag+'</i>':'')+'</span></span>'+
        '<span class="ml-n"><b>'+num+'</b><span>'+txt+'</span></span><span class="ml-bar"><i style="width:'+Math.round(Math.min(1,x.pc)*100)+'%"></i></span></button>';
   });
   if(V.length>4) h+='<button class="ml-mas" onclick="irTab(\'lotes\')">Ver los otros '+(V.length-4)+' lotes</button>';
