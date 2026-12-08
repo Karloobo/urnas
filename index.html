@@ -578,6 +578,32 @@
   .ml-n span{font-size:15px;opacity:.92}
   .ml-bar{display:block;height:10px;border-radius:6px;background:rgba(255,255,255,.28);overflow:hidden}
   .ml-bar i{display:block;height:100%;background:#fff;border-radius:6px}
+  /* v4.88: lotes por semana con flechas a los lados, botón Actualizar alargado y animación de carga */
+  .ml-sem{display:flex;align-items:stretch;gap:8px}
+  .ml-sem .ml-col{flex:1;min-width:0}
+  .ml-fl{flex:0 0 40px;border-radius:16px;background:var(--card);border:2px solid var(--line);color:var(--tx);display:flex;align-items:flex-start;justify-content:center;margin-bottom:10px;padding:0}
+  .ml-fl svg.ic{position:sticky;top:45vh;margin:40px 0}
+  .ml-fl svg.ic path{stroke:currentColor}
+  .ml-fl:disabled{opacity:.35}
+  .ml-pts{display:flex;justify-content:center;gap:6px;margin:-2px 0 12px}
+  .ml-pts i{width:8px;height:8px;border-radius:50%;background:var(--line)}
+  .ml-pts i.on{background:var(--top,#15304F);width:20px;border-radius:4px}
+  .ml-vacio{border-radius:22px;padding:18px 16px;margin-bottom:10px;background:var(--chip);color:var(--mu);font-weight:700;text-align:center}
+  .btn-act{display:flex;align-items:center;justify-content:center;gap:10px;width:78%;max-width:340px;margin:18px auto 14px;min-height:58px;border-radius:30px;background:var(--y);color:#fff;font-size:18px;font-weight:800;box-shadow:0 6px 16px rgba(10,20,35,.18)}
+  .btn-act svg.ic path{stroke:#fff}
+  .btn-act:active{transform:scale(.97)}
+  .btn-act.gira svg.ic{animation:cgGira .9s linear infinite}
+  .carga{display:flex;flex-direction:column;align-items:center;gap:12px;padding:26px 6px}
+  .cg-rueda{width:52px;height:52px;border-radius:50%;border:6px solid var(--line);border-top-color:var(--y);animation:cgGira .9s linear infinite}
+  .cg-barra{width:70%;height:10px;border-radius:5px;background:var(--line);overflow:hidden}
+  .cg-barra i{display:block;height:100%;width:40%;border-radius:5px;background:var(--y);animation:cgCorre 1.3s ease-in-out infinite}
+  .cg-txt{color:var(--mu);font-weight:700}
+  .cg-l{width:100%;height:16px;border-radius:8px;background:var(--line);animation:cgLate 1.2s ease-in-out infinite}
+  .cg-l.c{width:75%}.cg-l.d{width:55%;animation-delay:.2s}
+  @keyframes cgGira{to{transform:rotate(360deg)}}
+  @keyframes cgCorre{0%{margin-left:-40%}100%{margin-left:100%}}
+  @keyframes cgLate{50%{opacity:.4}}
+  @media (prefers-reduced-motion:reduce){.cg-rueda,.cg-barra i,.cg-l,.btn-act.gira svg.ic{animation:none}}
   .ml-mas{width:100%;min-height:52px;border-radius:16px;border:2px solid var(--line);background:var(--card);color:var(--tx);font-weight:700;font-size:16px;margin-bottom:16px}
   .barra .mas{width:60px;height:60px;border-radius:50%;margin-top:-30px;border:5px solid var(--bg);box-shadow:0 4px 12px rgba(0,0,0,.2)}
   /* v4.82: acomodar cuadros del inicio */
@@ -619,13 +645,13 @@
   <button id="campana" class="campana" onclick="notificaciones()" aria-label="Notificaciones" style="display:none"></button>
   <span id="estado" class="pill" role="status" aria-live="polite">Conectando…</span>
 </header>
-<main id="app"><p>Cargando…</p></main>
+<main id="app"><div class="carga"><div class="cg-rueda"></div><span class="cg-txt">Cargando…</span></div></main>
 
 <script>
 /* ====== Conexión con tu hoja de Google (Apps Script) ======
    Si algún día cambias el enlace de Apps Script, cámbialo solo aquí. */
 var API_URL = 'https://script.google.com/macros/s/AKfycbxJx7SON8zk1Cg_Kz1qXxUC-HbdBosEfj27PFDOpbeavj2bDZT6XF52Gx-NRSSadoPF/exec';
-var VERSION = '4.87';
+var VERSION = '4.88';
 
 function llamarApi(accion, rec){
   var ctrl = ('AbortController' in window) ? new AbortController() : null;
@@ -712,6 +738,8 @@ function histAgregar(rec,resumen){
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
 function uid(){ return Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,9); }
 function $(id){ return document.getElementById(id); }
+/* v4.88: animación mientras carga (rueda, barrita y renglones que laten) */
+function cargandoHtml(t, corto){ return '<div class="carga" role="status" aria-live="polite"><div class="cg-rueda"></div>'+(corto?'':'<div class="cg-barra"><i></i></div>')+'<span class="cg-txt">'+(t||'Cargando…')+'</span>'+(corto?'':'<div class="cg-l"></div><div class="cg-l c"></div><div class="cg-l d"></div>')+'</div>'; }
 function pantalla(html){ if(String(html).indexOf('id="accG"')<0) S.arr=false; S.alCambiar=null; S.vista=null; $('app').innerHTML=html; window.scrollTo(0,0); accesible($('app')); armarAtras(); try{ pintarCampana(); }catch(e){} try{ aplicarPaleta(); pintarBarra(); }catch(e){} }
 /* Liga cada título (label) con su campo y marca los mensajes de error como avisos */
 function accesible(raiz){
@@ -1060,15 +1088,39 @@ function lotesInicio(){
   r.sort(function(x,y){ return (y.atr-x.atr) || ((Number(x.l.semana)||0)-(Number(y.l.semana)||0)) || (x.pc-y.pc); });
   return r;
 }
-function iniLotesFiltro(k){ S.iniLF=k; menu(); }
+/* v4.88: el inicio enseña los lotes por semana: primero la que va; con las flechas de los lados se ven los atrasados y las que siguen.
+   La semana se cuenta contra la semana actual de cada pedido (semAct), así sirve aunque haya varios pedidos. */
+function difSem(l){ var sa=Number(l.semAct)||0, s=Number(l.semana); if(!sa || isNaN(s)) return 0; return s-sa; }
+function lotesSemanas(){
+  var a=miArea(), r=[], vistos={};
+  lotesInicio().forEach(function(x){ vistos[x.l.folio]=1; r.push(x); });
+  S.datos.lotes.forEach(function(l,i){
+    if(vistos[l.folio] || l.adelanto || l.estado==='Terminado' || (l.empacadas||0)>=l.cantidad || difSem(l)<=0) return;
+    if(a!=='Todas'){ var tot=0, hec=0; cvPiezas(l,a).forEach(function(x){ hec+=x.hechas; tot+=x.hechas+x.falta; }); if(!tot || hec>=tot) return;
+      r.push({l:l, i:i, atr:false, adl:true, n:hec, de:tot, pc:hec/tot}); }
+    else { var av=avanceLote(l), p=0; AREAS.forEach(function(k){ p+=av[k]||0; }); p=AREAS.length?p/AREAS.length:0;
+      r.push({l:l, i:i, atr:false, adl:true, pc:p, emp:Math.min(l.empacadas||0,l.cantidad)}); }
+  });
+  var pg={};
+  r.forEach(function(x){ var d=difSem(x.l), k=(x.atr || d<0)?-1:Math.max(0,d); (pg[k]=pg[k]||[]).push(x); });
+  return pg;
+}
+function nomSem(k){ return k<0?'Atrasados':k===0?'Esta semana':k===1?'La próxima semana':'En '+k+' semanas'; }
+function iniLotesFiltro(k){ S.iniSem=(k==='atr')?-1:0; menu(); setTimeout(function(){ var e=$('mlSem'); if(e && e.scrollIntoView) e.scrollIntoView({behavior:'smooth', block:'start'}); },60); }
+function iniSemMover(d){ var ks=S.iniKs||[0], j=ks.indexOf(S.iniSem); if(j<0) j=ks.indexOf(0); j=Math.max(0,Math.min(ks.length-1,j+d)); S.iniSem=ks[j]; var e=$('mlSem'); if(e) e.outerHTML=mlSemHtml(); }
 function misLotesHtml(){
-  var L; try{ L=lotesInicio(); }catch(e){ return ''; } if(!L.length) return '';
-  var cnt={todos:L.length, atr:L.filter(function(x){ return x.atr; }).length, adl:L.filter(function(x){ return x.adl; }).length};
-  var F=S.iniLF||'todos'; if(!cnt[F]) F='todos';
-  var V=L.filter(function(x){ return F==='todos' || (F==='atr'?x.atr:x.adl); });
-  var h='<div class="acc-tit"><span>'+(miArea()==='Todas'?'Lotes de la semana':'Mis lotes')+'</span><button class="link" onclick="irTab(\'lotes\')">'+fx('lotes',20)+'Ver todos</button></div>';
-  if(cnt.atr || cnt.adl) h+='<div class="ini-chips">'+[['todos','Todos'],['atr','Atrasados'],['adl','Adelantos']].filter(function(c){ return c[0]==='todos'||cnt[c[0]]; }).map(function(c){
-    return '<button class="'+(F===c[0]?'on':'')+'" aria-pressed="'+(F===c[0])+'" onclick="iniLotesFiltro(\''+c[0]+'\')">'+c[1]+' '+cnt[c[0]]+'</button>'; }).join('')+'</div>';
+  var pg; try{ pg=lotesSemanas(); }catch(e){ return ''; }
+  var ks=Object.keys(pg).map(Number); if(!ks.length) return '';
+  if(ks.indexOf(0)<0) ks.push(0);
+  ks.sort(function(x,y){ return x-y; }); S.iniKs=ks; S.iniPg=pg;
+  if(S.iniSem==null || ks.indexOf(S.iniSem)<0) S.iniSem=0;
+  return mlSemHtml();
+}
+function mlSemHtml(){
+  var ks=S.iniKs, pg=S.iniPg, k=S.iniSem, j=ks.indexOf(k), V=pg[k]||[];
+  var h='<div id="mlSem"><div class="acc-tit"><span>'+(miArea()==='Todas'?'Lotes':'Mis lotes')+' · '+nomSem(k)+'</span><button class="link" onclick="irTab(\'lotes\')">'+fx('lotes',20)+'Ver todos</button></div>';
+  h+='<div class="ml-sem"><button class="ml-fl" aria-label="Semana anterior" onclick="iniSemMover(-1)"'+(j<=0?' disabled':'')+'>'+ic('back',26,0,3)+'</button><div class="ml-col">';
+  if(!V.length) h+='<div class="ml-vacio">No hay lotes '+(k===0?'de esta semana':'aquí')+'</div>';
   V.slice(0,4).forEach(function(x){
     var l=x.l, cand=!verAvance() && bloqueado(l), cls=cand?' cand':(x.atr?' atr':(x.adl?' adl':''));
     var tag=cand?ic('lock',16,'#fff')+'Pide permiso':x.atr?'Atrasado':x.adl?'Adelanto':x.rep&&Number(l.semana)<Number(l.semAct)?x.rep+' en reparación':(l.semana?'Semana '+esc(l.semana):'');
@@ -1077,8 +1129,12 @@ function misLotesHtml(){
        '<span class="ml-n"><b>'+num+'</b><span>'+txt+'</span></span><span class="ml-bar"><i style="width:'+Math.round(Math.min(1,x.pc)*100)+'%"></i></span></button>';
   });
   if(V.length>4) h+='<button class="ml-mas" onclick="irTab(\'lotes\')">Ver los otros '+(V.length-4)+' lotes</button>';
-  return h;
+  h+='</div><button class="ml-fl" aria-label="Semana siguiente" onclick="iniSemMover(1)"'+(j>=ks.length-1?' disabled':'')+'>'+ic('chev',26,0,3)+'</button></div>';
+  if(ks.length>1) h+='<div class="ml-pts">'+ks.map(function(q){ return '<i class="'+(q===k?'on':'')+'"></i>'; }).join('')+'</div>';
+  return h+'</div>';
 }
+/* v4.88: botón Actualizar alargado al centro del inicio */
+function botonActualizarHtml(){ return '<button class="btn-act" onclick="this.className+=\' gira\';actualizar()">'+ic('refresh',26,0,2.6)+'Actualizar</button>'; }
 function miniEstilo(id){
   var b='<i class="mn-b"></i>', s='<i class="mn-s"></i>';
   if(id==='acc') return '<span class="mn">'+b+'<span class="mn-g">'+s+s+s+s+'</span></span>';
@@ -1173,7 +1229,7 @@ function opcionesHoja(k){
       A?it('inventario','Inventario de piezas','inventarioPiezas()','cons'):null, A&&S.datos.terminados?it('terminadas','Urnas terminadas','terminados()','cons'):null,
       S.datos.calendario?it('cal','Calendario','calendario()','cons'):null, it('registros','Mis registros','misRegistros()','cons')]});
     g.push({t:'Ajustes y más', i:[it('config','Configuración','configuracion()','pri'), it('papel','Hoja de papel','S.papel=true;menu()',GRIS_OTROS,'inicio'),
-      it('actualizar','Actualizar','actualizar()',GRIS_OTROS), it('salir','Salir','salirConPendientes()',GRIS_OTROS)]});
+      it('salir','Salir','salirConPendientes()',GRIS_OTROS)]});
   }
   g.forEach(function(x){ x.i=x.i.filter(Boolean); });
   return g.filter(function(x){ return x.i.length; });
@@ -1185,6 +1241,7 @@ function hoja(k){
     h+='<div class="hj-tit">'+esc(x.t)+'</div><div class="hj-g">'+x.i.map(function(o){
       return '<button class="hj-t" style="'+tonoVars(o.c)+'" onclick="hojaIr(\''+o.tab+'\');'+o.f+'">'+fx(o.ico,42)+'<b>'+esc(o.n)+'</b></button>'; }).join('')+'</div>';
   });
+  if(k==='menu') h+='<button class="btn-act" onclick="cerrarHoja();actualizar()">'+ic('refresh',26,0,2.6)+'Actualizar</button>';
   if(k==='menu') h+='<div class="hj-cred">Íconos: Tabler (tabler.io) · licencia MIT</div>';
   var f=document.createElement('div'); f.id='hojaFondo'; f.className='hj-fondo'; f.onclick=function(){ cerrarHoja(); };
   var d=document.createElement('div'); d.id='hoja'; d.className='hoja'; d.setAttribute('role','dialog'); d.setAttribute('aria-modal','true'); d.setAttribute('aria-label',k==='reg'?'Registrar':'Menú');
@@ -1600,17 +1657,8 @@ function menu(){
   var h, hola, debajo='';
   if(esEncargado()){ hola='<div class="hola"><h2 onclick="toggleMenuArea()" style="cursor:pointer">'+esc(S.nombre)+'</h2><button class="area" aria-expanded="'+!!S.menuArea+'" onclick="toggleMenuArea()">'+(S.verComo?'Viendo como':'Área')+'<b>'+esc(S.verComo||'Encargado')+ic('down',18,0,2.5)+'</b></button></div>'; debajo=menuAreaHtml()+verComoHtml(); }
   else hola='<div class="hola"><h2>'+esc(S.nombre)+'</h2>'+(ar!=='Todas'?'<div class="area">Área<b>'+esc(ar)+'</b></div>':'')+'</div>';
-  /* v4.78: encabezado de color con los 3 números de hoy; los accesos se montan encima (si no hay menú de área abierto) */
-  var accH=inicioAccesosHtml(), sube=!!accH && !debajo.replace(/<[^>]*>/g,'').trim();
-  h='<div class="hero3'+(sube?' sube':'')+'">'+hola+kpisInicio()+'</div>'+debajo;
-  if(accH) h+='<div class="ini-sube"'+(sube?'':' style="margin-top:0"')+'>'+accH+'</div>';
+  /* v4.88: los avisos van hasta arriba (debajo del encabezado); los accesos se montan en el encabezado solo si no hay avisos */
   S.dzOcultas={izq:0,der:0};
-  /* v4.77: orden del inicio = 1) lo urgente (modo papel, app vieja, registros sin enviar), 2) lo esencial (accesos según
-     el estilo que eligió en Configuración), 3) los avisos, 4) el avance del pedido. Todo lo demás está en Registrar y Menú. */
-  if(S.papel) h+='<div class="warn"><b>Modo hoja de papel:</b> vas a poder poner la fecha y hora en que se hizo cada registro'+(esAdmin()?' y quién lo hizo':'')+'. <button class="link" onclick="S.papel=false;menu()">Salir de este modo</button></div>';
-  h+=servidorViejoHtml();
-  if(n) h+=pendHtml();
-  h+=semanaTira();
   var av='';
   try{ av+=desliza('area',areaNuevoHtml()); }catch(e){}
   av+=desliza('sabado',preguntaSabado());
@@ -1623,11 +1671,27 @@ function menu(){
   av+=desliza('porTi',porTiHtml());
   av+=desliza('lleg',llegadasHtml());
   av+=desliza('emp',empacarHtml());
-  if(av && accH) h+='<div class="acc-tit"><span>Avisos</span></div>';
-  h+=av+pestanasDz();
+  var hayAv=!!av.replace(/<[^>]*>/g,'').trim();
+  var accH=inicioAccesosHtml(), sube=!!accH && !hayAv && !debajo.replace(/<[^>]*>/g,'').trim();
+  h='<div class="hero3'+(sube?' sube':'')+'">'+hola+kpisInicio()+'</div>'+debajo;
+  /* lo urgente (modo papel, app vieja, registros sin enviar) */
+  var urg='';
+  if(S.papel) urg+='<div class="warn"><b>Modo hoja de papel:</b> vas a poder poner la fecha y hora en que se hizo cada registro'+(esAdmin()?' y quién lo hizo':'')+'. <button class="link" onclick="S.papel=false;menu()">Salir de este modo</button></div>';
+  urg+=servidorViejoHtml();
+  if(n) urg+=pendHtml();
+  if(sube){ h+='<div class="ini-sube">'+accH+'</div>'+urg; }
+  else {
+    h+=urg;
+    if(hayAv) h+='<div class="acc-tit"><span>Avisos</span></div>';
+    h+=av+pestanasDz();
+    if(accH) h+='<div class="ini-sube" style="margin-top:0">'+accH+'</div>';
+  }
+  h+=semanaTira();
+  if(sube) h+=av+pestanasDz();
   if(!accH && !avisosEnInicio(h)) h+='<div class="ini-vacio" style="'+tonoVars(paletaMia().hacer)+'">'+fx('avance',48)+'<b>Todo al día</b><span>Toca <b>Registrar</b> abajo para anotar lo que hiciste</span></div>';
   h+=misLotesHtml();
   h+=barrasAvance();
+  h+=botonActualizarHtml();
   if(!esInstalada() && (promptInstalar || esIphone())) h+='<button class="big b4" onclick="instalar()">'+ic('install',28)+'<span>Instalar la app en este celular<small>Para abrirla aunque no haya internet</small></span></button>';
   h+='<div class="ver">Versión '+VERSION+(S.datos&&S.datos.actualizado?' · datos del '+new Date(S.datos.actualizado).toLocaleString('es-MX',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'')+'</div>';
   S.tab='inicio';
@@ -1724,7 +1788,7 @@ function recibi(k, otra){
     encolar(rec, 'Recibí '+n+(n!==x.conf?' de '+x.conf:'')+' · '+x.nom+' · '+corto(x.l.folio), 'recibido');
   };
 }
-function actualizar(){ pantalla('<p>Actualizando…</p>'); ultimaCompleta=0; guardar('ultCompleta',0); cargarDatos(menu); }
+function actualizar(){ pantalla(cargandoHtml('Actualizando…')); ultimaCompleta=0; guardar('ultCompleta',0); cargarDatos(menu); }
 
 /* ---------- áreas (Lijado / Pintura; Corte ya no es área) ---------- */
 /* Áreas de trabajo. Corte ya no es área: lo hace el encargado con "Corté piezas" y se mide con el estante */
@@ -2047,7 +2111,7 @@ function dhArea(i){ S.dh.area=i<0?'':((S.dhOps||[])[i]||''); pintarDh(); }
 function pintarDh(){
   var el=$('dhBox'), D=S.dh; if(!el || !D) return;
   if(D.err){ el.innerHTML='<div class="card">'+D.err+'</div>'; return; }
-  if(D.movs===null){ el.innerHTML='<p class="sub">Cargando lo que se hizo…</p>'; return; }
+  if(D.movs===null){ el.innerHTML=cargandoHtml('Cargando lo que se hizo…'); return; }
   var A=esAdmin(), mi=miArea(), h='';
   var xs=D.movs.map(function(m){ var l=lotePorFolio(m.folio), ar=areaDeFase(m.pieza,m.fase)||'Otra', t=A?'suyo':movDeArea(m,l,mi); return t?{m:m,l:l,t:t,ar:ar}:null; }).filter(Boolean);
   if(A){
@@ -4261,7 +4325,7 @@ function misRegistros(){
     '<p class="sub">'+(esAdmin()?'Los últimos 7 días, de todos. Puedes anular cualquiera.':'Si te equivocaste, puedes anular un registro durante los primeros '+minutosAnular()+' minutos. Después, pídeselo al encargado.')+'</p>';
   if(pend.length) html+='<button class="big b2" onclick="compartirPendientes()">'+ic('registros',28)+'<span>Mandar copia de los que no se han enviado<small>Por WhatsApp o a otro celular, por si este se pierde</small></span></button>';
   pend.forEach(function(x){ html+=regHtml({id:x.id, texto:x.resumen, cuando:new Date(x.t).toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'}), nombre:x.nombre, puede:true}, '<span class="tag t-Sin">sin enviar</span>'); });
-  html+='<div id="regsSrv"><p class="sub">Cargando registros…</p></div>';
+  html+='<div id="regsSrv">'+cargandoHtml('Cargando registros…')+'</div>';
   pantalla(html);
   if(!hayScript()){ regsLocal(); return; }
   google.script.run
@@ -4299,7 +4363,7 @@ function corregirReg(id, alTerminar){
     else if(m.length<3) err='Escribe por qué se corrige.';
     if(err){ $('corErr').innerHTML='<div class="card err">'+esc(err)+'</div>'; return; }
     if(!enLinea && !navigator.onLine){ $('corErr').innerHTML='<div class="card err">Necesitas internet para corregir.</div>'; return; }
-    cerrar(); pantalla('<p>Corrigiendo…</p>');
+    cerrar(); pantalla(cargandoHtml('Corrigiendo…',true));
     google.script.run
       .withSuccessHandler(function(){ histMarcar(id,'anulado'); cargarDatos(function(){ (alTerminar||misRegistros)(); }); })
       .withFailureHandler(function(e){ alert('No se pudo corregir: '+String(e&&e.message||e).replace(/^SIN_RED:.*/,'no hay internet')); (alTerminar||misRegistros)(); })
@@ -4405,7 +4469,7 @@ function anularReg(id, alTerminar){
       setCola(cola().filter(function(r){ return r.id!==id; })); histMarcar(id,'anulado'); cargarDatos(function(){}); (alTerminar||misRegistros)(); return;
     }
     if(!enLinea && !navigator.onLine){ alert('Necesitas internet para anular un registro que ya se envió.'); return; }
-    pantalla('<p>Anulando…</p>');
+    pantalla(cargandoHtml('Anulando…',true));
     google.script.run
       .withSuccessHandler(function(){ histMarcar(id,'anulado'); cargarDatos(function(){ (alTerminar||misRegistros)(); }); })
       .withFailureHandler(function(err){ alert('No se pudo anular: '+String(err&&err.message||err).replace(/^SIN_RED:.*/,'no hay internet')); (alTerminar||misRegistros)(); })
@@ -4633,7 +4697,7 @@ function produccion(mover){
   pantalla('<button class="back" onclick="vistaEncargado()">'+ic('back',18,0,3)+'Vista de encargado</button><h2>Producción</h2>'+
     '<div class="pr-sem"><button class="b2" onclick="produccion(-1)" aria-label="Semana anterior">‹</button><b>'+l.getDate()+' '+MESES[l.getMonth()].slice(0,3)+' – '+fin.getDate()+' '+MESES[fin.getMonth()].slice(0,3)+'</b>'+
     '<button class="b2" onclick="produccion(1)" aria-label="Semana siguiente">›</button></div>'+
-    '<div class="chips">'+chip('modelo','Por modelo')+chip('persona','Por persona')+'</div><div id="prodSrv"><p class="sub">Cargando…</p></div>');
+    '<div class="chips">'+chip('modelo','Por modelo')+chip('persona','Por persona')+'</div><div id="prodSrv">'+cargandoHtml('Cargando…')+'</div>');
   S.prodDatos=null;
   google.script.run
     .withSuccessHandler(function(d){ if(d.desde!==S.prodSem) return; /* respuesta de otra semana (tocaron las flechas rápido) */ S.prodDatos=d; pintarProd(); })
@@ -4724,7 +4788,7 @@ function pintarCv(){
   var pasaMov=function(x){ return (!F.dia || x.dia===F.dia) && (!F.pieza || x.m.pieza===F.pieza) && (!F.modelo || (x.l&&x.l.modelo)===F.modelo) && (!F.persona || x.m.quien===F.persona); };
   if(C.vista==='movs'){
     var ms=movs.filter(pasaMov);
-    if(S.cvMov===null && !S.cvErr) h+='<p class="sub">Cargando movimientos…</p>';
+    if(S.cvMov===null && !S.cvErr) h+=cargandoHtml('Cargando movimientos…');
     else if(S.cvErr) h+='<div class="card">'+S.cvErr+'</div>';
     else if(!ms.length) h+='<div class="card">No hay movimientos con estos filtros.</div>';
     else {
@@ -4766,7 +4830,7 @@ function prodTile(n,area,txt){ return '<div class="pr-t" style="border-color:'+(
 function pintarProd(){
   var el=$('prodSrv'), d=S.prodDatos; if(!el) return;
   [].forEach.call(document.querySelectorAll('.chips .chip'),function(b){ b.className='chip'+((/modelo/i.test(b.textContent)?'modelo':'persona')===S.prodVista?' on':''); });
-  if(!d){ el.innerHTML='<p class="sub">Cargando…</p>'; return; }
+  if(!d){ el.innerHTML=cargandoHtml('Cargando…'); return; }
   var h='';
   if(S.prodVista==='modelo'){
     if(!d.modelos.length) h='<div class="card">Esta semana no hay urnas que hayan terminado Lijado, Pintura o Empacado.</div>';
@@ -4792,7 +4856,7 @@ function pintarProd(){
 function historiaLote(i){
   var l=S.datos.lotes[i]; if(!l || !esAdmin()) return menu();
   pantalla('<button class="back" onclick="verLote('+i+')">'+ic('back',18,0,3)+'Lote</button><h2>Historia del lote</h2>'+
-    '<div class="pr-mod">'+silTile(l.modelo,l.color,56)+'<div><b>'+esc(corto(l.folio))+'</b><br><small class="sub">'+l.cantidad+' piezas'+(l.oc?' · '+esc(l.oc):'')+'</small></div></div><div id="histSrv"><p class="sub">Cargando…</p></div>');
+    '<div class="pr-mod">'+silTile(l.modelo,l.color,56)+'<div><b>'+esc(corto(l.folio))+'</b><br><small class="sub">'+l.cantidad+' piezas'+(l.oc?' · '+esc(l.oc):'')+'</small></div></div><div id="histSrv">'+cargandoHtml('Cargando…')+'</div>');
   google.script.run
     .withSuccessHandler(function(d){ if($('histSrv')) $('histSrv').innerHTML=historiaHtml(d.filas||[]); })
     .withFailureHandler(function(err){ if($('histSrv')) $('histSrv').innerHTML='<div class="card">No se pudo cargar.<br><small>'+errTxt(err)+'</small></div>'; })
@@ -4828,7 +4892,7 @@ function errTxt(err){ return esc(String(err&&err.message||err).replace(/^SIN_RED
 function hojaEntrega(){
   if(!esAdmin()) return menu();
   pantalla('<button class="back" onclick="vistaEncargado()">'+ic('back',18,0,3)+'Vista de encargado</button><h2>Hoja de entrega</h2>'+
-    '<p class="sub">Elige el pedido y la semana. Sale en PDF para mandarlo o imprimirlo.</p><div id="ent"><p class="sub">Cargando pedidos…</p></div>');
+    '<p class="sub">Elige el pedido y la semana. Sale en PDF para mandarlo o imprimirlo.</p><div id="ent">'+cargandoHtml('Cargando pedidos…')+'</div>');
   google.script.run
     .withSuccessHandler(function(r){
       var ps=r.pedidos||[]; S.ent={pedidos:ps};
@@ -4849,7 +4913,7 @@ function pintarEntrega(){
   if(!p || !p.semanas.length){ el.innerHTML=h+'<div class="card" style="margin-top:12px">Este pedido todavía no tiene urnas empacadas.</div>'; return; }
   h+='<label>Semana</label><div class="seg">'+p.semanas.concat(['Todas']).map(function(sm){
       return '<button class="'+(String(E.sem)===String(sm)?'on':'')+'" onclick="S.ent.sem=\''+esc(sm)+'\';S.ent.fecha=null;pintarEntrega()">'+(sm==='Todas'?'Todo el pedido':'Semana '+esc(sm))+'</button>'; }).join('')+'</div>'+
-    '<div id="entVista"><p class="sub">Cargando…</p></div>';
+    '<div id="entVista">'+cargandoHtml('Cargando…')+'</div>';
   el.innerHTML=h; S.ent.pdf=null;
   google.script.run
     .withSuccessHandler(function(r){ S.ent.hoja=r.hoja; if(!S.ent.fecha) S.ent.fecha=r.hoja.fecha; pintarVistaEntrega(); })
@@ -4908,7 +4972,7 @@ function correoEntrega(){
 /* Pide al servidor los registros y problemas (necesita internet) */
 function cargarPanel(titulo, pintar){
   if(!esAdmin()) return menu();
-  pantalla('<button class="back" onclick="vistaEncargado()">'+ic('back',18,0,3)+'Vista de encargado</button><h2>'+titulo+'</h2><div id="panelSrv"><p class="sub">Cargando…</p></div>');
+  pantalla('<button class="back" onclick="vistaEncargado()">'+ic('back',18,0,3)+'Vista de encargado</button><h2>'+titulo+'</h2><div id="panelSrv">'+cargandoHtml('Cargando…')+'</div>');
   google.script.run
     .withSuccessHandler(function(d){ if($('panelSrv')){ S.panelDatos=d; $('panelSrv').innerHTML=pintar(d); } })
     .withFailureHandler(function(err){ if($('panelSrv')) $('panelSrv').innerHTML='<div class="card">Se necesita internet para esto.<br><small>'+esc(String(err&&err.message||err).replace(/^SIN_RED:\s*/,''))+'</small></div>'; })
@@ -4990,7 +5054,7 @@ function panelEncargado(){
     Object.keys(S.datos.almacen).forEach(function(a){ S.datos.almacen[a].forEach(function(x){ if(x.estado==='CRÍTICO') rojo.push(x); else if(x.estado==='POR AGOTARSE') amar.push(x); }); });
     h+='<div class="card"><b>Material para comprar</b><br>'+(rojo.length||amar.length?rojo.map(function(x){ return ''+dot('rojo')+' '+esc(x.nombre)+' <small>(quedan '+x.existencia+' '+esc(x.unidad)+')</small>'; }).concat(amar.map(function(x){ return ''+dot('amarillo')+' '+esc(x.nombre)+' <small>(quedan '+x.existencia+' '+esc(x.unidad)+')</small>'; })).join('<br>'):'<span class="sub">Todo bien de existencia</span>')+'</div>';
   }
-  h+='<div id="panelSrv"><p class="sub">Cargando registros y problemas…</p></div>';
+  h+='<div id="panelSrv">'+cargandoHtml('Cargando registros y problemas…')+'</div>';
   pantalla(h);
   google.script.run
     .withSuccessHandler(function(d){ if($('panelSrv')) $('panelSrv').innerHTML=panelSrvHtml(d); })
