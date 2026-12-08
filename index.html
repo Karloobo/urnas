@@ -599,7 +599,7 @@
   @keyframes mlEntraI{from{transform:translateX(-40px);opacity:.3}to{transform:none;opacity:1}}
   @keyframes mlEntraD{from{transform:translateX(40px);opacity:.3}to{transform:none;opacity:1}}
   .mlq{position:relative;display:flex;flex-direction:column;gap:6px;text-align:left;border-radius:22px;padding:12px;min-height:178px;color:#fff;background:var(--y)}
-  .mlq.atr{background:#B3261E}.mlq.adl{background:var(--nar)}.mlq.cand{background:#5B6878}
+  .mlq.atr{background:#B3261E}.mlq.adl{background:var(--nar)}.mlq.cand{background:#5B6878}.mlq.listo{background:#1D7748}
   .mlq-a{display:flex;justify-content:space-between;align-items:flex-start;gap:6px}
   .mlq-a .sil{width:52px;height:52px;border-radius:12px;background:rgba(255,255,255,.92);flex:0 0 auto}
   .mlq-a b{font-size:28px;line-height:1}
@@ -682,7 +682,7 @@
 /* ====== Conexión con tu hoja de Google (Apps Script) ======
    Si algún día cambias el enlace de Apps Script, cámbialo solo aquí. */
 var API_URL = 'https://script.google.com/macros/s/AKfycbxJx7SON8zk1Cg_Kz1qXxUC-HbdBosEfj27PFDOpbeavj2bDZT6XF52Gx-NRSSadoPF/exec';
-var VERSION = '4.91';
+var VERSION = '4.92';
 
 function llamarApi(accion, rec){
   var ctrl = ('AbortController' in window) ? new AbortController() : null;
@@ -1110,6 +1110,18 @@ function atrasadoReal(l){
 function estadoVisto(l){ if(l && l.estado==='Atrasado' && !atrasadoReal(l)) return enReparar(l)>0?'En reparación':'En proceso'; return l?l.estado:''; }
 /* v4.91: urnas que su área ya dejó completas = la pieza que menos lleva (no la suma de piezas). null si su área no tiene nada en ese lote */
 function urnasArea(l,a){ var ps=cvPiezas(l,a); if(!ps.length) return null; var m=Infinity; ps.forEach(function(x){ m=Math.min(m,x.hechas); }); return Math.min(Number(l.cantidad)||0, m); }
+/* v4.92: urnas entregadas de un lote = empacadas − las que regresaron (devoluciones netas: devueltas − repuestas).
+   La devolución viene por renglón (OC + código); si el renglón tiene varios lotes se descuenta del primero hasta su tope, luego el siguiente. */
+function devueltasLote(l){
+  var D=S.datos&&S.datos.devoluciones; if(!D || !D.length || !l || l.adelanto) return 0;
+  var porReng={}; D.forEach(function(d){ if(d.oc!==l.oc) return; porReng[d.codigo]=(porReng[d.codigo]||0)+(Number(d.dev)||0)-(Number(d.rep)||0); });
+  var tot=0;
+  Object.keys(porReng).forEach(function(c){ var r=rengDev(l.oc,c), n=Math.max(0,porReng[c]); if(!r || !n) return;
+    var ls=lotesDeReng(r); if(ls.indexOf(l)<0) return;
+    for(var i=0;i<ls.length && n>0;i++){ var t=Math.min(n, Math.min(ls[i].empacadas||0, ls[i].cantidad)); if(ls[i]===l){ tot+=t; break; } n-=t; } });
+  return tot;
+}
+function entregadasLote(l){ return Math.max(0, Math.min(l.empacadas||0, l.cantidad) - devueltasLote(l)); }
 function lotesInicio(){
   var a=miArea(), r=[];
   if(a!=='Todas'){
@@ -1140,6 +1152,11 @@ function lotesSemanas(){
     else { var av=avanceLote(l), p=0; AREAS.forEach(function(k){ p+=av[k]||0; }); p=AREAS.length?p/AREAS.length:0;
       r.push({l:l, i:i, atr:false, adl:true, rep:enReparar(l), pc:p, emp:Math.min(l.empacadas||0,l.cantidad)}); }
   });
+  /* v4.92: los lotes de esta semana que ya se entregaron completos salen como "Listo" (al final) */
+  S.datos.lotes.forEach(function(l,i){
+    if(vistos[l.folio] || l.adelanto || difSem(l)!==0 || r.some(function(x){ return x.l===l; })) return;
+    if(entregadasLote(l)>=l.cantidad && l.cantidad>0) r.push({l:l, i:i, atr:false, adl:false, listo:true, rep:enReparar(l), pc:1, emp:l.cantidad});
+  });
   var pg={};
   r.forEach(function(x){ var d=difSem(x.l), k=(x.atr || d<0)?-1:Math.max(0,d); (pg[k]=pg[k]||[]).push(x); });
   return pg;
@@ -1161,14 +1178,17 @@ function mlSemHtml(dir){
   if(!V.length) h+='<div class="ml-vacio">No hay lotes '+(k===0?'de esta semana':'aquí')+'</div>';
   else h+='<div class="mlq-g'+(dir?(dir>0?' entra-der':' entra-izq'):'')+'">'+V.slice(0,4).map(function(x){
     var l=x.l, cand=!verAvance() && bloqueado(l), cls=cand?' cand':(x.atr?' atr':(x.adl?' adl':''));
-    var tag=cand?ic('lock',14,'#fff')+'Pide permiso':x.atr?'Atrasado':x.adl?'Adelanto':'';
-    /* v4.91: siempre en urnas: encargado = empacadas de las del lote; trabajador = las que su área ya dejó listas */
-    var num=(A?x.emp:x.n)+'<small style="font-size:15px">/'+l.cantidad+'</small>';
-    var det=A?'empacadas · avance '+Math.round(x.pc*100)+'%':'urnas listas en '+esc(miArea());
+    var ent=entregadasLote(l), listo=ent>=l.cantidad && l.cantidad>0, dev=devueltasLote(l);
+    if(listo){ cand=false; cls=' listo'; }
+    var tag=listo?ic('check',14,'#fff',3)+'Listo':cand?ic('lock',14,'#fff')+'Pide permiso':x.atr?'Atrasado':x.adl?'Adelanto':'';
+    /* v4.92: para todos, el número grande = urnas entregadas (empacadas − devueltas) de las del lote */
+    var num=listo?ic('check',30,'#fff',3.2):ent+'<small style="font-size:15px">/'+l.cantidad+'</small>';
+    var det=listo?'Entregadas las '+l.cantidad:ent?'entregadas · faltan '+(l.cantidad-ent):'Sin entregar todavía';
+    if(dev) det+='<span class="mlq-rep">'+dev+' regresaron</span>';
     if(x.rep) det+='<span class="mlq-rep" style="--fxD:#fff">'+fx('reparar',16)+x.rep+' en reparación</span>';
     return '<button class="mlq'+cls+'" onclick="'+(verAvance()?'verLote':(cand?'pedirAdelanto':'detalle'))+'('+x.i+')"><span class="mlq-a">'+silTile(l.modelo,l.color,44)+'<b>'+num+'</b></span>'+
       '<span class="mlq-nom">'+esc(corto(l.folio))+'</span><span class="mlq-d">'+det+(l.oc&&l.oc!=='ADELANTO'?'<br>'+esc(l.oc):'')+'</span>'+(tag?'<i class="ml-tag">'+tag+'</i>':'')+
-      '<span class="ml-bar"><i style="width:'+Math.round(Math.min(1,x.pc)*100)+'%"></i></span></button>';
+      '<span class="ml-bar"><i style="width:'+(l.cantidad?Math.round(Math.min(1,ent/l.cantidad)*100):0)+'%"></i></span></button>';
   }).join('')+'</div>';
   if(V.length>4) h+='<button class="ml-mas" onclick="irTab(\'lotes\')">Ver los otros '+(V.length-4)+' lotes</button>';
   if(ks.length>1) h+='<div class="ml-desl">'+ic('back',16,0,3)+'<div class="ml-pts">'+ks.map(function(q){ return '<i class="'+(q===k?'on':'')+'"></i>'; }).join('')+'</div>'+ic('chev',16,0,3)+'</div>';
@@ -1486,7 +1506,7 @@ function refrescarSolo(){
   ultimaCarga=Date.now();
   cargarDatos(redibujarSiSeguro, true);
 }
-var REVISAR_CADA=5000;
+var REVISAR_CADA=3000; /* v4.92: Karlo pidió que lo nuevo salga en 3 s o menos */
 document.addEventListener('visibilitychange', function(){ if(!document.hidden && Date.now()-ultimaCarga>REVISAR_CADA) refrescarSolo(); });
 setInterval(function(){ if(Date.now()-ultimaCarga>=REVISAR_CADA) refrescarSolo(); }, 1000);
 window.addEventListener('online',function(){ enLinea=true; pintarEstado(); enviarPendientes(); cargarDatos(); });
