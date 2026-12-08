@@ -500,7 +500,7 @@
   .barra{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:center;background:var(--card);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom));box-shadow:0 -2px 12px rgba(0,0,0,.08)}
   .barra button{flex:1;max-width:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px 0 4px;min-height:60px;font-size:13px;font-weight:700;color:var(--mu);border-radius:12px}
   .barra button.on{color:var(--tt)}
-  .barra .mas{display:flex;align-items:center;justify-content:center;width:56px;height:38px;border-radius:16px;background:var(--nar)}
+  .barra .mas{display:flex;align-items:center;justify-content:center;width:56px;height:38px;border-radius:16px;background:var(--reg,var(--nar))}
   body.conBarra main{padding-bottom:112px}
   body.conBarra .aviso-corto{bottom:100px}
   body.conBarra .dz-tab{bottom:170px}
@@ -523,6 +523,35 @@
   .pal-n{display:flex;align-items:center;gap:6px}
   .ini-vacio{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:22px 16px;border-radius:18px;background:var(--tb);color:var(--tt);margin-bottom:12px}
   .ini-vacio b{font-size:20px}
+  /* v4.77: accesos del inicio y Configuración */
+  .acc-tit{display:flex;align-items:center;justify-content:space-between;margin:6px 2px 8px;font-size:16px;font-weight:700;color:var(--mu)}
+  .acc-tit .link{display:flex;align-items:center;gap:4px;font-size:15px;--fxD:var(--yx);--fxL:var(--azS);--fxW:var(--card)}
+  .acc-g{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+  .acc-g3{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  .acc-t{min-height:118px;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:10px 6px;text-align:center;font-size:16px;line-height:1.2;background:var(--tb);color:var(--tt)}
+  .acc-g3 .acc-t{min-height:0;aspect-ratio:1;font-size:14px;gap:6px}
+  .acc-hero{width:100%;min-height:96px;border-radius:18px;display:flex;align-items:center;gap:16px;padding:16px 18px;color:#fff;font-size:22px;text-align:left;margin-bottom:12px}
+  .cf-tit{font-size:18px;margin:22px 0 10px;display:flex;flex-direction:column;gap:2px}
+  .cf-tit small{font-size:14px;font-weight:400;color:var(--mu)}
+  .cf-est{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  .cf-op{border:3px solid var(--line);background:var(--card);border-radius:16px;padding:10px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;color:var(--tx);font-size:14px;line-height:1.2}
+  .cf-op b{display:flex;align-items:center;gap:4px}
+  .cf-op span{font-size:13px;color:var(--mu)}
+  .cf-op.on{border-color:var(--yx);background:var(--azS)}
+  .mn{width:100%;max-width:74px;aspect-ratio:3/4;border:2px solid var(--line);border-radius:10px;padding:5px;display:flex;flex-direction:column;gap:4px;background:var(--bg)}
+  .mn i{display:block;border-radius:3px}
+  .mn-b{height:9px;background:var(--narS)}
+  .mn-h{height:16px;background:var(--y)}
+  .mn-g{display:grid;grid-template-columns:1fr 1fr;gap:3px;flex:1}
+  .mn-g3{grid-template-columns:repeat(3,1fr)}
+  .mn-s{background:var(--azS);border:1px solid var(--line);min-height:10px}
+  .cf-acc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  .cf-a{position:relative;aspect-ratio:1;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:6px;text-align:center;font-size:13px;line-height:1.2;background:var(--card);color:var(--tx);border:3px dashed var(--line)}
+  .cf-a.on{background:var(--tb);color:var(--tt);border:3px solid var(--tt)}
+  .cf-n{position:absolute;top:6px;left:6px;width:24px;height:24px;border-radius:50%;background:var(--tt);color:var(--card);font-style:normal;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center}
+  .cf-tema{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .cf-tema button{min-height:70px;border:3px solid var(--line);background:var(--card);border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-weight:700;font-size:15px;color:var(--tx)}
+  .cf-tema button.on{border-color:var(--yx);background:var(--azS)}
   .hide{display:none}
   .ver{font-size:12px;color:var(--mu);text-align:center;margin-top:14px}
 </style>
@@ -539,7 +568,7 @@
 /* ====== Conexión con tu hoja de Google (Apps Script) ======
    Si algún día cambias el enlace de Apps Script, cámbialo solo aquí. */
 var API_URL = 'https://script.google.com/macros/s/AKfycbxJx7SON8zk1Cg_Kz1qXxUC-HbdBosEfj27PFDOpbeavj2bDZT6XF52Gx-NRSSadoPF/exec';
-var VERSION = '4.76';
+var VERSION = '4.77';
 
 function llamarApi(accion, rec){
   var ctrl = ('AbortController' in window) ? new AbortController() : null;
@@ -714,6 +743,7 @@ function ic(n,s,c,w){ s=s||22; return '<svg class="ic" aria-hidden="true" width=
 /* ---------- v4.76: íconos Flex de dos tonos (Streamline, licencia CC BY 4.0, streamlinehq.com) ----------
    El color lo ponen --fxD (línea), --fxL (relleno claro) y --fxW (blanco) del cuadro donde van. */
 var FX={
+ config:'<path class="l" d="M11.808 7.727c0 .05.017.1.048.14l.667.84a.96.96 0 0 1 .082 1.08l-.392.676a.96.96 0 0 1-.975.47l-1.063-.16a.23.23 0 0 0-.145.027l-1.26.727a.23.23 0 0 0-.096.112l-.392 1a.96.96 0 0 1-.893.611h-.782a.96.96 0 0 1-.893-.61l-.392-1a.23.23 0 0 0-.096-.113L3.967 10.8a.23.23 0 0 0-.145-.028l-1.063.162a.96.96 0 0 1-.976-.47l-.39-.677a.96.96 0 0 1 .08-1.08l.67-.84a.22.22 0 0 0 .05-.14V6.273c0-.05-.018-.1-.05-.14l-.67-.84a.96.96 0 0 1-.08-1.08l.39-.676a.96.96 0 0 1 .976-.47l1.06.16a.23.23 0 0 0 .145-.027l1.262-.73a.23.23 0 0 0 .096-.113l.394-.996A.96.96 0 0 1 6.61.75h.784a.96.96 0 0 1 .893.61l.392.997q.028.075.096.116l1.26.727a.23.23 0 0 0 .145.028l1.062-.162a.96.96 0 0 1 .976.47l.391.677a.96.96 0 0 1-.081 1.08l-.67.84a.22.22 0 0 0-.049.14v1.454Z"/><path class="w" d="M7 8.996c1.277 0 1.996-.719 1.996-1.996S8.277 5.004 7 5.004S5.004 5.723 5.004 7S5.723 8.996 7 8.996"/><path class="d" d="M11.808 7.727c0 .05.017.1.048.14l.667.84a.96.96 0 0 1 .082 1.08l-.392.676a.96.96 0 0 1-.975.47l-1.063-.16a.23.23 0 0 0-.146.027l-1.258.727a.23.23 0 0 0-.097.112l-.392 1a.96.96 0 0 1-.893.611h-.782a.96.96 0 0 1-.893-.61l-.392-1a.23.23 0 0 0-.096-.113L3.967 10.8a.23.23 0 0 0-.146-.028l-1.062.162a.96.96 0 0 1-.976-.47l-.391-.677a.96.96 0 0 1 .081-1.08l.67-.84a.22.22 0 0 0 .049-.14V6.273a.23.23 0 0 0-.048-.14l-.67-.84a.96.96 0 0 1-.082-1.08l.391-.676a.96.96 0 0 1 .976-.47l1.06.16a.23.23 0 0 0 .145-.027l1.262-.73a.23.23 0 0 0 .096-.113l.394-.996A.96.96 0 0 1 6.61.75h.784a.96.96 0 0 1 .893.61l.392.997q.028.075.096.116l1.259.727a.23.23 0 0 0 .146.028l1.062-.162a.96.96 0 0 1 .976.47l.391.677a.96.96 0 0 1-.081 1.08l-.67.84a.22.22 0 0 0-.049.14v1.454Z"/><path class="d" d="M7 8.996c1.277 0 1.996-.719 1.996-1.996S8.277 5.004 7 5.004S5.004 5.723 5.004 7S5.723 8.996 7 8.996"/>',
  inicio:'<path class="l" d="M3.837 12.796h6.326c.67 0 1.24-.488 1.341-1.15c.162-1.051.2-2.117.112-3.176h1.224a.5.5 0 0 0 .422-.768l-.212-.333a20 20 0 0 0-4.785-5.205l-.66-.501a1 1 0 0 0-1.21 0l-.66.501A20 20 0 0 0 .949 7.37l-.211.333a.5.5 0 0 0 .422.768h1.224a13.6 13.6 0 0 0 .112 3.176c.102.662.671 1.15 1.34 1.15Z"/><path class="d" d="M3.837 12.796h6.326c.67 0 1.24-.488 1.341-1.15c.162-1.051.2-2.117.113-3.176h1.223a.5.5 0 0 0 .422-.768l-.212-.333a20 20 0 0 0-4.785-5.205l-.66-.5a1 1 0 0 0-1.21 0l-.66.5A20 20 0 0 0 .95 7.37l-.212.333a.5.5 0 0 0 .422.768h1.224a13.6 13.6 0 0 0 .112 3.176c.102.662.671 1.15 1.34 1.15Z"/><path class="w" d="M7 8.089c.921 0 1.668.746 1.668 1.667v3.04H5.332v-3.04c0-.92.747-1.667 1.668-1.667"/><path class="d" d="M7 8.089c.92 0 1.667.746 1.667 1.667v3.04H5.332v-3.04c0-.92.747-1.667 1.668-1.667"/>',
  lotes:'<path class="l" d="M1.233 3.087c-.644.386-.643.942-.003 1.33c.63.38 1.288.77 2.038 1.13s1.562.675 2.356.977c.807.308 1.967.308 2.771-.001c.787-.303 1.59-.618 2.337-.976a25 25 0 0 0 2.035-1.121c.644-.386.644-.943.003-1.33c-.63-.38-1.288-.77-2.038-1.13S9.17 1.291 8.376.988C7.569.681 6.409.681 5.605.99c-.787.302-1.59.618-2.337.976c-.746.358-1.405.743-2.035 1.12"/><path class="d" d="M1.233 3.087c-.644.386-.643.942-.003 1.33c.63.38 1.288.77 2.038 1.13s1.562.675 2.356.977c.807.308 1.967.308 2.771-.001c.787-.303 1.59-.618 2.337-.976a25 25 0 0 0 2.035-1.121c.644-.386.644-.943.003-1.33c-.63-.38-1.288-.77-2.038-1.13S9.17 1.291 8.376.988C7.569.681 6.409.681 5.605.99c-.787.302-1.59.618-2.337.976c-.746.358-1.405.743-2.035 1.12M13.25 7.795a27 27 0 0 1-2.205 1.12c-.81.359-1.68.675-2.533.977c-.871.309-2.128.309-3.003.001c-.86-.302-1.74-.617-2.553-.977S1.43 8.166.747 7.786M13.25 10.92a27 27 0 0 1-2.205 1.12c-.81.359-1.68.675-2.533.977c-.871.309-2.128.309-3.003.002c-.86-.303-1.74-.618-2.553-.978S1.43 11.29.747 10.91"/>',
  comova:'<path class="l" d="M.96 10.269a3.13 3.13 0 0 0 2.753 2.76c1.07.119 2.167.221 3.287.221s2.218-.102 3.287-.222a3.13 3.13 0 0 0 2.753-2.76c.114-1.063.21-2.155.21-3.268s-.096-2.205-.21-3.269a3.13 3.13 0 0 0-2.753-2.76C9.217.853 8.12.75 7 .75S4.782.852 3.713.972A3.13 3.13 0 0 0 .96 3.732C.846 4.794.75 5.886.75 7s.096 2.205.21 3.269"/><path class="d" d="M.96 10.269a3.13 3.13 0 0 0 2.753 2.76c1.07.119 2.167.221 3.287.221s2.218-.102 3.287-.222a3.13 3.13 0 0 0 2.753-2.76c.114-1.063.21-2.155.21-3.268s-.096-2.205-.21-3.269a3.13 3.13 0 0 0-2.753-2.76C9.217.853 8.12.75 7 .75S4.782.852 3.713.972A3.13 3.13 0 0 0 .96 3.732C.846 4.794.75 5.886.75 7s.096 2.205.21 3.269"/><path class="w" d="M8.187 10.155a4.7 4.7 0 0 0 1.537.123c.446-.038.757-.432.775-.88c.03-.716.061-1.461.061-2.225s-.032-1.509-.061-2.226c-.018-.447-.329-.844-.775-.881a4 4 0 0 0-.701 0c-.446.037-.757.434-.775.881c-.03.717-.061 1.462-.061 2.226zm-2.375.045a7.5 7.5 0 0 0 2.374 0V8.185c0-.413-.02-.818-.044-1.211c-.027-.47-.377-.87-.847-.892a6 6 0 0 0-.592 0c-.47.023-.82.422-.847.892c-.023.393-.044.798-.044 1.21z"/><path class="w" d="M3.456 9.406c.034.481.422.87.904.884q.73.021 1.453-.055V8.97q0-.222-.016-.438a.944.944 0 0 0-.904-.885a10 10 0 0 0-.533 0a.944.944 0 0 0-.904.885q-.016.216-.017.438c0 .222.007.293.017.437"/><path class="d" d="M3.456 9.406c.034.481.422.87.904.884q.73.021 1.453-.055V8.97q0-.222-.016-.438a.944.944 0 0 0-.904-.885a10 10 0 0 0-.533 0a.944.944 0 0 0-.904.885q-.016.216-.017.438c0 .222.007.293.017.437"/><path class="d" d="M5.812 10.2a7.5 7.5 0 0 0 2.374 0V8.185c0-.413-.02-.818-.044-1.211c-.027-.47-.377-.87-.847-.892a6 6 0 0 0-.592 0c-.47.023-.82.422-.847.892c-.023.393-.044.798-.044 1.21zm2.375-.045a4.7 4.7 0 0 0 1.537.123c.446-.038.757-.432.775-.88c.03-.717.061-1.461.061-2.225s-.032-1.51-.061-2.226c-.018-.447-.329-.844-.775-.881a4 4 0 0 0-.701 0c-.446.037-.757.434-.775.881c-.03.717-.061 1.462-.061 2.226z"/>',
@@ -743,7 +773,7 @@ ICON.menu3='<path d="M4 7h16M4 12h16M4 17h16"/>';
 function fx(n,s){ s=s||40; return '<svg class="fx" aria-hidden="true" width="'+s+'" height="'+s+'" viewBox="0 0 14 14" fill="none" stroke-linecap="round" stroke-linejoin="round">'+(FX[n]||'')+'</svg>'; }
 
 /* ---------- v4.76: paletas de colores. Cada quien elige la suya en "Mis colores" (se guarda en este celular, por nombre).
-   Los colores con significado no cambian: rojo atrasado, verde listo y colores de cada área. ---------- */
+   Los colores con significado no cambian: rojo atrasado, verde listo, naranja de avisos y colores de cada área. ---------- */
 var PALETAS=[
  {id:'azul',   n:'Original (azul)', s:['#15304F','#1F5FA8','#E8892B','#B9520B','#1D7748'], top:'#15304F', pri:'#1F5FA8', reg:'#B9520B', hacer:'#1F5FA8', alm:'#E8892B', prob:'#BE3326', cons:'#1D7748'},
  {id:'selva',  n:'Selva',           s:['#00a878','#d8f1a0','#f3c178','#fe5e41','#0b0500'], top:'#00a878', pri:'#00a878', reg:'#fe5e41', hacer:'#00a878', alm:'#f3c178', prob:'#fe5e41', cons:'#9cc94a'},
@@ -771,21 +801,68 @@ var paletaPuesta='';
 function aplicarPaleta(){
   var p=paletaMia(), o=oscuroActivo(), k=p.id+(o?'o':'c'), st=document.body.style;
   if(k===paletaPuesta) return; paletaPuesta=k;
-  ['--top','--y','--yx','--azS','--nar','--narTx','--narS'].forEach(function(v){ st.removeProperty(v); });
+  ['--top','--y','--yx','--azS','--reg'].forEach(function(v){ st.removeProperty(v); });
   var top=legible(p.top,'#FFFFFF','#000000');
   st.setProperty('--top',top);
   var m=document.querySelector('meta[name=theme-color]'); if(m) m.setAttribute('content', top);
   if(p.id==='azul') return;   /* la original se queda con los colores de siempre */
   var card=o?'#182637':'#FFFFFF', y=legible(p.pri,'#FFFFFF','#000000'), n=legible(p.reg,'#FFFFFF','#000000');
-  st.setProperty('--y',y); st.setProperty('--nar',n);
+  st.setProperty('--y',y); st.setProperty('--reg',n);   /* el naranja de avisos (--nar) no cambia: es un color con significado */
   st.setProperty('--yx', o?legible(p.pri,card,'#FFFFFF'):y);
-  st.setProperty('--narTx', o?legible(p.reg,card,'#FFFFFF'):n);
   st.setProperty('--azS', o?mezcla(p.pri,card,0.3):mezcla(p.pri,'#FFFFFF',0.12));
-  st.setProperty('--narS', o?mezcla(p.reg,card,0.3):mezcla(p.reg,'#FFFFFF',0.12));
 }
-function misColores(){
-  S.tab=''; var mia=paletaMia().id;
-  var h='<button class="back" onclick="menu()">'+ic('back',18,0,3)+'Inicio</button><h2>Mis colores</h2><p class="sub">Elige cómo se ve tu app. Solo cambia para ti.</p><div class="pal-g">';
+/* ---------- v4.77: Configuración (cada quien, en su celular): estilo del inicio, mis accesos, colores y tema ---------- */
+var ESTILOS_INICIO=[
+  {id:'acc', n:'Accesos rápidos', d:'Avisos y tus 4 cuadros'},
+  {id:'big', n:'Botones grandes', d:'Un botón grande y todo abajo'},
+  {id:'av',  n:'Solo avisos',     d:'Lo más limpio'}
+];
+function estiloInicio(){ var e=S.nombre?leer('inicio_'+S.nombre,'acc'):'acc'; return /^(acc|big|av)$/.test(e)?e:'acc'; }
+/* todo lo que se puede poner de acceso: lo de Registrar y lo de Consultar */
+function catalogoAccesos(){
+  var r=[], vis={};
+  opcionesHoja('reg').concat(opcionesHoja('menu').slice(0,1)).forEach(function(g){ g.i.forEach(function(o){ if(!vis[o.ico]){ vis[o.ico]=1; r.push(o); } }); });
+  return r;
+}
+function accesosBase(){ return esAdmin()?['corte','avance','almacen','mermas']:['avance','estante','almacen','problema']; }
+/* los que eligió (si nunca eligió, los de siempre; si alguno no existe en este momento, se salta) */
+function misAccesos(){
+  var cat=catalogoAccesos(), keys=cat.map(function(o){ return o.ico; }), g=S.nombre?leer('accesos_'+S.nombre,null):null, r;
+  if(g && g.length) r=g.filter(function(k){ return keys.indexOf(k)>=0; });
+  else { var b=accesosBase(); r=b.filter(function(k){ return keys.indexOf(k)>=0; }); for(var i=0;i<keys.length && r.length<4;i++) if(r.indexOf(keys[i])<0) r.push(keys[i]); }
+  return r.slice(0,4).map(function(k){ return cat[keys.indexOf(k)]; });
+}
+function cuadroAcceso(o,s){ return '<button class="acc-t" style="'+tonoVars(o.c)+'" onclick="S.tab=\''+o.tab+'\';'+o.f+'">'+fx(o.ico,s||46)+'<b>'+esc(o.n)+'</b></button>'; }
+function heroAcceso(o){
+  var c=legible(o.c,'#FFFFFF','#000000');
+  return '<button class="acc-hero" style="background:'+c+';--fxD:#FFFFFF;--fxL:'+mezcla(o.c,'#FFFFFF',0.45)+';--fxW:'+c+'" onclick="S.tab=\''+o.tab+'\';'+o.f+'">'+fx(o.ico,54)+'<b>'+esc(o.n)+'</b></button>';
+}
+/* lo esencial en el inicio, según el estilo que eligió */
+function inicioAccesosHtml(){
+  var e=estiloInicio(); if(e==='av') return '';
+  var acc=misAccesos(); if(!acc.length) return '';
+  if(e==='acc') return '<div class="acc-tit"><span>Lo de siempre</span><button class="link" onclick="configuracion()">'+fx('config',20)+'Cambiar</button></div><div class="acc-g">'+acc.map(function(o){ return cuadroAcceso(o); }).join('')+'</div>';
+  var h0=acc[0], resto=[];
+  opcionesHoja('reg').forEach(function(g){ g.i.forEach(function(o){ if(o.ico!==h0.ico) resto.push(o); }); });
+  return heroAcceso(h0)+'<div class="acc-g acc-g3">'+resto.map(function(o){ return cuadroAcceso(o,38); }).join('')+'</div>';
+}
+function miniEstilo(id){
+  var b='<i class="mn-b"></i>', s='<i class="mn-s"></i>';
+  if(id==='acc') return '<span class="mn">'+b+'<span class="mn-g">'+s+s+s+s+'</span></span>';
+  if(id==='big') return '<span class="mn"><i class="mn-h"></i><span class="mn-g mn-g3">'+s+s+s+s+s+s+'</span></span>';
+  return '<span class="mn">'+b+b+b+'</span>';
+}
+function configuracion(){
+  S.tab=''; var e=estiloInicio(), mia=paletaMia().id, t=leer('tema','claro'), acc=misAccesos().map(function(o){ return o.ico; });
+  var h='<button class="back" onclick="menu()">'+ic('back',18,0,3)+'Inicio</button><h2>Configuración</h2><p class="sub">Solo cambia para ti, en este celular.</p>';
+  h+='<h3 class="cf-tit">Cómo se ve tu inicio</h3><div class="cf-est">'+ESTILOS_INICIO.map(function(x){ var on=x.id===e;
+       return '<button class="cf-op'+(on?' on':'')+'" aria-pressed="'+on+'" onclick="ponerEstilo(\''+x.id+'\')">'+miniEstilo(x.id)+'<b>'+(on?ic('check',16,0,3):'')+esc(x.n)+'</b><span>'+esc(x.d)+'</span></button>'; }).join('')+'</div>';
+  if(e!=='av'){
+    h+='<h3 class="cf-tit">Mis accesos <small>'+(e==='acc'?'Toca hasta 4. El número es el orden.':'El 1 va en el botón grande.')+'</small></h3><div class="cf-acc">'+
+       catalogoAccesos().map(function(o){ var n=acc.indexOf(o.ico);
+         return '<button class="cf-a'+(n>=0?' on':'')+'" aria-pressed="'+(n>=0)+'" onclick="tocarAcceso(\''+o.ico+'\')" style="'+tonoVars(o.c)+'">'+(n>=0?'<i class="cf-n">'+(n+1)+'</i>':'')+fx(o.ico,34)+'<b>'+esc(o.n)+'</b></button>'; }).join('')+'</div>';
+  }
+  h+='<h3 class="cf-tit" id="cfColores">Mis colores</h3><div class="pal-g">';
   PALETAS.forEach(function(p,i){
     var on=p.id===mia;
     h+='<button class="pal'+(on?' on':'')+'" aria-pressed="'+on+'" onclick="elegirPaleta('+i+')">'+
@@ -793,9 +870,22 @@ function misColores(){
        '<span class="pal-mini">'+['hacer','alm','prob','cons'].map(function(g,j){ return '<span style="'+tonoVars(p[g])+'">'+fx(['avance','almacen','problema','comova'][j],28)+'</span>'; }).join('')+'</span>'+
        '<span class="pal-n">'+(on?ic('check',20,0,3):'')+esc(p.n)+'</span></button>';
   });
-  pantalla(h+'</div>');
+  h+='</div><h3 class="cf-tit">Tema</h3><div class="cf-tema">'+[['claro','sun','Claro'],['oscuro','moon','Oscuro'],['auto','half','Automático']].map(function(x){ var on=x[0]===t;
+       return '<button class="'+(on?'on':'')+'" aria-pressed="'+on+'" onclick="ponerTema(\''+x[0]+'\')">'+ic(x[1],24)+esc(x[2])+'</button>'; }).join('')+'</div>';
+  pantalla(h);
 }
-function elegirPaleta(i){ guardar('paleta_'+S.nombre, PALETAS[i].id); aplicarPaleta(); misColores(); avisoCorto('Listo: '+PALETAS[i].n); }
+/* vuelve a pintar Configuración sin brincar hasta arriba */
+function cfRepinta(){ var y=window.scrollY||0; configuracion(); try{ window.scrollTo(0,y); }catch(e){} }
+function ponerEstilo(id){ guardar('inicio_'+S.nombre,id); cfRepinta(); avisoCorto('Listo: '+ESTILOS_INICIO.filter(function(x){ return x.id===id; })[0].n); }
+function tocarAcceso(k){
+  var a=misAccesos().map(function(o){ return o.ico; }), i=a.indexOf(k);
+  if(i>=0){ if(a.length<=1){ avisoCorto('Deja por lo menos uno'); return; } a.splice(i,1); }
+  else { if(a.length>=4){ avisoCorto('Ya tienes 4. Quita uno primero'); return; } a.push(k); }
+  guardar('accesos_'+S.nombre,a); cfRepinta();
+}
+function ponerTema(t){ guardar('tema',t); aplicarTema(); cfRepinta(); }
+function misColores(){ configuracion(); var c=$('cfColores'); if(c && c.scrollIntoView) c.scrollIntoView({block:'start'}); }
+function elegirPaleta(i){ guardar('paleta_'+S.nombre, PALETAS[i].id); aplicarPaleta(); cfRepinta(); avisoCorto('Listo: '+PALETAS[i].n); }
 
 /* ---------- v4.76: barra de abajo (como Instagram) y hojas que suben con los cuadros ---------- */
 function hayBarra(){ return !!(S.nombre && S.datos && S.datos.lotes) && !$('app').querySelector('.fijo,.name,.teclado'); }
@@ -822,25 +912,21 @@ function opcionesHoja(k){
   var it=function(ico,n,f,col,tab){ return {ico:ico, n:n, f:f, c:p[col]||col, tab:tab||''}; };
   var rep=(S.datos.reparaciones||[]).reduce(function(a,x){ return a+x.cant; },0);
   var alm=S.datos.almacen?it('almacen',tituloAlm(),"almacen(null,'Salida')",'alm'):null;
+  /* v4.77: "Registrar" = todo lo que anota algo (por grupos y colores); "Menú" = consultar y ajustes */
   if(k==='reg'){
-    if(A){
-      g.push({t:'¿Qué hiciste?', i:[it('corte','Corté piezas','corte()','hacer'), it('estante','Tomé del estante','estante()','hacer'), alm, S.datos.mensajes?it('mensaje','Mandar mensaje','mensajes()','alm'):null]});
-      g.push({t:'Calidad', i:[it('problema','Reportar problema','problema()','prob'), rep?it('reparar','Por reparar ('+rep+')','reparaciones()','prob'):null,
-        S.datos.mermas?it('mermas','Mermas · scrap','mermas()','prob'):null, S.datos.devoluciones?it('devol','Devoluciones','devoluciones()','prob'):null]});
-    } else {
-      var lleg=0; try{ lleg=llegadas(miArea()).filter(function(x){ return x.conf>0; }).length; }catch(e){}
-      g.push({t:'¿Qué hiciste?', i:[it('avance','Avance de un lote','lotes()','hacer','lotes'), puedeEstante()?it('estante','Tomé del estante','estante()','hacer'):null, alm,
-        lleg?it('recibi','Recibí piezas','irRecibi()','alm','inicio'):null]});
-      g.push({t:'Algo salió mal', i:[it('problema','Reportar problema','problema()','prob'), rep?it('reparar','Por reparar ('+rep+')','reparaciones()','prob'):null]});
-    }
+    var lleg=0; if(!A){ try{ lleg=llegadas(miArea()).filter(function(x){ return x.conf>0; }).length; }catch(e){} }
+    g.push({t:'Producción', i:[A?it('corte','Corté piezas','corte()','hacer'):null, A?null:it('avance','Avance de un lote','lotes()','hacer','lotes'),
+      puedeEstante()?it('estante','Tomé del estante','estante()','hacer'):null, lleg?it('recibi','Recibí piezas','irRecibi()','hacer','inicio'):null]});
+    g.push({t:A?'Almacén y avisos':'Almacén', i:[alm, A&&S.datos.mensajes?it('mensaje','Mandar mensaje','mensajes()','alm'):null]});
+    g.push({t:A?'Calidad':'Algo salió mal', i:[it('problema','Reportar problema','problema()','prob'), rep?it('reparar','Por reparar ('+rep+')','reparaciones()','prob'):null,
+      A&&S.datos.mermas?it('mermas','Mermas · scrap','mermas()','prob'):null, A&&S.datos.devoluciones?it('devol','Devoluciones','devoluciones()','prob'):null]});
   } else {
     var cv=S.datos.areasFases && S.datos.hechas;
-    g.push({t:'Consultar', i:[A?it('avance','Avance de los lotes','lotes()','cons','lotes'):null,
-      cv?it('comova',miArea()==='Todas'?'Cómo va cada área':'Cómo va mi área','comoVaArea()','cons','comova'):null,
+    g.push({t:'Consultar', i:[A?it('avance','Avance de los lotes','lotes()','cons','lotes'):null, cv?it('comova',miArea()==='Todas'?'Cómo va cada área':'Cómo va mi área','comoVaArea()','cons','comova'):null,
       A?it('inventario','Inventario de piezas','inventarioPiezas()','cons'):null, A&&S.datos.terminados?it('terminadas','Urnas terminadas','terminados()','cons'):null,
       S.datos.calendario?it('cal','Calendario','calendario()','cons'):null, it('registros','Mis registros','misRegistros()','cons')]});
-    g.push({t:'Otros', i:[it('colores','Mis colores','misColores()','pri'), it('papel','Hoja de papel','S.papel=true;menu()',GRIS_OTROS,'inicio'),
-      it('actualizar','Actualizar','actualizar()',GRIS_OTROS), it('tema',temaTxt(),"cambiarTema();hoja('menu')",GRIS_OTROS,'inicio'), it('salir','Salir','salirConPendientes()',GRIS_OTROS)]});
+    g.push({t:'Ajustes y más', i:[it('config','Configuración','configuracion()','pri'), it('papel','Hoja de papel','S.papel=true;menu()',GRIS_OTROS,'inicio'),
+      it('actualizar','Actualizar','actualizar()',GRIS_OTROS), it('salir','Salir','salirConPendientes()',GRIS_OTROS)]});
   }
   g.forEach(function(x){ x.i=x.i.filter(Boolean); });
   return g.filter(function(x){ return x.i.length; });
@@ -1267,24 +1353,28 @@ function menu(){
   if(esEncargado()) h='<div class="hola"><h2 onclick="toggleMenuArea()" style="cursor:pointer">'+esc(S.nombre)+'</h2><button class="area" aria-expanded="'+!!S.menuArea+'" onclick="toggleMenuArea()">'+(S.verComo?'Viendo como':'Área')+'<b>'+esc(S.verComo||'Encargado')+ic('down',18,0,2.5)+'</b></button></div>'+menuAreaHtml()+verComoHtml();
   else h='<div class="hola"><h2>'+esc(S.nombre)+'</h2>'+(ar!=='Todas'?'<div class="area">Área<b>'+esc(ar)+'</b></div>':'')+'</div>';
   S.dzOcultas={izq:0,der:0};
-  try{ h+=desliza('area',areaNuevoHtml()); }catch(e){}
+  /* v4.77: orden del inicio = 1) lo urgente (modo papel, app vieja, registros sin enviar), 2) lo esencial (accesos según
+     el estilo que eligió en Configuración), 3) los avisos, 4) el avance del pedido. Todo lo demás está en Registrar y Menú. */
   if(S.papel) h+='<div class="warn"><b>Modo hoja de papel:</b> vas a poder poner la fecha y hora en que se hizo cada registro'+(esAdmin()?' y quién lo hizo':'')+'. <button class="link" onclick="S.papel=false;menu()">Salir de este modo</button></div>';
   h+=servidorViejoHtml();
-  h+=desliza('sabado',preguntaSabado());
-  h+=desliza('asis',asistenciaHtml());
-  h+=desliza('asisEnc',asistenciaEncHtml());
-  h+=desliza('desac',desacuerdosHtml());
-  h+=desliza('msj',mensajesHtml());
   if(n) h+=pendHtml();
-  h+=permisosEncHtml();
-  h+=desliza('perm',permisoRespHtml());
-  h+=desliza('porTi',porTiHtml());
-  h+=desliza('lleg',llegadasHtml());
-  h+=desliza('emp',empacarHtml());
-  h+=pestanasDz();
-  /* v4.76: los cuadros de antes ahora están en la barra de abajo: "Registrar" (lo que hiciste) y "Menú" (consultar y otros).
-     El inicio se queda con los avisos y el avance de la semana. */
-  if(!avisosEnInicio(h)) h+='<div class="ini-vacio" style="'+tonoVars(paletaMia().hacer)+'">'+fx('avance',48)+'<b>Todo al día</b><span>Toca <b>Registrar</b> abajo para anotar lo que hiciste</span></div>';
+  var accH=inicioAccesosHtml();
+  h+=accH;
+  var av='';
+  try{ av+=desliza('area',areaNuevoHtml()); }catch(e){}
+  av+=desliza('sabado',preguntaSabado());
+  av+=desliza('asis',asistenciaHtml());
+  av+=desliza('asisEnc',asistenciaEncHtml());
+  av+=desliza('desac',desacuerdosHtml());
+  av+=desliza('msj',mensajesHtml());
+  av+=permisosEncHtml();
+  av+=desliza('perm',permisoRespHtml());
+  av+=desliza('porTi',porTiHtml());
+  av+=desliza('lleg',llegadasHtml());
+  av+=desliza('emp',empacarHtml());
+  if(av && accH) h+='<div class="acc-tit"><span>Avisos</span></div>';
+  h+=av+pestanasDz();
+  if(!accH && !avisosEnInicio(h)) h+='<div class="ini-vacio" style="'+tonoVars(paletaMia().hacer)+'">'+fx('avance',48)+'<b>Todo al día</b><span>Toca <b>Registrar</b> abajo para anotar lo que hiciste</span></div>';
   h+=barrasAvance();
   if(!esInstalada() && (promptInstalar || esIphone())) h+='<button class="big b4" onclick="instalar()">'+ic('install',28)+'<span>Instalar la app en este celular<small>Para abrirla aunque no haya internet</small></span></button>';
   h+='<div class="ver">Versión '+VERSION+(S.datos&&S.datos.actualizado?' · datos del '+new Date(S.datos.actualizado).toLocaleString('es-MX',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'')+'</div>';
