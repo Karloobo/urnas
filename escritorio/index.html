@@ -658,7 +658,7 @@ function informeMermasEsc(oc){
 }
 
 /* ---------- REGISTROS ---------- */
-var TIPO_NOM={detalle:'Detalle al empacar',reparacion:'Reparación',merma:'Merma',avance:'Avance',estante:'Tomó del estante',corte:'Corte',empacado:'Empacado',almacen:'Salida de almacén',entrada:'Entrada de almacén',terminado:'Terminados',recibido:'Recibió',problema:'Problema',mensaje:'Mensaje',calendario:'Calendario',asistencia:'Asistencia',confirmar:'Confirmación',adelantada:'Piezas al estante',adelanto:'Adelanto'};
+var TIPO_NOM={permiso:'Permiso para adelantar',detalle:'Detalle al empacar',reparacion:'Reparación',merma:'Merma',avance:'Avance',estante:'Tomó del estante',corte:'Corte',empacado:'Empacado',almacen:'Salida de almacén',entrada:'Entrada de almacén',terminado:'Terminados',recibido:'Recibió',problema:'Problema',mensaje:'Mensaje',calendario:'Calendario',asistencia:'Asistencia',confirmar:'Confirmación',adelantada:'Piezas al estante',adelanto:'Adelanto'};
 function verRegistros(){
   $('main').innerHTML='<h2>Registros</h2><p class="sub">Todo lo que se registró en los últimos 7 días. Puedes corregir la cantidad o anular un registro.</p><div id="regs"><p class="cargando">Leyendo registros…</p></div>';
   api('registros',conFirma({})).then(function(j){ if(E.sec!=='registros') return;

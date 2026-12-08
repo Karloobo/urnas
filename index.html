@@ -364,6 +364,16 @@
   .adel-fila{align-items:center;gap:12px}.adel-fila>div{flex:1}.adel-prev{display:flex;justify-content:center;margin:4px 0 2px}.adel-prev .sil{width:76px;height:76px}
   .seg.col1{flex-direction:column}
   .oc.semana.adelanto .num{background:var(--nar)}
+  /* v4.72 luz verde para adelantar */
+  .t-adl{background:var(--narS);color:var(--narTx);border:1px solid var(--nar);margin-left:6px;vertical-align:1px}
+  .t-cand{display:inline-flex;align-items:center;gap:6px;background:var(--narS);color:var(--narTx);border:1px solid var(--nar);margin-top:8px;white-space:normal}.t-cand.no{background:var(--redbg);color:var(--red);border-color:var(--red)}
+  .lote.cand{background:var(--card2)}.lote.cand .fila>svg.ic:first-of-type{color:var(--narTx)}
+  .cand-box{display:flex;gap:12px;align-items:center;background:var(--narS);border:2px solid var(--nar);border-radius:14px;padding:14px;margin:12px 0;color:var(--tx)}.cand-box>svg{color:var(--narTx);flex:none}.cand-box b{display:block;font-size:18px}.cand-box span{display:block;color:var(--mu);font-size:15px;margin-top:3px}
+  .perm-op{display:grid;grid-template-columns:1fr 1fr;gap:10px}.perm-op button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:18px 8px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--tx);font-size:17px}.perm-op button.on{border-color:var(--ok);background:var(--okbg);color:var(--ok)}
+  .perm-chips{flex-wrap:wrap;overflow:visible}.perm-chips .chip{font-size:16px;padding:8px 14px}
+  .ya-info.adl{background:var(--narS)}
+  .perm-enc{border:2px solid var(--ok)}.perm-enc .pe-tit{display:flex;align-items:center;gap:8px;font-size:18px;color:var(--ok)}.pe-it{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}.pe-txt{font-size:16px;line-height:1.4}.pe-bt{display:grid;gap:8px;margin-top:10px}.pe-bt button{width:100%;padding:12px;border-radius:12px;font-size:16px;display:flex;align-items:center;justify-content:center;gap:8px}.pe-bt .pe-si{background:var(--ok);color:#fff;border:0;font-weight:700}.pe-bt .pe-no{color:var(--red)}
+  .perm-resp{display:flex;gap:12px;align-items:flex-start;border:2px solid var(--ok);background:var(--okbg)}.perm-resp>svg{color:var(--ok);flex:none}.perm-resp.no{border-color:var(--red);background:var(--redbg)}.perm-resp.no>svg{color:var(--red)}.perm-resp b{display:block;font-size:17px}.perm-resp span{display:block;color:var(--mu)}.perm-resp button{margin-top:8px;padding:10px 16px;border-radius:12px}
   h3.sec{margin:22px 0 4px;font-size:19px}
   .reg-grupo{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:10px;overflow:hidden}
   .rg-cab{width:100%;display:flex;align-items:center;gap:12px;padding:10px 12px;text-align:left;background:none;min-height:64px}
@@ -480,7 +490,7 @@
 /* ====== Conexión con tu hoja de Google (Apps Script) ======
    Si algún día cambias el enlace de Apps Script, cámbialo solo aquí. */
 var API_URL = 'https://script.google.com/macros/s/AKfycbxJx7SON8zk1Cg_Kz1qXxUC-HbdBosEfj27PFDOpbeavj2bDZT6XF52Gx-NRSSadoPF/exec';
-var VERSION = '4.71';
+var VERSION = '4.72';
 
 function llamarApi(accion, rec){
   var ctrl = ('AbortController' in window) ? new AbortController() : null;
@@ -808,6 +818,7 @@ function aplicarRecLocal(r){
   if(r.tipo==='avance' && r.adel) sumarAdelLocal(r.adel.modelo,r.pieza,r.adel.faseOrigen,r.adel.color,-(Number(r.cantidad)||0));
   if(r.tipo==='adelantada') sumarAdelLocal(r.modelo,r.pieza,r.fase,r.color,(r.mov==='Baja'?-1:1)*(Number(r.cantidad)||0));
   if(r.tipo==='calendario') aplicarCalLocal(r);
+  if(r.tipo==='permiso') permLocal(r);
   if(r.tipo==='asistencia'){ var as=S.datos.asistencia=S.datos.asistencia||{}; as[r.sabado]=as[r.sabado]||{}; as[r.sabado][r.nombre]=r.va?'si':'no'; }
 }
 function avanzarLocal(folio,pieza,fase){
@@ -961,7 +972,7 @@ function quienHtml(){
 
 /* Versión MÍNIMA de Code.gs con la que esta app funciona completa. Si el servidor es más viejo, se le avisa al encargado.
    (Solo se sube cuando la app de verdad necesita algo nuevo del servidor.) */
-var SERVIDOR_ESPERADO = '4.48';
+var SERVIDOR_ESPERADO = '4.49';
 function versionMenor(a,b){ a=String(a||'0').split('.'); b=String(b).split('.'); for(var i=0;i<Math.max(a.length,b.length);i++){ var x=Number(a[i]||0), y=Number(b[i]||0); if(x!==y) return x<y; } return false; }
 function servidorViejoHtml(){
   if(!esAdmin() || !S.datos || !versionMenor(S.datos.version, SERVIDOR_ESPERADO)) return '';
@@ -1053,6 +1064,8 @@ function menu(){
   h+=desliza('desac',desacuerdosHtml());
   h+=desliza('msj',mensajesHtml());
   if(n) h+=pendHtml();
+  h+=permisosEncHtml();
+  h+=desliza('perm',permisoRespHtml());
   h+=desliza('porTi',porTiHtml());
   h+=desliza('lleg',llegadasHtml());
   h+=desliza('emp',empacarHtml());
@@ -1532,6 +1545,131 @@ function respAsistencia(k,va){
   var rec={ id:uid(), tipo:'asistencia', nombre:S.nombre, ts:new Date().toISOString(), sabado:k, va:!!va };
   encolar(rec,'Sábado '+deYmd(k).getDate()+' '+MESES[deYmd(k).getMonth()].slice(0,3)+': '+(va?'sí voy':'no puedo'),'asistencia');
 }
+/* ---------- Luz verde para adelantar lotes de otra semana (desde v4.72) ----------
+   Un lote de una semana que todavía no toca sale con candado para los trabajadores.
+   Se abre si: el encargado le dio luz verde a esa persona, o a su área ya le mandaron piezas de ese lote
+   (le sale como "Adelanto"), o su área ya había trabajado en él. El encargado nunca ve candados. */
+function semFutura(l){ return !!l && !l.adelanto && Number(l.semAct)>0 && Number(l.semana)>Number(l.semAct); }
+function encNombre(){ return ((S.datos&&S.datos.admins)||[])[0]||'el encargado'; }
+function permisosLote(l){ return ((S.datos&&S.datos.permisos)||[]).filter(function(p){ return p.folio===l.folio; }).sort(function(a,b){ return b.t-a.t; }); }
+function miPermiso(l){ return permisosLote(l).filter(function(p){ return p.personas.indexOf(S.nombre)>=0; })[0]||null; }
+function areaYaTrabajo(l){
+  var a=miArea(); if(a==='Todas' || !S.datos.hechas) return false;
+  return PIEZAS.some(function(p){ return fasesBase(l,p[0]).some(function(f){ return areaDeFase(p[0],f)===a && hecho(l,p[0],f)>0; }); });
+}
+function bloqueado(l){
+  if(!semFutura(l) || esEncargado()) return false;
+  var p=miPermiso(l); if(p && p.estado==='Luz verde') return false;
+  if(llegadaDe(l).length || areaYaTrabajo(l)) return false;
+  return true;
+}
+function tagAdelanto(l){ return semFutura(l)&&!bloqueado(l)?'<span class="tag t-adl">Adelanto · semana '+esc(l.semana)+'</span>':''; }
+/* Aviso dentro del lote: por qué está abierto aunque sea de otra semana */
+function adelantoInfoHtml(l){
+  if(!semFutura(l)) return '';
+  var p=miPermiso(l), ok=p&&p.estado==='Luz verde';
+  var t=ok ? 'Luz verde de '+esc(p.resp||encNombre())+(p.personas.length>1?' para '+esc(p.personas.join(', ')):'')+(p.limite?' · <b>hasta '+p.limite+' urnas</b>':'')
+           : (llegadaDe(l).length ? 'Te mandaron piezas de este lote <b>adelantadas</b>. Trabájalas como siempre.' : 'Este lote es de una semana que todavía no toca.');
+  return '<div class="ya-info adl">'+ic('clock',18)+'<span><b>Adelanto · semana '+esc(l.semana)+'</b> (esta semana es la '+esc(l.semAct)+'). '+t+'</span></div>';
+}
+function lineaCandado(l){
+  var p=miPermiso(l);
+  if(p && p.estado==='Pendiente') return '<span class="tag t-cand">'+ic('clock',16)+' Esperando visto bueno de '+esc(encNombre())+'</span>';
+  if(p && p.estado==='Ahora no') return '<span class="tag t-cand no">'+ic('lock',16)+' '+esc(p.resp||encNombre())+' dijo: ahora no</span>';
+  return '<span class="tag t-cand">'+ic('lock',16)+' Semana '+esc(l.semana)+' · necesita visto bueno</span>';
+}
+function compArea(){ var au=S.datos.areaUsuarios||{}, a=miArea(); return (S.datos.nombres||[]).filter(function(n){ return a!=='Todas' && au[n]===a; }); }
+function pedirAdelanto(i){
+  var l=S.datos.lotes[i]; if(!l) return lotes(); S.lote=l; S.loteIdx=i;
+  if(!bloqueado(l)) return detalleFase(i);
+  var p=miPermiso(l);
+  S.perm=S.perm&&S.perm.folio===l.folio?S.perm:{folio:l.folio, varios:false, con:{}};
+  var h='<button class="back" onclick="lotes()">'+ic('back',18,0,3)+'Lotes</button>'+
+    '<div class="lotebox con-sil">'+silTile(l.modelo,l.color,56)+'<div><h2 class="lb-nom">'+esc(corto(l.folio))+'</h2><div class="lb-sem">Semana '+esc(l.semana)+' · '+l.cantidad+' piezas · '+esc(l.oc)+'</div></div></div>'+
+    '<div class="cand-box">'+ic('lock',30)+'<div><b>Semana '+esc(l.semana)+' · necesita visto bueno</b><span>Esta semana es la '+esc(l.semAct)+'. Si ya vas adelantado, pide permiso a '+esc(encNombre())+'.</span></div></div>';
+  if(p && p.estado==='Pendiente'){
+    h+='<div class="card"><b>Ya se pidió el permiso</b><br><span class="sub">Para: '+esc(p.personas.join(', '))+' · '+haceTxt(p.t)+'. Cuando '+esc(encNombre())+' conteste, se abre el lote.</span></div>';
+    pantalla(h); return;
+  }
+  if(p && p.estado==='Ahora no') h+='<div class="warn">'+esc(p.resp||encNombre())+' dijo <b>ahora no</b>. Si ya cambió algo, lo puedes pedir otra vez.</div>';
+  var cs=compArea().filter(function(n){ return n!==S.nombre; });
+  h+='<label class="paso"><i>1</i>¿Quiénes van a adelantar?</label><div class="perm-op">'+
+     '<button class="'+(S.perm.varios?'':'on')+'" onclick="S.perm.varios=false;pedirAdelanto('+i+')">'+ic('user',30)+'<b>Solo yo</b></button>'+
+     (cs.length?'<button class="'+(S.perm.varios?'on':'')+'" onclick="S.perm.varios=true;pedirAdelanto('+i+')">'+ic('users',30)+'<b>Entre varios</b></button>':'')+'</div>';
+  if(S.perm.varios && cs.length){
+    h+='<label>¿Con quién?</label><div class="chips perm-chips"><span class="chip on">'+ic('check',16,0,3)+' '+esc(S.nombre)+' (tú)</span>'+
+       cs.map(function(n,k){ var on=!!S.perm.con[n]; return '<button class="chip'+(on?' on':'')+'" onclick="permMarca('+i+','+k+')">'+(on?ic('check',16,0,3)+' ':'')+esc(n)+'</button>'; }).join('')+'</div>';
+  }
+  h+='<div class="fijo"><div id="err" class="err"></div><div class="btnrow"><button class="b3" onclick="mandarPermiso('+i+')">'+ic('entra',24)+'<span>Pedir permiso a '+esc(encNombre())+'</span></button></div></div>';
+  pantalla(h);
+}
+function permMarca(i,k){ var n=compArea().filter(function(x){ return x!==S.nombre; })[k]; if(!n) return; if(S.perm.con[n]) delete S.perm.con[n]; else S.perm.con[n]=1; pedirAdelanto(i); }
+function mandarPermiso(i){
+  var l=S.datos.lotes[i]; if(!l) return;
+  var ps=[S.nombre].concat(S.perm.varios?Object.keys(S.perm.con):[]);
+  if(S.perm.varios && ps.length<2){ $('err').textContent='Marca con quién vas a adelantar, o elige "Solo yo".'; return; }
+  var rec={ id:uid(), tipo:'permiso', accion:'pedir', nombre:S.nombre, ts:new Date().toISOString(), folio:l.folio, personas:ps, area:miArea() };
+  preguntar([['Lote',corto(l.folio)+' · Semana '+l.semana],['Para',ps.join(', ')]], [], function(){ S.perm=null; encolar(rec,'Pediste permiso para adelantar '+corto(l.folio)+(ps.length>1?' ('+ps.join(', ')+')':''),'permiso'); },
+    { titulo:'¿Pedir permiso para adelantar?', sub:'Le llega el aviso a '+encNombre(), si:ic('check',22,0,3)+'Sí, pedir' });
+}
+/* Encargado: tarjeta del inicio con las peticiones que esperan respuesta */
+function permisosPend(){ return ((S.datos&&S.datos.permisos)||[]).filter(function(p){ return p.estado==='Pendiente'; }).sort(function(a,b){ return a.t-b.t; }); }
+function lotePorFolio(f){ return (S.datos.lotes||[]).filter(function(l){ return l.folio===f; })[0]||null; }
+function permisosEncHtml(){
+  if(!esAdmin()) return '';
+  var ps=permisosPend(); if(!ps.length) return '';
+  return '<div class="card perm-enc"><b class="pe-tit">'+ic('users',22)+' Piden adelantar ('+ps.length+')</b>'+ps.map(function(p){
+    var l=lotePorFolio(p.folio);
+    return '<div class="pe-it"><div class="pe-txt"><b>'+esc(p.personas.join(' y ').replace(/ y (?=.* y )/g,', '))+'</b> '+(p.personas.length>1?'quieren':'quiere')+' adelantar <b>'+esc(corto(p.folio))+'</b>'+(l?' (semana '+esc(l.semana)+(l.semAct?', hoy va la '+esc(l.semAct):'')+')':'')+' <small class="sub">· '+haceTxt(p.t)+'</small></div>'+
+      '<div class="pe-bt"><button class="b3 pe-si" onclick="respPermiso(\''+esc(p.id)+'\',\'si\')">'+ic('check',22,0,3)+'Luz verde · todo el lote</button>'+
+      '<button class="b2" onclick="limitePermiso(\''+esc(p.id)+'\')">Luz verde con límite</button>'+
+      '<button class="b2 pe-no" onclick="respPermiso(\''+esc(p.id)+'\',\'no\')">Ahora no</button></div></div>';
+  }).join('')+'</div>';
+}
+function permPorId(id){ return ((S.datos&&S.datos.permisos)||[]).filter(function(p){ return p.id===id; })[0]||null; }
+function limitePermiso(id){
+  var p=permPorId(id); if(!p) return; var l=lotePorFolio(p.folio);
+  var d=document.createElement('div'); d.className='modal'; d.id='modal';
+  d.innerHTML='<div class="caja"><h3>¿Hasta cuántas urnas?</h3><p class="sub">'+esc(corto(p.folio))+' · '+esc(p.personas.join(', '))+'</p>'+stepper('permLim',Math.min(20,l?l.cantidad:20),true)+
+    '<div class="btnrow"><button class="b2" id="mNo">Cancelar</button><button class="b3" id="mSi">'+ic('check',22,0,3)+'Dar luz verde</button></div></div>';
+  document.body.appendChild(d); prepModal(d);
+  $('mNo').onclick=function(){ d.parentNode.removeChild(d); };
+  $('mSi').onclick=function(){ var n=parseInt($('permLim').value,10)||0; if(n<=0){ avisoCorto('Pon cuántas urnas'); return; } d.parentNode.removeChild(d); respPermiso(id,'si',n); };
+}
+function respPermiso(id,acc,lim){
+  var p=permPorId(id); if(!p) return;
+  var rec={ id:uid(), tipo:'permiso', accion:acc, ref:id, nombre:S.nombre, ts:new Date().toISOString(), folio:p.folio, personas:p.personas, limite:lim||0 };
+  var txt=(acc==='si'?'Luz verde':acc==='no'?'Ahora no':'Quitaste la luz verde')+' · '+corto(p.folio)+' · '+p.personas.join(', ')+(lim?' · hasta '+lim+' urnas':'');
+  if(acc==='quitar') preguntar([['Lote',corto(p.folio)],['Para',p.personas.join(', ')]], [], function(){ encolar(rec,txt,'permiso'); }, { titulo:'¿Quitar la luz verde?', sub:'El lote vuelve a salir con candado para ellos', si:'Sí, quitar', peligro:true });
+  else encolar(rec,txt,'permiso');
+}
+/* Encargado, dentro del lote: quién tiene luz verde (para quitarla) */
+function permisosLoteHtml(l){
+  if(!esAdmin() || !semFutura(l)) return '';
+  var ps=permisosLote(l).filter(function(p){ return p.estado==='Luz verde' || p.estado==='Pendiente'; });
+  if(!ps.length) return '<div class="ya-info adl">'+ic('lock',18)+'<span><b>Semana '+esc(l.semana)+'</b>: los trabajadores lo ven con candado hasta que pidan permiso y les des luz verde.</span></div>';
+  return '<div class="card"><b>Permisos para adelantar</b>'+ps.map(function(p){
+    return '<div class="fz" style="font-size:15px"><span class="fz-n">'+esc(p.personas.join(', '))+' · <b>'+(p.estado==='Pendiente'?'esperando respuesta':'luz verde'+(p.limite?' hasta '+p.limite:''))+'</b></span>'+
+      (p.estado==='Luz verde'?'<button class="link" onclick="respPermiso(\''+esc(p.id)+'\',\'quitar\')">Quitar</button>':'')+'</div>';
+  }).join('')+'</div>';
+}
+/* Trabajador: aviso de la respuesta (2 días) */
+function permisoRespHtml(){
+  if(esEncargado()) return '';
+  var dos=Date.now()-2*86400000;
+  var ps=((S.datos&&S.datos.permisos)||[]).filter(function(p){ return p.personas.indexOf(S.nombre)>=0 && (p.estado==='Luz verde'||p.estado==='Ahora no') && p.tr>dos; });
+  if(!ps.length) return '';
+  return ps.map(function(p){ var l=lotePorFolio(p.folio), i=l?S.datos.lotes.indexOf(l):-1, si=p.estado==='Luz verde';
+    return '<div class="card perm-resp'+(si?'':' no')+'">'+ic(si?'check':'lock',26,0,si?3:2)+'<div><b>'+(si?esc(p.resp||encNombre())+' te dio luz verde':esc(p.resp||encNombre())+' dijo: ahora no')+'</b><span>'+esc(corto(p.folio))+(si&&p.limite?' · hasta '+p.limite+' urnas':'')+(p.personas.length>1?' · '+esc(p.personas.join(', ')):'')+'</span>'+
+      (si&&i>=0?'<button class="b3" onclick="detalle('+i+')">Ir al lote</button>':'')+'</div></div>'; }).join('');
+}
+function permLocal(r){
+  var P=S.datos.permisos=S.datos.permisos||[];
+  if(!r.accion || r.accion==='pedir'){ P.push({id:r.id, t:Date.now(), folio:r.folio, pidio:r.nombre, personas:r.personas||[r.nombre], estado:'Pendiente', limite:0, resp:'', tr:0, area:r.area||''}); return; }
+  var p=permPorId(r.ref); if(!p) return;
+  if(r.accion==='quitar'){ S.datos.permisos=P.filter(function(x){ return x.id!==r.ref; }); return; }
+  p.estado=r.accion==='si'?'Luz verde':'Ahora no'; p.limite=r.accion==='si'?(Number(r.limite)||0):0; p.resp=r.nombre; p.tr=Date.now();
+}
 /* ---------- Confirmar tu parte de "entre varios" (desde v4.48) ---------- */
 function misPorConfirmar(){
   var pc=(S.datos&&S.datos.porConfirmar)||{}, hechas=leer('confHechas',{});
@@ -1632,7 +1770,7 @@ function verLote(i){
   var h='<button class="back" onclick="lotes()">'+ic('back',18,0,3)+'Lotes</button>'+
         '<div class="mod-fila" style="margin-top:0">'+silTile(l.modelo,l.color,52)+'<div><h2 style="margin:0">'+esc(corto(l.folio))+'</h2><small>'+l.cantidad+' piezas · '+(l.adelanto?'adelanto':'pedido '+esc(l.oc)+' · semana '+esc(l.semana))+'</small></div></div>'+
         '<p style="margin:10px 0">'+tagEstado(l.estado)+' <span class="sub">Empacadas: <b>'+Math.min(l.empacadas||0,l.cantidad)+' de '+l.cantidad+'</b></span></p>'+
-        (S.datos.areasFases?'<div class="card avance">'+barras(a)+'</div>':'');
+        (S.datos.areasFases?'<div class="card avance">'+barras(a)+'</div>':'')+permisosLoteHtml(l);
   PIEZAS.forEach(function(p){
     /* las fases de Corte no se muestran: el corte se mide con el estante ("Corté piezas") */
     var base=fasesBase(l,p[0]).filter(function(f){ return areaDeFase(p[0],f)!=='Corte'; }); if(!base.length) return;
@@ -1672,8 +1810,9 @@ function filtrosLotes(){
 /* Tarjeta de un lote en la lista. destacado = le mandaron piezas a mi área: va hasta arriba, en naranja */
 function loteCard(i,destacado){
   var l=S.datos.lotes[i], x=llegadaDe(l), n=x.reduce(function(a,y){ return a+y.pend; },0), e=n?envioInfo(l.folio):null;
-  return '<button class="lote'+(destacado?' destacado':'')+'" onclick="'+(verAvance()?'verLote':'detalle')+'('+i+')"><div class="fila">'+silTile(l.modelo,l.color,42)+'<b>'+esc(corto(l.folio))+'</b>'+(e&&esNuevo(e.t)?'<span class="nuevo">NUEVO</span>':tagEstado(l.estado))+ic('chev',18)+'</div>'+
-    '<span class="cant">'+l.cantidad+' piezas</span>'+
+  var cand=!verAvance() && bloqueado(l);
+  return '<button class="lote'+(destacado?' destacado':'')+(cand?' cand':'')+'" onclick="'+(verAvance()?'verLote':(cand?'pedirAdelanto':'detalle'))+'('+i+')"><div class="fila">'+silTile(l.modelo,l.color,42)+'<b>'+esc(corto(l.folio))+'</b>'+(cand?ic('lock',20):(e&&esNuevo(e.t)?'<span class="nuevo">NUEVO</span>':tagEstado(l.estado)))+ic('chev',18)+'</div>'+
+    '<span class="cant">'+l.cantidad+' piezas'+(cand?'':' '+tagAdelanto(l))+'</span>'+(cand?lineaCandado(l):'')+
     (n?'<span class="tag t-lleg">'+ic('entra',16)+' Te mandaron '+n+' piezas'+(e?' · '+haceTxt(e.t)+(e.por.length?' · '+esc(e.por.join(', ')):''):'')+'</span>':'')+trackLote(l)+'</button>';
 }
 /* Cuándo y quién mandó lo último de ese lote (registros "Mandar…" de las últimas 24 h) */
@@ -2245,6 +2384,7 @@ function notifs(){
   var R=S.datos.reparaciones||[], nr=0, ns=0; R.forEach(function(x){ if(x.estado==='Por reparar') nr+=x.cant; else ns+=x.cant; });
   if(nr) L.push({c:'#185FA5', ic:'llave', t:nr+(nr===1?' urna':' urnas')+' por reparar', s:'Cuando queden, márcalas como reparadas', a:'reparaciones()'});
   if(ns && esAdmin()) L.push({c:'#E24B4A', ic:'trash', t:ns+(ns===1?' urna':' urnas')+' para confirmar scrap', s:'Confírmalas o regrésalas a reparar', a:'reparaciones()'});
+  try{ var pp=permisosPend(); if(esAdmin() && pp.length) L.push({c:'#3B6D11', ic:'users', t:pp.length===1?'Piden adelantar un lote':pp.length+' peticiones para adelantar', s:pp[0].personas.join(', ')+' · '+corto(pp[0].folio), a:'menu()'}); if(permisoRespHtml()) L.push({c:'#3B6D11', ic:'check', t:'Te contestaron tu permiso para adelantar', s:'Toca para verlo en Inicio', a:'menu()'}); }catch(e){}
   var n=cola().length; if(n) L.push({c:'#BA7517', ic:'clock', t:n+(n===1?' registro':' registros')+' sin enviar', s:'Se mandan solos cuando haya internet', a:'misRegistros()'});
   if(esAdmin()){ var no=((S.datos.porConfirmar)||{}).no||[]; if(no.length) L.push({c:'#E24B4A', ic:'alert', t:no.length+(no.length===1?' persona no está':' personas no están')+' de acuerdo con su parte', s:'Corrígelo en Registros de todos', a:'menu()'});
     if(versionMenor(S.datos.version, SERVIDOR_ESPERADO)) L.push({c:'#E24B4A', ic:'alert', t:'Falta actualizar el servidor', s:'Pega el Code.gs nuevo en Apps Script', a:'menu()'}); }
@@ -2435,6 +2575,7 @@ function itemsArea(l,area){
 /* Registro por fase (el registro rápido por área quedó desactivado a petición del dueño) */
 function detalle(i,pieza){ return detalleFase(i,pieza); }
 function detalleRapido(i,pieza){
+  if(!S.papel && bloqueado(S.datos.lotes[i])) return pedirAdelanto(i);
   S.lote=S.datos.lotes[i]; var l=S.lote;
   var areas=miArea()!=='Todas'?[miArea()]:AREAS;
   var ops=areas.map(function(a){ return {area:a, items:itemsArea(l,a)}; }).filter(function(o){ return o.items.length; });
@@ -2475,6 +2616,7 @@ function sumarHecho(folio,pieza,fase,cant){
   h[folio]=h[folio]||{}; h[folio][pieza]=h[folio][pieza]||{}; h[folio][pieza][fase]=(h[folio][pieza][fase]||0)+cant;
 }
 function detalleFase(i,pieza){
+  if(!S.papel && bloqueado(S.datos.lotes[i])) return pedirAdelanto(i);
   if(S.loteIdx!==i || !pieza) S.variosOn=false; /* otro lote o entrada nueva: empieza como "lo hice yo solo" */
   S.lote=S.datos.lotes[i]; var l=S.lote; S.loteIdx=i;
   var piezasOk=PIEZAS.filter(function(p){ if(p[0]==='Techo' && !l.techo) return false;
@@ -2495,7 +2637,7 @@ function detalleFase(i,pieza){
   h+='</div>';
   h+=botonEmpacarHtml(l,i);
   if(l.adelanto){ var bA=fasesBase(l,S.pieza); h+='<div class="ya-info">'+ic('box',18)+'<span><b>Adelanto sin pedido.</b> Aquí solo se registra hasta '+(bA.length?'<b>'+esc(nomFase(bA[bA.length-1]))+'</b>':'antes de mandar a fondo')+'. Al registrar esa fase, las piezas entran solas al Inventario de piezas.</span></div>'; }
-  else h+=adelAvisoHtml(l,i);
+  else h+=adelantoInfoHtml(l)+adelAvisoHtml(l,i);
   var lista=fasesDe(l,S.pieza), base=fasesBase(l,S.pieza), act=l.av[S.pieza], ci=base.indexOf(act);
   var termino = base.length && ci===base.length-1;
   /* siguiente fase de su área después de la fase en que va la pieza */
@@ -2623,6 +2765,7 @@ function guardarAvance(){
     av.push('Todavía no se registra: '+txt+'. ¿Seguro que ya terminaste '+nomFase(fase)+'?');
   }
   if(dan>cant) av.push('Pusiste más dañadas ('+dan+') que piezas ('+cant+').');
+  var pmL=semFutura(l)&&miPermiso(l); if(pmL && pmL.estado==='Luz verde' && pmL.limite && cant>pmL.limite) av.push(encNombre()+' dio luz verde para adelantar hasta '+pmL.limite+' urnas de este lote, y pusiste '+cant+'.');
   var lineasVarios=[];
   if(S.variosOn && puedeVarios()){
     var partes=partesVarios(), suma=partes.reduce(function(a,x){ return a+x.cantidad; },0);
@@ -3482,6 +3625,7 @@ function encolar(rec, resumen, tipo){
 function confirmar(enviado,resumen){
   if(S.ultimo==='recibido' && enviado){ menu(); return; }
   if((S.ultimo==='asistencia' || S.ultimo==='confirmar') && enviado){ menu(); return; }
+  if(S.ultimo==='permiso' && esAdmin()){ menu(); return; } /* la luz verde se ve al momento */
   if(S.ultimo==='calendario'){ var v=S.calVolver; S.calVolver=null; (v==='menu'?menu:calendario)(); return; } /* se ve el cambio al momento */
   var h='<div class="ok"><div class="icon" style="color:'+(enviado?'var(--ok)':'var(--y)')+'">'+(enviado?ic('check',80,0,3):ic('phone',72,0,1.6))+'</div><h2>'+(enviado?'¡Listo, registrado!':'Guardado en tu celular')+'</h2>'+
         '<p class="sub">'+esc(resumen)+'</p>'+
@@ -3499,6 +3643,7 @@ function confirmar(enviado,resumen){
   else if(S.ultimo==='adelanto'){ if(enviado) cargarDatos(function(){}); h+='<button class="big b1" onclick="cargarDatos(adelantadas)">'+ic('box')+'Ver piezas adelantadas</button><button class="big b2" onclick="lotes()">Ir a Lotes</button>'; }
   else if(S.ultimo==='adelantada'){ h+='<button class="big b1" onclick="altaAdel()">Guardar otras piezas</button><button class="big b2" onclick="adelantadas()">'+ic('estante')+'Ver inventario de piezas</button>'; }
   else if(S.ultimo==='terminado'){ h+='<button class="big b1" onclick="terminados()">Otro movimiento de terminados</button>'; }
+  else if(S.ultimo==='permiso'){ h+='<button class="big b1" onclick="lotes()">Ir a Lotes</button>'; }
   else if(S.ultimo==='problema'){ h+='<button class="big b1" onclick="problema()">Reportar otro problema</button>'; }
   else if(S.ultimo==='devolucion'){ h+='<button class="big b1" onclick="altaDevolucion()">Registrar otra devolución</button><button class="big b2" onclick="devoluciones()">'+ic('camion')+'Ver devoluciones</button>'+((S.datos.reparaciones||[]).length?'<button class="big b2" onclick="reparaciones()">'+ic('llave')+'Ver por reparar</button>':''); }
   else if(S.ultimo==='merma'){ h+='<button class="big b1" onclick="altaMerma()">Registrar otra merma</button><button class="big b2" onclick="mermas()">'+ic('trash')+'Ver mermas</button>'; }
@@ -3562,7 +3707,7 @@ function corregirReg(id, alTerminar){
       .corregir({ id:id, nombre:S.nombre, firma:S.firma, cantidad:c, motivo:m });
   };
 }
-var TIPO_NOM={merma:'Mermas',detalle:'Con detalles',reparacion:'Reparaciones',adelanto:'Adelantos',avance:'Avance',estante:'Estante',corte:'Corte',empacado:'Empacado',almacen:'Pintura y ferretería',entrada:'Entradas',terminado:'Terminados',recibido:'Recibí',problema:'Problemas',adelantada:'Adelantadas',confirmar:'Confirmaciones',asistencia:'Sábados'};
+var TIPO_NOM={permiso:'Permisos adelantar',merma:'Mermas',detalle:'Con detalles',reparacion:'Reparaciones',adelanto:'Adelantos',avance:'Avance',estante:'Estante',corte:'Corte',empacado:'Empacado',almacen:'Pintura y ferretería',entrada:'Entradas',terminado:'Terminados',recibido:'Recibí',problema:'Problemas',adelantada:'Adelantadas',confirmar:'Confirmaciones',asistencia:'Sábados'};
 function diaDe(r){ var m=String(r.cuando||'').match(/^(\d\d\/\d\d)/); return m?m[1]:''; }
 function ddmm(d){ return ('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2); }
 /* Filtros de registros: buscar texto, tipo, día y (encargado) de quién */
