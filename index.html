@@ -625,7 +625,7 @@
 /* ====== Conexión con tu hoja de Google (Apps Script) ======
    Si algún día cambias el enlace de Apps Script, cámbialo solo aquí. */
 var API_URL = 'https://script.google.com/macros/s/AKfycbxJx7SON8zk1Cg_Kz1qXxUC-HbdBosEfj27PFDOpbeavj2bDZT6XF52Gx-NRSSadoPF/exec';
-var VERSION = '4.84';
+var VERSION = '4.85';
 
 function llamarApi(accion, rec){
   var ctrl = ('AbortController' in window) ? new AbortController() : null;
@@ -916,13 +916,16 @@ function heroAcceso(o){
 function inicioAccesosHtml(){
   var e=estiloInicio(); if(e==='av') return '';
   var acc=misAccesos(); if(!acc.length) return '';
+  var tit=function(nom){ return '<div class="acc-tit">'+(S.arr?'<span>Arrastra para acomodar</span><button class="link" onclick="salirArr()">'+ic('check',20,0,3)+'Listo</button>':'<span>'+nom+'</span><span class="acc-bts"><button class="link" onclick="modoAcomodar()">'+ic('move',20,0,2.4)+'Acomodar</button><button class="link" onclick="configuracion()">'+fx('config',20)+'Cambiar</button></span>')+'</div>'; };
+  var ayuda=(S.arr||leer('arrSabe_'+S.nombre,0)?'':'<p class="acc-ayuda">Deja presionado un cuadro o toca Acomodar para moverlos</p>');
   if(e==='acc'){ var tres=acc.length>4;
-    return '<div class="acc-tit">'+(S.arr?'<span>Arrastra para acomodar</span><button class="link" onclick="salirArr()">'+ic('check',20,0,3)+'Listo</button>':'<span>Lo de siempre</span><span class="acc-bts"><button class="link" onclick="modoAcomodar()">'+ic('move',20,0,2.4)+'Acomodar</button><button class="link" onclick="configuracion()">'+fx('config',20)+'Cambiar</button></span>')+'</div>'+
-      '<div class="acc-g'+(tres?' acc-g3':'')+(S.arr?' arr':'')+'" id="accG">'+acc.map(function(o){ return cuadroAcceso(o,tres?38:46); }).join('')+'</div>'+
-      (S.arr||leer('arrSabe_'+S.nombre,0)?'':'<p class="acc-ayuda">Deja presionado un cuadro o toca Acomodar para moverlos</p>'); }
-  var h0=acc[0], resto=[];
+    return tit('Lo de siempre')+'<div class="acc-g'+(tres?' acc-g3':'')+(S.arr?' arr':'')+'" id="accG">'+acc.map(function(o){ return cuadroAcceso(o,tres?38:46); }).join('')+'</div>'+ayuda; }
+  /* Botones grandes: el acceso 1 en grande y todos los de Registrar abajo. v4.85: también se acomodan (orden en ordenBig_<nombre>) */
+  var h0=acc[0], resto=[], ord=leer('ordenBig_'+S.nombre,[])||[];
   opcionesHoja('reg').forEach(function(g){ g.i.forEach(function(o){ if(o.ico!==h0.ico) resto.push(o); }); });
-  return heroAcceso(h0)+'<div class="acc-g acc-g3">'+resto.map(function(o){ return cuadroAcceso(o,38); }).join('')+'</div>';
+  var pos=function(o,i){ var k=ord.indexOf(o.ico); return k<0?1000+i:k; };
+  resto=resto.map(function(o,i){ return {o:o,p:pos(o,i)}; }).sort(function(a,b){ return a.p-b.p; }).map(function(x){ return x.o; });
+  return heroAcceso(h0)+tit('Registrar')+'<div class="acc-g acc-g3'+(S.arr?' arr':'')+'" id="accG" data-big="1">'+resto.map(function(o){ return cuadroAcceso(o,38); }).join('')+'</div>'+ayuda;
 }
 /* ---------- v4.82: acomodar los cuadros del inicio dejando presionado y arrastrando (los demás se hacen a un lado) ----------
    Deja presionado 0.45 s → modo acomodar (los cuadros tiemblan, sale "Listo"). Al soltar se guarda el orden en accesos_<nombre>. */
@@ -930,7 +933,7 @@ var ARR={t:null, el:null, largo:false};
 function salirArr(){ S.arr=false; ARR.largo=false; menu(); }
 function accOrdenGuardar(){ var g=$('accG'); if(!g) return;
   var ks=[].map.call(g.querySelectorAll('.acc-t'),function(b){ return b.getAttribute('data-k'); });
-  guardar('accesos_'+S.nombre,ks); guardar('arrSabe_'+S.nombre,1); }
+  guardar(g.getAttribute('data-big')?'ordenBig_'+S.nombre:'accesos_'+S.nombre,ks); guardar('arrSabe_'+S.nombre,1); }
 function entrarArr(b,x,y){
   var g=$('accG'); if(!g || !g.contains(b)) return;
   S.arr=true; g.classList.add('arr');
