@@ -586,6 +586,7 @@
   .acc-g.arr .acc-t:nth-child(2n){animation-delay:.13s}
   .acc-t.drag{position:relative;z-index:30;animation:none!important;box-shadow:0 14px 30px rgba(0,0,0,.32)}
   @keyframes accTiembla{from{rotate:-1.3deg}to{rotate:1.3deg}}
+  .acc-bts{display:flex;gap:14px}
   .acc-ayuda{font-size:14px;color:var(--mu);text-align:center;margin:-6px 0 12px}
   .cf-tit{font-size:18px;margin:22px 0 10px;display:flex;flex-direction:column;gap:2px}
   .cf-tit small{font-size:14px;font-weight:400;color:var(--mu)}
@@ -624,7 +625,7 @@
 /* ====== Conexión con tu hoja de Google (Apps Script) ======
    Si algún día cambias el enlace de Apps Script, cámbialo solo aquí. */
 var API_URL = 'https://script.google.com/macros/s/AKfycbxJx7SON8zk1Cg_Kz1qXxUC-HbdBosEfj27PFDOpbeavj2bDZT6XF52Gx-NRSSadoPF/exec';
-var VERSION = '4.82';
+var VERSION = '4.83';
 
 function llamarApi(accion, rec){
   var ctrl = ('AbortController' in window) ? new AbortController() : null;
@@ -827,6 +828,7 @@ var FX={
  menu:'<path d="M4 6l16 0"/><path d="M4 12l16 0"/><path d="M4 18l16 0"/>'
 };
 ICON.menu3='<path d="M4 7h16M4 12h16M4 17h16"/>';
+ICON.move='<path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/>';
 function fx(n,s){ s=s||40; return '<svg class="fx" aria-hidden="true" width="'+s+'" height="'+s+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+(FX[n]||'')+'</svg>'; }
 
 /* ---------- v4.76: paletas de colores. Cada quien elige la suya en "Mis colores" (se guarda en este celular, por nombre).
@@ -915,9 +917,9 @@ function inicioAccesosHtml(){
   var e=estiloInicio(); if(e==='av') return '';
   var acc=misAccesos(); if(!acc.length) return '';
   if(e==='acc'){ var tres=acc.length>4;
-    return '<div class="acc-tit">'+(S.arr?'<span>Arrastra para acomodar</span><button class="link" onclick="salirArr()">'+ic('check',20,0,3)+'Listo</button>':'<span>Lo de siempre</span><button class="link" onclick="configuracion()">'+fx('config',20)+'Cambiar</button>')+'</div>'+
+    return '<div class="acc-tit">'+(S.arr?'<span>Arrastra para acomodar</span><button class="link" onclick="salirArr()">'+ic('check',20,0,3)+'Listo</button>':'<span>Lo de siempre</span><span class="acc-bts"><button class="link" onclick="modoAcomodar()">'+ic('move',20,0,2.4)+'Acomodar</button><button class="link" onclick="configuracion()">'+fx('config',20)+'Cambiar</button></span>')+'</div>'+
       '<div class="acc-g'+(tres?' acc-g3':'')+(S.arr?' arr':'')+'" id="accG">'+acc.map(function(o){ return cuadroAcceso(o,tres?38:46); }).join('')+'</div>'+
-      (S.arr||leer('arrSabe_'+S.nombre,0)?'':'<p class="acc-ayuda">Deja presionado un cuadro para moverlo</p>'); }
+      (S.arr||leer('arrSabe_'+S.nombre,0)?'':'<p class="acc-ayuda">Deja presionado un cuadro o toca Acomodar para moverlos</p>'); }
   var h0=acc[0], resto=[];
   opcionesHoja('reg').forEach(function(g){ g.i.forEach(function(o){ if(o.ico!==h0.ico) resto.push(o); }); });
   return heroAcceso(h0)+'<div class="acc-g acc-g3">'+resto.map(function(o){ return cuadroAcceso(o,38); }).join('')+'</div>';
@@ -955,22 +957,44 @@ function soltarArrastre(){
   el.style.transition='transform .2s ease'; el.style.transform=''; setTimeout(function(){ el.style.transition=''; },230);
   accOrdenGuardar();
 }
+/* v4.83: en el celular se usa touch (más seguro que pointer para presionar largo y arrastrar); pointer solo para el mouse.
+   Respaldo: si el teléfono abre su menú de presionar largo (contextmenu), también entra a acomodar. */
+function arrTile(t){ return t && t.closest ? t.closest('#accG .acc-t') : null; }
+function arrInicio(b,x,y){
+  if(S.arr){ empezarArrastre(b,x,y); return; }
+  ARR.x0=ARR.lx=x; ARR.y0=ARR.ly=y; clearTimeout(ARR.t);
+  ARR.t=setTimeout(function(){ ARR.t=null; ARR.largo=true; entrarArr(b,ARR.lx,ARR.ly); },450);
+}
+function arrMueve(x,y){
+  if(ARR.t){ if(Math.abs(x-ARR.x0)>12 || Math.abs(y-ARR.y0)>12){ clearTimeout(ARR.t); ARR.t=null; } else { ARR.lx=x; ARR.ly=y; } return false; }
+  if(ARR.el){ moverArrastre(x,y); return true; }
+  return false;
+}
+function arrFin(){ if(ARR.t){ clearTimeout(ARR.t); ARR.t=null; } if(ARR.el) soltarArrastre(); }
+function modoAcomodar(){ var g=$('accG'); if(!g) return; S.arr=true; ARR.largo=false; menu(); }
 (function(){
-  var finArr=function(){ if(ARR.t){ clearTimeout(ARR.t); ARR.t=null; } if(ARR.el) soltarArrastre(); };
-  document.addEventListener('pointerdown',function(e){
-    var b=e.target.closest && e.target.closest('#accG .acc-t'); if(!b || (e.button && e.button!==0)) return;
-    if(S.arr){ e.preventDefault(); empezarArrastre(b,e.clientX,e.clientY); return; }
-    ARR.x0=ARR.lx=e.clientX; ARR.y0=ARR.ly=e.clientY; clearTimeout(ARR.t);
-    ARR.t=setTimeout(function(){ ARR.t=null; ARR.largo=true; entrarArr(b,ARR.lx,ARR.ly); },450);
-  });
-  document.addEventListener('pointermove',function(e){
-    if(ARR.t){ if(Math.abs(e.clientX-ARR.x0)>10 || Math.abs(e.clientY-ARR.y0)>10){ clearTimeout(ARR.t); ARR.t=null; } else { ARR.lx=e.clientX; ARR.ly=e.clientY; } return; }
-    if(ARR.el){ e.preventDefault(); moverArrastre(e.clientX,e.clientY); }
+  document.addEventListener('touchstart',function(e){
+    var b=arrTile(e.target); if(!b || e.touches.length>1) return;
+    var t=e.touches[0]; ARR.tid=t.identifier;
+    if(S.arr && e.cancelable) e.preventDefault();
+    arrInicio(b,t.clientX,t.clientY);
   },{passive:false});
-  document.addEventListener('pointerup',finArr); document.addEventListener('pointercancel',finArr);
-  document.addEventListener('touchmove',function(e){ if(ARR.el) e.preventDefault(); },{passive:false});
-  document.addEventListener('contextmenu',function(e){ if(e.target.closest && e.target.closest('#accG .acc-t')) e.preventDefault(); });
-  document.addEventListener('click',function(e){ if((S.arr || ARR.largo) && e.target.closest && e.target.closest('#accG .acc-t')){ e.preventDefault(); e.stopPropagation(); ARR.largo=false; } },true);
+  document.addEventListener('touchmove',function(e){
+    if(!ARR.t && !ARR.el) return;
+    var t=null; for(var i=0;i<e.changedTouches.length;i++) if(e.changedTouches[i].identifier===ARR.tid) t=e.changedTouches[i];
+    if(!t) return;
+    if(arrMueve(t.clientX,t.clientY) && e.cancelable) e.preventDefault();
+  },{passive:false});
+  document.addEventListener('touchend',arrFin); document.addEventListener('touchcancel',arrFin);
+  document.addEventListener('pointerdown',function(e){
+    if(e.pointerType!=='mouse' || e.button!==0) return; var b=arrTile(e.target); if(!b) return;
+    if(S.arr) e.preventDefault(); arrInicio(b,e.clientX,e.clientY);
+  });
+  document.addEventListener('pointermove',function(e){ if(e.pointerType==='mouse' && arrMueve(e.clientX,e.clientY)) e.preventDefault(); });
+  document.addEventListener('pointerup',function(e){ if(e.pointerType==='mouse') arrFin(); });
+  document.addEventListener('contextmenu',function(e){ var b=arrTile(e.target); if(!b) return; e.preventDefault();
+    if(!S.arr && !ARR.el){ if(ARR.t){ clearTimeout(ARR.t); ARR.t=null; } ARR.largo=true; entrarArr(b,ARR.lx||0,ARR.ly||0); } });
+  document.addEventListener('click',function(e){ if((S.arr || ARR.largo) && arrTile(e.target)){ e.preventDefault(); e.stopPropagation(); ARR.largo=false; } },true);
 })();
 /* ---------- v4.78: encabezado de color con 3 números, tira de la semana y "Mis lotes" (ideas de los diseños que mandó Karlo) ---------- */
 function kpisInicio(){
