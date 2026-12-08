@@ -321,8 +321,12 @@
   input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
   #tp{display:grid;grid-template-columns:1fr 1fr}
   .llegada{background:var(--narS);border:2px solid var(--nar);border-radius:14px;padding:14px 14px 8px;margin-bottom:14px}
-  .lleg-fl{margin:10px 0 4px}.lleg-fl>span{display:block;font-size:14px;font-weight:700;color:var(--mu);margin-bottom:4px}
-  .lleg-chips{display:flex;flex-wrap:wrap;gap:8px}.lleg-chips button{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 14px;border-radius:999px;border:2px solid var(--nar);background:var(--card);color:var(--tx);font-size:16px;font-weight:700}
+  .lleg-fbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 2px}
+  .lleg-fbt{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:6px 12px;border-radius:999px;border:1px solid var(--nar);background:var(--card);color:var(--narTx);font-size:15px;font-weight:700}.lleg-fbt.ab svg:last-child{transform:rotate(180deg)}
+  .lleg-fx{min-height:38px;padding:6px 12px;border-radius:999px;border:0;background:var(--nar);color:#fff;font-size:15px;font-weight:700}
+  .lleg-fpanel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px 10px;margin:6px 0}.lleg-flisto{width:100%;margin-top:10px;min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--tx);font-size:15px;font-weight:700}
+  .lleg-fl{margin:6px 0 2px}.lleg-fl>span{display:block;font-size:13px;font-weight:700;color:var(--mu);margin-bottom:4px}
+  .lleg-chips{display:flex;flex-wrap:wrap;gap:6px}.lleg-chips button{display:inline-flex;align-items:center;gap:5px;min-height:38px;padding:6px 12px;border-radius:999px;border:1px solid var(--nar);background:var(--card);color:var(--tx);font-size:15px;font-weight:700}
   .lleg-chips button small{font-weight:400;color:var(--mu)}.lleg-chips button.on{background:var(--nar);color:#fff}.lleg-chips button.on small{color:#fff}.lleg-chips .sil,.lleg-chips svg{flex:none}
   .b-emp{background:var(--narS);color:var(--tx);border:2px solid var(--nar);border-radius:14px;margin-top:12px}.b-emp>svg{color:var(--narTx)}
   .emp-av{background:var(--okbg);border:2px solid var(--ok);border-radius:14px;padding:12px 14px 6px;margin-bottom:14px}
@@ -493,7 +497,7 @@
 /* ====== Conexión con tu hoja de Google (Apps Script) ======
    Si algún día cambias el enlace de Apps Script, cámbialo solo aquí. */
 var API_URL = 'https://script.google.com/macros/s/AKfycbxJx7SON8zk1Cg_Kz1qXxUC-HbdBosEfj27PFDOpbeavj2bDZT6XF52Gx-NRSSadoPF/exec';
-var VERSION = '4.73';
+var VERSION = '4.74';
 
 function llamarApi(accion, rec){
   var ctrl = ('AbortController' in window) ? new AbortController() : null;
@@ -1136,8 +1140,15 @@ function llegadasHtml(){
     return '<div class="lleg-fl"><span>'+(tipo==='pieza'?'Pieza':'Modelo')+'</span><div class="lleg-chips"><button class="'+(F[tipo]===''?'on':'')+'" onclick="llegFiltro('+(tipo==='pieza'?0:1)+',-1)">Todas</button>'+
       ops.map(function(o,j){ var n=ls.filter(function(x){ return (tipo==='pieza'?x.pieza:x.l.modelo)===o; }).reduce(function(a,x){ return a+x.conf; },0);
         return '<button class="'+(F[tipo]===o?'on':'')+'" onclick="llegFiltro('+(tipo==='pieza'?0:1)+','+j+')">'+esc(nomFn(o))+' <small>'+n+'</small></button>'; }).join('')+'</div></div>'; };
-  h+=chipsF('pieza',opP,function(p){ return pzNom(p); })+chipsF('modelo',opM,function(m){ return m; });
   var filtrado=!!(F.pieza||F.modelo);
+  /* v4.74: plegado. Cerrado se ve un solo botón "Filtrar" y lo que está elegido (con × para quitarlo) */
+  if(opP.length>1 || opM.length>1){
+    h+='<div class="lleg-fbar"><button class="lleg-fbt'+(S.llegFAb?' ab':'')+'" aria-expanded="'+!!S.llegFAb+'" onclick="S.llegFAb=!S.llegFAb;menu()">'+ic('filtro',18)+'Filtrar'+ic('down',16,0,2.5)+'</button>'+
+       (F.pieza?'<button class="lleg-fx" onclick="llegFiltro(0,-1)" aria-label="Quitar filtro de pieza">'+esc(pzNom(F.pieza))+' ×</button>':'')+
+       (F.modelo?'<button class="lleg-fx" onclick="llegFiltro(1,-1)" aria-label="Quitar filtro de modelo">'+esc(F.modelo)+' ×</button>':'')+'</div>';
+    if(S.llegFAb) h+='<div class="lleg-fpanel">'+chipsF('pieza',opP,function(p){ return pzNom(p); })+chipsF('modelo',opM,function(m){ return m; })+
+      '<button class="lleg-flisto" onclick="S.llegFAb=false;menu()">Listo</button></div>';
+  }
   /* Agrupado por lote: una tarjeta con la silueta; al tocarla se ven las piezas y su botón Recibí */
   var orden=[], grupos={}; S.llegAbiertas=S.llegAbiertas||{};
   ls.forEach(function(x,k){ if(F.pieza && x.pieza!==F.pieza) return; if(F.modelo && x.l.modelo!==F.modelo) return;
