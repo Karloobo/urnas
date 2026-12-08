@@ -625,7 +625,7 @@
 /* ====== Conexión con tu hoja de Google (Apps Script) ======
    Si algún día cambias el enlace de Apps Script, cámbialo solo aquí. */
 var API_URL = 'https://script.google.com/macros/s/AKfycbxJx7SON8zk1Cg_Kz1qXxUC-HbdBosEfj27PFDOpbeavj2bDZT6XF52Gx-NRSSadoPF/exec';
-var VERSION = '4.83';
+var VERSION = '4.84';
 
 function llamarApi(accion, rec){
   var ctrl = ('AbortController' in window) ? new AbortController() : null;
@@ -966,7 +966,9 @@ function arrInicio(b,x,y){
   ARR.t=setTimeout(function(){ ARR.t=null; ARR.largo=true; entrarArr(b,ARR.lx,ARR.ly); },450);
 }
 function arrMueve(x,y){
-  if(ARR.t){ if(Math.abs(x-ARR.x0)>12 || Math.abs(y-ARR.y0)>12){ clearTimeout(ARR.t); ARR.t=null; } else { ARR.lx=x; ARR.ly=y; } return false; }
+  /* v4.84: en Chrome, si el primer touchmove no se cancela, los demás ya no se pueden cancelar y la pantalla se desliza.
+     Por eso, mientras espera el presionar largo, los movimientos chiquitos (temblor del dedo) se cancelan; si se mueve más, es scroll normal. */
+  if(ARR.t){ if(Math.abs(x-ARR.x0)>14 || Math.abs(y-ARR.y0)>14){ clearTimeout(ARR.t); ARR.t=null; return false; } ARR.lx=x; ARR.ly=y; return true; }
   if(ARR.el){ moverArrastre(x,y); return true; }
   return false;
 }
