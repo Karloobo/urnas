@@ -531,6 +531,49 @@
   .acc-t{min-height:118px;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:10px 6px;text-align:center;font-size:16px;line-height:1.2;background:var(--tb);color:var(--tt)}
   .acc-g3 .acc-t{min-height:0;aspect-ratio:1;font-size:14px;gap:6px}
   .acc-hero{width:100%;min-height:96px;border-radius:18px;display:flex;align-items:center;gap:16px;padding:16px 18px;color:#fff;font-size:22px;text-align:left;margin-bottom:12px}
+  /* v4.78: inicio con encabezado de color y números grandes, tira de la semana y mis lotes en tarjetas de color */
+  .hero3{background:var(--top,#15304F);color:#fff;margin:-18px -16px 16px;padding:4px 16px 20px;border-radius:0 0 30px 30px}
+  .hero3.sube{padding-bottom:50px;margin-bottom:0}
+  .hero3 .hola{margin:0 0 12px}
+  .hero3 .hola h2{color:#fff}
+  .hero3 .hola .area,.hero3 .hola button.area{color:rgba(255,255,255,.82)}
+  .hero3 .hola .area b{color:#fff}
+  .hero3 .hola button.area b svg.ic path{stroke:#fff}
+  .h3-k{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .h3-k button{background:rgba(255,255,255,.15);color:#fff;border-radius:18px;padding:10px 12px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;min-height:80px}
+  .h3-k b{font-size:30px;line-height:1.05}
+  .h3-k span{font-size:14px;line-height:1.2;opacity:.92}
+  .ini-sube{position:relative;margin:-36px 0 16px;background:var(--card);border-radius:24px;padding:8px 12px 0;box-shadow:0 6px 18px rgba(10,20,35,.10)}
+  body.oscuro .ini-sube{box-shadow:0 6px 18px rgba(0,0,0,.45);border:1px solid var(--line)}
+  .ini-sube .acc-g{margin-bottom:12px}
+  .st{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-bottom:16px}
+  .st-d{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:7px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--tx);min-height:66px;line-height:1.15}
+  .st-d span{font-size:14px;color:var(--mu)}
+  .st-d b{font-size:21px}
+  .st-d small{font-size:12px;color:var(--mu)}
+  .st-d.hoy{background:var(--y);border-color:var(--y);color:#fff}
+  .st-d.hoy span,.st-d.hoy small{color:rgba(255,255,255,.88)}
+  .st-d.no{background:transparent;border-style:dashed;color:var(--mu)}
+  .st-d.sab{border:2px dashed var(--nar)}
+  .st-d.med{border-color:var(--amar)}
+  .ini-chips{display:flex;gap:8px;margin:0 0 10px;overflow-x:auto}
+  .ini-chips button{border-radius:20px;padding:8px 14px;font-size:15px;font-weight:700;background:var(--chip);color:var(--tx);white-space:nowrap;min-height:42px}
+  .ini-chips button.on{background:var(--top,#15304F);color:#fff}
+  .ml{display:block;width:100%;text-align:left;border-radius:22px;padding:14px 16px;margin-bottom:10px;color:#fff;background:var(--y)}
+  .ml.atr{background:#B3261E}
+  .ml.adl{background:var(--nar)}
+  .ml.cand{background:#5B6878}
+  .ml-t{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+  .ml-t b{display:block;font-size:18px;line-height:1.2}
+  .ml-t span{font-size:14px;opacity:.9}
+  .ml-tag{font-style:normal;font-size:14px;font-weight:700;background:rgba(255,255,255,.2);border-radius:12px;padding:3px 10px;white-space:nowrap;display:flex;align-items:center;gap:4px}
+  .ml-n{display:flex;align-items:baseline;gap:8px;margin:8px 0}
+  .ml-n b{font-size:34px;line-height:1}
+  .ml-n span{font-size:15px;opacity:.92}
+  .ml-bar{display:block;height:10px;border-radius:6px;background:rgba(255,255,255,.28);overflow:hidden}
+  .ml-bar i{display:block;height:100%;background:#fff;border-radius:6px}
+  .ml-mas{width:100%;min-height:52px;border-radius:16px;border:2px solid var(--line);background:var(--card);color:var(--tx);font-weight:700;font-size:16px;margin-bottom:16px}
+  .barra .mas{width:60px;height:60px;border-radius:50%;margin-top:-30px;border:5px solid var(--bg);box-shadow:0 4px 12px rgba(0,0,0,.2)}
   .cf-tit{font-size:18px;margin:22px 0 10px;display:flex;flex-direction:column;gap:2px}
   .cf-tit small{font-size:14px;font-weight:400;color:var(--mu)}
   .cf-est{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
@@ -568,7 +611,7 @@
 /* ====== Conexión con tu hoja de Google (Apps Script) ======
    Si algún día cambias el enlace de Apps Script, cámbialo solo aquí. */
 var API_URL = 'https://script.google.com/macros/s/AKfycbxJx7SON8zk1Cg_Kz1qXxUC-HbdBosEfj27PFDOpbeavj2bDZT6XF52Gx-NRSSadoPF/exec';
-var VERSION = '4.77';
+var VERSION = '4.78';
 
 function llamarApi(accion, rec){
   var ctrl = ('AbortController' in window) ? new AbortController() : null;
@@ -780,7 +823,13 @@ var PALETAS=[
  {id:'mar',    n:'Mar y chile',     s:['#00916e','#feefe5','#ffcf00','#ee6123','#fa003f'], top:'#00916e', pri:'#00916e', reg:'#ee6123', hacer:'#00916e', alm:'#ffcf00', prob:'#fa003f', cons:'#e0a37a'},
  {id:'cereza', n:'Cereza y oro',    s:['#ad343e','#474747','#f2af29','#000000','#e0e0ce'], top:'#ad343e', pri:'#ad343e', reg:'#f2af29', hacer:'#474747', alm:'#f2af29', prob:'#ad343e', cons:'#b8b89a'},
  {id:'bosque', n:'Bosque y ámbar',  s:['#012622','#003b36','#ece5f0','#e98a15','#59114d'], top:'#012622', pri:'#003b36', reg:'#e98a15', hacer:'#003b36', alm:'#e98a15', prob:'#59114d', cons:'#8f7fa0'},
- {id:'noche',  n:'Noche y miel',    s:['#090446','#786f52','#feb95f','#f71735','#c2095a'], top:'#090446', pri:'#090446', reg:'#f71735', hacer:'#090446', alm:'#feb95f', prob:'#c2095a', cons:'#786f52'}
+ {id:'noche',  n:'Noche y miel',    s:['#090446','#786f52','#feb95f','#f71735','#c2095a'], top:'#090446', pri:'#090446', reg:'#f71735', hacer:'#090446', alm:'#feb95f', prob:'#c2095a', cons:'#786f52'},
+ /* v4.78: 5 paletas más que mandó Karlo */
+ {id:'tinta',  n:'Tinta y mar',       s:['#011627','#fdfffc','#2ec4b6','#e71d36','#ff9f1c'], top:'#011627', pri:'#2ec4b6', reg:'#e71d36', hacer:'#2ec4b6', alm:'#ff9f1c', prob:'#e71d36', cons:'#011627'},
+ {id:'menta',  n:'Menta y chocolate', s:['#e5f9e0','#a3f7b5','#40c9a2','#2f9c95','#664147'], top:'#2f9c95', pri:'#2f9c95', reg:'#664147', hacer:'#2f9c95', alm:'#40c9a2', prob:'#be3326', cons:'#664147'},
+ {id:'neon',   n:'Neón',              s:['#5e2bff','#c04cfd','#fc6dab','#f7f6c5','#f3fae1'], top:'#5e2bff', pri:'#5e2bff', reg:'#c04cfd', hacer:'#5e2bff', alm:'#c04cfd', prob:'#e0245e', cons:'#fc6dab'},
+ {id:'ciruela',n:'Ciruela y oro',     s:['#820263','#d90368','#eadeda','#2e294e','#ffd400'], top:'#2e294e', pri:'#820263', reg:'#d90368', hacer:'#820263', alm:'#ffd400', prob:'#d90368', cons:'#2e294e'},
+ {id:'tigre',  n:'Bosque y tigre',    s:['#034732','#008148','#c6c013','#ef8a17','#ef2917'], top:'#034732', pri:'#008148', reg:'#ef8a17', hacer:'#008148', alm:'#c6c013', prob:'#ef2917', cons:'#034732'}
 ];
 var GRIS_OTROS='#6B7785';
 function hexRgb(h){ h=String(h).replace('#',''); if(h.length===3) h=h.replace(/(.)/g,'$1$1'); return [0,2,4].map(function(i){ return parseInt(h.substr(i,2),16)||0; }); }
@@ -845,6 +894,74 @@ function inicioAccesosHtml(){
   var h0=acc[0], resto=[];
   opcionesHoja('reg').forEach(function(g){ g.i.forEach(function(o){ if(o.ico!==h0.ico) resto.push(o); }); });
   return heroAcceso(h0)+'<div class="acc-g acc-g3">'+resto.map(function(o){ return cuadroAcceso(o,38); }).join('')+'</div>';
+}
+/* ---------- v4.78: encabezado de color con 3 números, tira de la semana y "Mis lotes" (ideas de los diseños que mandó Karlo) ---------- */
+function kpisInicio(){
+  var a=miArea(), r=[];
+  try{
+    if(a==='Todas'){
+      var L=lotesInicio(), emp=0;
+      S.datos.lotes.forEach(function(l){ emp+=Math.max(0,listasEmpacar(l)||0); });
+      r.push([L.length,'lotes en curso','irTab(\'lotes\')']);
+      r.push([L.filter(function(x){ return x.atr; }).length,'atrasados','iniLotesFiltro(\'atr\')']);
+      r.push([emp,'listas para empacar','irTab(\'lotes\')']);
+    } else {
+      var tot=0, falta=0;
+      cvLotesDe(a).forEach(function(l){ cvPiezas(l,a).forEach(function(x){ tot+=x.hechas; falta+=x.falta; }); });
+      var lleg=llegadas(a).reduce(function(s,x){ return s+x.conf; },0);
+      r.push([tot,'hechas en la semana','irTab(\'comova\')']);
+      r.push([falta,'faltan','irTab(\'comova\')']);
+      r.push([lleg,'por recibir',lleg?'irRecibi()':'irTab(\'lotes\')']);
+    }
+  }catch(e){ return ''; }
+  return '<div class="h3-k">'+r.map(function(x){ return '<button onclick="'+x[2]+'"><b>'+x[0]+'</b><span>'+esc(x[1])+'</span></button>'; }).join('')+'</div>';
+}
+function semanaTira(){
+  if(!S.datos.calendario) return '';
+  var h0=hoy0(), lun=lunesDe(h0), r='';
+  for(var k=0;k<6;k++){
+    var d=new Date(lun); d.setDate(lun.getDate()+k); var f=factorDia(d), hoy=ymd(d)===ymd(h0);
+    var c='st-d'+(hoy?' hoy':'')+(f===0?' no':'')+(f===0.5?' med':'')+(k===5&&f>0?' sab':'');
+    r+='<button class="'+c+'" onclick="diaCal(\''+ymd(d)+'\')" aria-label="'+esc(cap1(fechaLarga(d)))+'"><span>'+DIAS_C[d.getDay()]+'</span><b>'+d.getDate()+'</b>'+(f===0?'<small>'+(k===5?'descanso':'no')+'</small>':f===0.5?'<small>medio</small>':(k===5?'<small>se trabaja</small>':''))+'</button>';
+  }
+  return '<div class="acc-tit"><span>Esta semana</span><button class="link" onclick="S.tab=\'\';calendario()">'+fx('cal',20)+'Calendario</button></div><div class="st">'+r+'</div>';
+}
+/* Lotes del inicio: trabajador = los de su área (semana, atrasados y adelantos); encargado = los de la semana que va y los atrasados */
+function lotesInicio(){
+  var a=miArea(), r=[];
+  if(a!=='Todas'){
+    cvLotesDe(a).forEach(function(l){ var tot=0, hec=0; cvPiezas(l,a).forEach(function(x){ hec+=x.hechas; tot+=x.hechas+x.falta; });
+      if(!tot || hec>=tot) return;
+      r.push({l:l, i:S.datos.lotes.indexOf(l), atr:Number(l.semana)<Number(l.semAct), adl:semFutura(l), n:hec, de:tot, pc:hec/tot}); });
+  } else {
+    S.datos.lotes.forEach(function(l,i){
+      if(l.adelanto || l.estado==='Terminado' || (l.empacadas||0)>=l.cantidad) return;
+      if(Number(l.semAct) && Number(l.semana)>Number(l.semAct)) return;
+      var av=avanceLote(l), p=0; AREAS.forEach(function(k){ p+=av[k]||0; }); p=AREAS.length?p/AREAS.length:0;
+      r.push({l:l, i:i, atr:l.estado==='Atrasado' || Number(l.semana)<Number(l.semAct), adl:false, pc:p, emp:Math.min(l.empacadas||0,l.cantidad)});
+    });
+  }
+  r.sort(function(x,y){ return (y.atr-x.atr) || ((Number(x.l.semana)||0)-(Number(y.l.semana)||0)) || (x.pc-y.pc); });
+  return r;
+}
+function iniLotesFiltro(k){ S.iniLF=k; menu(); }
+function misLotesHtml(){
+  var L; try{ L=lotesInicio(); }catch(e){ return ''; } if(!L.length) return '';
+  var cnt={todos:L.length, atr:L.filter(function(x){ return x.atr; }).length, adl:L.filter(function(x){ return x.adl; }).length};
+  var F=S.iniLF||'todos'; if(!cnt[F]) F='todos';
+  var V=L.filter(function(x){ return F==='todos' || (F==='atr'?x.atr:x.adl); });
+  var h='<div class="acc-tit"><span>'+(miArea()==='Todas'?'Lotes de la semana':'Mis lotes')+'</span><button class="link" onclick="irTab(\'lotes\')">'+fx('lotes',20)+'Ver todos</button></div>';
+  if(cnt.atr || cnt.adl) h+='<div class="ini-chips">'+[['todos','Todos'],['atr','Atrasados'],['adl','Adelantos']].filter(function(c){ return c[0]==='todos'||cnt[c[0]]; }).map(function(c){
+    return '<button class="'+(F===c[0]?'on':'')+'" aria-pressed="'+(F===c[0])+'" onclick="iniLotesFiltro(\''+c[0]+'\')">'+c[1]+' '+cnt[c[0]]+'</button>'; }).join('')+'</div>';
+  V.slice(0,4).forEach(function(x){
+    var l=x.l, cand=!verAvance() && bloqueado(l), cls=cand?' cand':(x.atr?' atr':(x.adl?' adl':''));
+    var tag=cand?ic('lock',16,'#fff')+'Pide permiso':x.atr?'Atrasado':x.adl?'Adelanto':(l.semana?'Semana '+esc(l.semana):'');
+    var num=miArea()==='Todas'?Math.round(x.pc*100)+'%':x.n, txt=miArea()==='Todas'?'avance · '+x.emp+' de '+l.cantidad+' empacadas':'de '+x.de+' piezas de '+esc(miArea());
+    h+='<button class="ml'+cls+'" onclick="'+(verAvance()?'verLote':(cand?'pedirAdelanto':'detalle'))+'('+x.i+')"><span class="ml-t"><span><b>'+esc(corto(l.folio))+'</b><span>'+(l.oc&&l.oc!=='ADELANTO'?'Pedido '+esc(l.oc)+' · ':'')+l.cantidad+' urnas</span></span>'+(tag?'<i class="ml-tag">'+tag+'</i>':'')+'</span>'+
+       '<span class="ml-n"><b>'+num+'</b><span>'+txt+'</span></span><span class="ml-bar"><i style="width:'+Math.round(Math.min(1,x.pc)*100)+'%"></i></span></button>';
+  });
+  if(V.length>4) h+='<button class="ml-mas" onclick="irTab(\'lotes\')">Ver los otros '+(V.length-4)+' lotes</button>';
+  return h;
 }
 function miniEstilo(id){
   var b='<i class="mn-b"></i>', s='<i class="mn-s"></i>';
@@ -1349,17 +1466,20 @@ document.addEventListener('click', function(e){ if(S.dzMovio && Date.now()-S.dzM
 function menu(){
   S.desdeEnc=false; setTimeout(mostrarImportante,300);
   var n=cola().length, ar=miArea();
-  var h;
-  if(esEncargado()) h='<div class="hola"><h2 onclick="toggleMenuArea()" style="cursor:pointer">'+esc(S.nombre)+'</h2><button class="area" aria-expanded="'+!!S.menuArea+'" onclick="toggleMenuArea()">'+(S.verComo?'Viendo como':'Área')+'<b>'+esc(S.verComo||'Encargado')+ic('down',18,0,2.5)+'</b></button></div>'+menuAreaHtml()+verComoHtml();
-  else h='<div class="hola"><h2>'+esc(S.nombre)+'</h2>'+(ar!=='Todas'?'<div class="area">Área<b>'+esc(ar)+'</b></div>':'')+'</div>';
+  var h, hola, debajo='';
+  if(esEncargado()){ hola='<div class="hola"><h2 onclick="toggleMenuArea()" style="cursor:pointer">'+esc(S.nombre)+'</h2><button class="area" aria-expanded="'+!!S.menuArea+'" onclick="toggleMenuArea()">'+(S.verComo?'Viendo como':'Área')+'<b>'+esc(S.verComo||'Encargado')+ic('down',18,0,2.5)+'</b></button></div>'; debajo=menuAreaHtml()+verComoHtml(); }
+  else hola='<div class="hola"><h2>'+esc(S.nombre)+'</h2>'+(ar!=='Todas'?'<div class="area">Área<b>'+esc(ar)+'</b></div>':'')+'</div>';
+  /* v4.78: encabezado de color con los 3 números de hoy; los accesos se montan encima (si no hay menú de área abierto) */
+  var accH=inicioAccesosHtml(), sube=!!accH && !debajo.replace(/<[^>]*>/g,'').trim();
+  h='<div class="hero3'+(sube?' sube':'')+'">'+hola+kpisInicio()+'</div>'+debajo;
+  if(accH) h+='<div class="ini-sube"'+(sube?'':' style="margin-top:0"')+'>'+accH+'</div>';
   S.dzOcultas={izq:0,der:0};
   /* v4.77: orden del inicio = 1) lo urgente (modo papel, app vieja, registros sin enviar), 2) lo esencial (accesos según
      el estilo que eligió en Configuración), 3) los avisos, 4) el avance del pedido. Todo lo demás está en Registrar y Menú. */
   if(S.papel) h+='<div class="warn"><b>Modo hoja de papel:</b> vas a poder poner la fecha y hora en que se hizo cada registro'+(esAdmin()?' y quién lo hizo':'')+'. <button class="link" onclick="S.papel=false;menu()">Salir de este modo</button></div>';
   h+=servidorViejoHtml();
   if(n) h+=pendHtml();
-  var accH=inicioAccesosHtml();
-  h+=accH;
+  h+=semanaTira();
   var av='';
   try{ av+=desliza('area',areaNuevoHtml()); }catch(e){}
   av+=desliza('sabado',preguntaSabado());
@@ -1375,6 +1495,7 @@ function menu(){
   if(av && accH) h+='<div class="acc-tit"><span>Avisos</span></div>';
   h+=av+pestanasDz();
   if(!accH && !avisosEnInicio(h)) h+='<div class="ini-vacio" style="'+tonoVars(paletaMia().hacer)+'">'+fx('avance',48)+'<b>Todo al día</b><span>Toca <b>Registrar</b> abajo para anotar lo que hiciste</span></div>';
+  h+=misLotesHtml();
   h+=barrasAvance();
   if(!esInstalada() && (promptInstalar || esIphone())) h+='<button class="big b4" onclick="instalar()">'+ic('install',28)+'<span>Instalar la app en este celular<small>Para abrirla aunque no haya internet</small></span></button>';
   h+='<div class="ver">Versión '+VERSION+(S.datos&&S.datos.actualizado?' · datos del '+new Date(S.datos.actualizado).toLocaleString('es-MX',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'')+'</div>';

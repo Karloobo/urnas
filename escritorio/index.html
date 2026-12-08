@@ -214,6 +214,35 @@
   @media (max-width:900px){ .cuerpo3{grid-template-columns:1fr} .menu3{position:static;height:auto} }
   @media print{ .menu3{display:none} .cuerpo3{grid-template-columns:1fr} }
   @media (max-width:900px){.app{grid-template-columns:1fr} nav{position:static;height:auto;flex-direction:row;flex-wrap:wrap} nav .abajo{margin:0}}
+  /* 4.0 (PWA 4.78): mismos colores que el celular (Mis colores), menú de color, tarjetas de pedido de color y la primera cifra destacada */
+  header.top{background:var(--top,#15304F)}
+  .menu3{background:var(--top,#15304F);border-right:0;color:#fff}
+  .menu3 button{color:rgba(255,255,255,.88)}
+  .m-ini.on{background:rgba(255,255,255,.18);box-shadow:inset 5px 0 0 #fff;color:#fff}
+  .m-cat:hover,.m-sub:hover,.m-ini:hover{background:rgba(255,255,255,.12)}
+  .m-cat .fl{color:rgba(255,255,255,.7)}
+  .m-grp.tiene .m-cat{color:#fff}
+  .m-cat .pt{box-shadow:0 0 0 2px rgba(255,255,255,.55)}
+  .m-sub{color:rgba(255,255,255,.75);border-left:3px solid rgba(255,255,255,.22)!important}
+  .m-sub.on{background:rgba(255,255,255,.18);color:#fff;border-left:6px solid #fff!important}
+  .m-nv{background:#fff;color:#22211f}
+  .kpi{border:1px solid var(--line);border-radius:20px;padding:14px 16px}
+  .kpi.top{background:var(--pri,#1F5FA8);border-color:var(--pri,#1F5FA8);color:#fff}
+  .kpi.top>span,.kpi.top small,.kpi.top small span{color:rgba(255,255,255,.9)!important}
+  .kbar{display:block;height:8px;border-radius:6px;background:var(--chip);overflow:hidden;margin-top:6px} .kbar i{display:block;height:100%;border-radius:6px}
+  .pcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin:6px 0 8px}
+  .pc{border:0;border-radius:22px;padding:16px 18px;color:#fff;text-align:left;display:flex;flex-direction:column;gap:6px;background:var(--pri,#1F5FA8)}
+  .pc:hover{filter:brightness(1.08)}
+  .pc.w{background:#B9520B} .pc.r{background:#B3261E} .pc.n{background:#5B6878}
+  .pc-t{display:flex;justify-content:space-between;gap:8px;align-items:flex-start} .pc-t b{font-size:19px} .pc-t i{font-style:normal;font-size:14px;font-weight:700;background:rgba(255,255,255,.2);border-radius:12px;padding:3px 10px;white-space:nowrap}
+  .pc-n{font-size:36px;font-weight:800;line-height:1}
+  .pc-b{display:block;height:10px;border-radius:6px;background:rgba(255,255,255,.28);overflow:hidden} .pc-b i{display:block;height:100%;background:#fff;border-radius:6px}
+  .pc small{font-size:14px;opacity:.92}
+  .chips button.on{background:var(--top,#15304F);border-color:var(--top,#15304F);color:#fff}
+  .palG{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+  .palB{display:flex;flex-direction:column;gap:10px;align-items:stretch;text-align:left;border:3px solid var(--line);border-radius:16px;padding:12px;font-weight:700}
+  .palB.on{border-color:var(--tx)}
+  .palS{display:flex;gap:4px} .palS span{flex:1;height:28px;border-radius:6px;border:1px solid var(--line)}
 </style>
 </head>
 <body>
@@ -222,7 +251,7 @@
 /* ====== Panel de escritorio (solo el encargado) ======
    Usa el mismo servidor de Apps Script que la app del celular. Parte 1: ver y gráficas. */
 var API_URL = 'https://script.google.com/macros/s/AKfycbxJx7SON8zk1Cg_Kz1qXxUC-HbdBosEfj27PFDOpbeavj2bDZT6XF52Gx-NRSSadoPF/exec';
-var VERSION_ESC = '3.4';
+var VERSION_ESC = '4.0';
 /* Siluetas de los modelos: build_pwa.py pega aquí las mismas funciones de la app del celular */
 var COLOR_URNA={ sin:'#CDB28A', chocolate:'#2B2522', blanco:'#F6F5F1', blanca:'#F6F5F1', rosa:'#E5679A', celeste:'#6E9FE3', vintage:'#B3AE93',
   ocre:'#C98A3C', cherry:'#6E2B2B', nogal:'#8A6440', gris:'#6F6B69', arena:'#D3C7B9' };
@@ -326,6 +355,42 @@ var ICON={
  reloj:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5h-3.5"/>'
 };
 function ic(n,s,c,w){ s=s||22; return '<svg class="ic" aria-hidden="true" width="'+s+'" height="'+s+'" viewBox="0 0 24 24" fill="none" stroke="'+(c||'currentColor')+'" stroke-width="'+(w||2)+'" stroke-linecap="round" stroke-linejoin="round">'+(ICON[n]||'')+'</svg>'; }
+/* Paletas de "Mis colores": build_pwa.py pega aquí las mismas del celular (PALETAS, mezcla, legible…) */
+var PALETAS=[
+ {id:'azul',   n:'Original (azul)', s:['#15304F','#1F5FA8','#E8892B','#B9520B','#1D7748'], top:'#15304F', pri:'#1F5FA8', reg:'#B9520B', hacer:'#1F5FA8', alm:'#E8892B', prob:'#BE3326', cons:'#1D7748'},
+ {id:'selva',  n:'Selva',           s:['#00a878','#d8f1a0','#f3c178','#fe5e41','#0b0500'], top:'#00a878', pri:'#00a878', reg:'#fe5e41', hacer:'#00a878', alm:'#f3c178', prob:'#fe5e41', cons:'#9cc94a'},
+ {id:'mar',    n:'Mar y chile',     s:['#00916e','#feefe5','#ffcf00','#ee6123','#fa003f'], top:'#00916e', pri:'#00916e', reg:'#ee6123', hacer:'#00916e', alm:'#ffcf00', prob:'#fa003f', cons:'#e0a37a'},
+ {id:'cereza', n:'Cereza y oro',    s:['#ad343e','#474747','#f2af29','#000000','#e0e0ce'], top:'#ad343e', pri:'#ad343e', reg:'#f2af29', hacer:'#474747', alm:'#f2af29', prob:'#ad343e', cons:'#b8b89a'},
+ {id:'bosque', n:'Bosque y ámbar',  s:['#012622','#003b36','#ece5f0','#e98a15','#59114d'], top:'#012622', pri:'#003b36', reg:'#e98a15', hacer:'#003b36', alm:'#e98a15', prob:'#59114d', cons:'#8f7fa0'},
+ {id:'noche',  n:'Noche y miel',    s:['#090446','#786f52','#feb95f','#f71735','#c2095a'], top:'#090446', pri:'#090446', reg:'#f71735', hacer:'#090446', alm:'#feb95f', prob:'#c2095a', cons:'#786f52'},
+ /* v4.78: 5 paletas más que mandó Karlo */
+ {id:'tinta',  n:'Tinta y mar',       s:['#011627','#fdfffc','#2ec4b6','#e71d36','#ff9f1c'], top:'#011627', pri:'#2ec4b6', reg:'#e71d36', hacer:'#2ec4b6', alm:'#ff9f1c', prob:'#e71d36', cons:'#011627'},
+ {id:'menta',  n:'Menta y chocolate', s:['#e5f9e0','#a3f7b5','#40c9a2','#2f9c95','#664147'], top:'#2f9c95', pri:'#2f9c95', reg:'#664147', hacer:'#2f9c95', alm:'#40c9a2', prob:'#be3326', cons:'#664147'},
+ {id:'neon',   n:'Neón',              s:['#5e2bff','#c04cfd','#fc6dab','#f7f6c5','#f3fae1'], top:'#5e2bff', pri:'#5e2bff', reg:'#c04cfd', hacer:'#5e2bff', alm:'#c04cfd', prob:'#e0245e', cons:'#fc6dab'},
+ {id:'ciruela',n:'Ciruela y oro',     s:['#820263','#d90368','#eadeda','#2e294e','#ffd400'], top:'#2e294e', pri:'#820263', reg:'#d90368', hacer:'#820263', alm:'#ffd400', prob:'#d90368', cons:'#2e294e'},
+ {id:'tigre',  n:'Bosque y tigre',    s:['#034732','#008148','#c6c013','#ef8a17','#ef2917'], top:'#034732', pri:'#008148', reg:'#ef8a17', hacer:'#008148', alm:'#c6c013', prob:'#ef2917', cons:'#034732'}
+];
+var GRIS_OTROS='#6B7785';
+function hexRgb(h){ h=String(h).replace('#',''); if(h.length===3) h=h.replace(/(.)/g,'$1$1'); return [0,2,4].map(function(i){ return parseInt(h.substr(i,2),16)||0; }); }
+function mezcla(a,b,p){ var A=hexRgb(a),B=hexRgb(b); return '#'+A.map(function(v,i){ return ('0'+Math.round(v*p+B[i]*(1-p)).toString(16)).slice(-2); }).join(''); }
+function luz(c){ return hexRgb(c).map(function(v){ v/=255; return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4); }).reduce(function(a,v,i){ return a+v*[0.2126,0.7152,0.0722][i]; },0); }
+function contraste(a,b){ var x=luz(a),y=luz(b); return (Math.max(x,y)+0.05)/(Math.min(x,y)+0.05); }
+/* acerca el color a "hacia" (negro o blanco) hasta que se lea bien sobre "fondo" */
+function legible(c,fondo,hacia,min){ var p=1, r=c; while(p>0 && contraste(r,fondo)<(min||4.5)){ p-=0.05; r=mezcla(c,hacia,p); } return r; }
+
+if(typeof PALETAS==='undefined'){ window.PALETAS=[{id:'azul',n:'Original (azul)',s:['#15304F','#1F5FA8','#E8892B','#B9520B','#1D7748'],top:'#15304F',pri:'#1F5FA8'}]; window.legible=function(c){ return c; }; }
+/* Se guarda con el mismo nombre que en el celular (urnas_paleta_<nombre>), así en esta computadora se ve igual */
+function paletaEsc(){ var id='azul'; try{ var v=localStorage.getItem('urnas_paleta_'+E.nombre); if(v) id=JSON.parse(v); }catch(e){}
+  for(var i=0;i<PALETAS.length;i++) if(PALETAS[i].id===id) return PALETAS[i]; return PALETAS[0]; }
+function aplicarPaletaEsc(){ var p=paletaEsc(), st=document.body.style;
+  st.setProperty('--top', legible(p.top,'#FFFFFF','#000000')); st.setProperty('--pri', legible(p.pri,'#FFFFFF','#000000')); }
+function colorPri(){ return getComputedStyle(document.body).getPropertyValue('--pri').trim()||'#1F5FA8'; }
+function verColores(){
+  var mia=paletaEsc().id;
+  modal('<div class="cab"><h3 style="font-size:22px">Mis colores</h3><button onclick="cerrar()">Cerrar</button></div><p class="sub">Los mismos del celular. Se guardan en esta computadora.</p><div class="palG">'+
+    PALETAS.map(function(p,i){ return '<button class="palB'+(p.id===mia?' on':'')+'" aria-pressed="'+(p.id===mia)+'" onclick="elegirColores('+i+')"><span class="palS">'+p.s.map(function(c){ return '<span style="background:'+c+'"></span>'; }).join('')+'</span>'+(p.id===mia?'✓ ':'')+esc(p.n)+'</button>'; }).join('')+'</div>', 760);
+}
+function elegirColores(i){ try{ localStorage.setItem('urnas_paleta_'+E.nombre, JSON.stringify(PALETAS[i].id)); }catch(e){} aplicarPaletaEsc(); cerrar(); ir(E.sec); aviso('Listo: '+PALETAS[i].n); }
 if(typeof silTile!=='function'){ window.silTile=function(){ return ''; }; }
 var COLORES = ['#378ADD','#1D9E75','#BA7517','#D4537E','#7F77DD','#D85A30','#639922','#888780','#E24B4A','#5DCAA5'];
 var SECCIONES = [['inicio','Inicio','#1D9E75'],['pedidos','Pedidos','#378ADD'],['lotes','Lotes','#185FA5'],['produccion','Producción','#7F77DD'],['piezas','Piezas y corte','#BA7517'],['almacen','Almacén','#854F0B'],['personal','Personal','#534AB7'],['catalogos','Catálogos','#5F5E5A'],['mermas','Mermas · scrap','#E24B4A'],['registros','Registros','#D4537E']];
@@ -425,7 +490,8 @@ function dibujar(id, cfg){
       options:{maintainAspectRatio:false, plugins:{legend:{display:cfg.series.length>1, labels:{color:tx, font:{size:15}}}},
         scales:{x:{ticks:{color:tx, font:{size:14}}, grid:{color:ln}}, y:{beginAtZero:true, ticks:{color:tx, font:{size:14}}, grid:{color:ln}}}}};
   } else {
-    conf={type:'bar', data:{labels:cfg.etiquetas, datasets:cfg.series.map(function(s,i){ return {label:s.nombre, data:s.datos, backgroundColor:s.colores||s.color||COLORES[i%COLORES.length], borderRadius:6}; })},
+    conf={type:'bar', data:{labels:cfg.etiquetas, datasets:cfg.series.map(function(s,i){ if(s.punteada) return {type:'line', label:s.nombre, data:s.datos, borderColor:s.color||'#888780', backgroundColor:s.color||'#888780', borderWidth:2, borderDash:[6,5], pointRadius:0, fill:false};
+      return {label:s.nombre, data:s.datos, backgroundColor:s.colores||s.color||COLORES[i%COLORES.length], borderRadius:8}; })},
       options:{maintainAspectRatio:false, indexAxis:cfg.horizontal?'y':'x', plugins:{legend:{display:cfg.series.length>1, labels:{color:tx, font:{size:15}}}},
         scales:{x:{stacked:!!cfg.apilada, beginAtZero:true, max:cfg.max, ticks:{color:tx, font:{size:14}}, grid:{color:ln}}, y:{stacked:!!cfg.apilada, beginAtZero:true, ticks:{color:tx, font:{size:14}}, grid:{color:ln}}}}};
   }
@@ -1141,9 +1207,9 @@ function alertas(){
 function marco(){
   $('raiz').innerHTML='<div class="app3"><header class="top"><button class="logo" onclick="ir(\'inicio\')" aria-label="Inicio">URNAS</button><span class="tpill">Escritorio · '+esc(E.nombre)+'</span><span style="flex:1"></span>'+
     '<span class="tpill" id="estado">En línea</span><button class="tbtn" id="campana" onclick="verAvisos()" aria-label="Avisos">'+ic('campana',22)+'<i id="campN"></i></button>'+
-    '<button class="tbtn" onclick="ir(\'sheets\')" aria-label="Google Sheets" title="Google Sheets">'+ic('hojaG',22)+'</button><button class="tbtn" onclick="actualizarEsc()" aria-label="Actualizar">'+ic('refresh',22)+'</button><button class="tbtn" onclick="salir()" aria-label="Salir">'+ic('logout',22)+'</button></header>'+
+    '<button class="tbtn" onclick="verColores()" aria-label="Mis colores" title="Mis colores">'+ic('brocha',22)+'</button><button class="tbtn" onclick="ir(\'sheets\')" aria-label="Google Sheets" title="Google Sheets">'+ic('hojaG',22)+'</button><button class="tbtn" onclick="actualizarEsc()" aria-label="Actualizar">'+ic('refresh',22)+'</button><button class="tbtn" onclick="salir()" aria-label="Salir">'+ic('logout',22)+'</button></header>'+
     '<div class="cuerpo3"><nav class="menu3" id="menu3" aria-label="Menú"></nav><div class="der3"><div id="barraSec"></div><main id="main"></main><div class="pie">Versión '+VERSION_ESC+' · servidor '+esc(E.datos.version||'')+' · <span id="horaDatos"></span></div></div></div></div>';
-  pintarEstadoEsc();
+  aplicarPaletaEsc(); pintarEstadoEsc();
 }
 function pintarEstadoEsc(){
   var h=$('horaDatos'); if(h) h.textContent='datos de las '+(E.cargado||new Date()).toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
@@ -1228,10 +1294,10 @@ function verInicio(){
   var cuentas={reparar:(E.datos.reparaciones||[]).reduce(function(a,x){ return a+x.cant; },0), comprar:almacenTodo().filter(function(x){ return x.estado==='CRÍTICO'; }).length,
     semaforo:S.filter(function(x){ return x.c==='r'; }).length, mensajes:0};
   var h='<div class="ini"><div><div class="kpis">'+
-    kpi('urnasSem','Urnas empacadas esta semana','…','','produccion')+
+    kpi('urnasSem','Urnas empacadas esta semana','…','','produccion','top')+
     kpi('','Pedidos a tiempo',conFalta?aTiempo+' de '+conFalta:'—',S.filter(function(x){ return x.c==='r'; }).length?'<span class="r">'+S.filter(function(x){ return x.c==='r'; }).length+' no llega</span>':'todos bien','semaforo')+
     kpi('','Mermas este mes',String(mm),mp||mm?(mm<=mp?'<span class="g">mes pasado '+mp+'</span>':'<span class="r">mes pasado '+mp+'</span>'):'sin mermas','perdidas')+
-    kpi('','Carga del taller',carga+'%',carga>100?'<span class="r">no alcanza</span>':(carga>85?'<span class="w">apretado</span>':'<span class="g">sin saturar</span>'),'plan')+'</div>';
+    kpi('','Carga del taller',carga+'%',carga>100?'<span class="r">no alcanza</span>':(carga>85?'<span class="w">apretado</span>':'<span class="g">sin saturar</span>'),'plan','','<span class="kbar"><i style="width:'+Math.min(100,carga)+'%;background:'+(carga>100?'#E24B4A':carga>85?'#EF9F27':'#1D9E75')+'"></i></span>')+'</div>'+pedidosCards();
   GRUPOS.forEach(function(g){
     h+='<div class="grp"><span class="pt '+g[1]+'"></span>'+esc(g[0])+'</div><div class="cuadros">'+g[2].map(function(t){
       var n=cuentas[t[0]];
@@ -1241,7 +1307,7 @@ function verInicio(){
   h+='</div><aside class="lado">'+ladoHtml()+'</aside></div>';
   var per=E.fPer||8;
   h+='<div class="grp"><span class="pt g-gr" style="background:#534AB7"></span>Cómo va el negocio<span class="filtros chips" style="margin:0 0 0 auto">'+[[8,'2 meses'],[13,'3 meses'],[26,'6 meses']].map(function(x){ return '<button class="'+(per===x[0]?'on':'')+'" onclick="E.fPer='+x[0]+';ir(\'inicio\')">'+x[1]+'</button>'; }).join('')+'</span></div>'+
-    '<div class="grid2">'+graficaHtml('iEntregas','¿Llegamos a la fecha de cada pedido?')+graficaHtml('iRitmo','¿Vamos más rápido o más lento que antes?')+graficaHtml('iMermas','¿Por qué se pierden urnas?')+graficaHtml('iAtoro','¿Qué área está frenando el trabajo?')+'</div>';
+    '<div class="grid2">'+graficaHtml('iEntregas','¿Llegamos a la fecha de cada pedido?')+graficaHtml('iRitmo','¿Cuántas urnas empacamos cada semana?')+graficaHtml('iMermas','¿Por qué se pierden urnas?')+graficaHtml('iAtoro','¿Qué área está frenando el trabajo?')+'</div>';
   $('main').innerHTML=h;
   graficasInicio(per);
   var lun=lunes(new Date()), ant=new Date(lun); ant.setDate(ant.getDate()-7);
@@ -1265,11 +1331,19 @@ function graficasInicio(per){
   dibujar('iRitmo',{etiquetas:[],series:[]}); $('gv_iRitmo').textContent='Leyendo la producción…';
   Promise.all(sem.map(function(d){ return traerProduccion(d).catch(function(){ return {modelos:[]}; }); })).then(function(R){ if(E.sec!=='inicio' || !$('g_iRitmo')) return;
     $('gv_iRitmo').textContent='Sin producción en este periodo.';
-    dibujar('iRitmo',{tipo:'line', fijo:true, etiquetas:sem.map(function(d){ return d.getDate()+' '+MESES_C[d.getMonth()]; }),
-      series:[{nombre:'Urnas empacadas', datos:R.map(function(p){ return (p.modelos||[]).reduce(function(a,m){ return a+(m.emp||0); },0); }), color:'#1D9E75'},{nombre:'Meta (capacidad)', datos:sem.map(function(){ return capSemana(); }), color:'#888780', punteada:true}]});
+    /* 4.0: barras, la semana que va resaltada con el color de tu paleta y la meta punteada */
+    dibujar('iRitmo',{tipo:'bar', fijo:true, etiquetas:sem.map(function(d,k){ return k===sem.length-1?'Esta semana':d.getDate()+' '+MESES_C[d.getMonth()]; }),
+      series:[{nombre:'Urnas empacadas', datos:R.map(function(p){ return (p.modelos||[]).reduce(function(a,m){ return a+(m.emp||0); },0); }), colores:sem.map(function(_,k){ return k===sem.length-1?colorPri():'#B4B2A9'; })},{nombre:'Meta (capacidad)', datos:sem.map(function(){ return capSemana(); }), color:'#888780', punteada:true}]});
   });
 }
-function kpi(id, t, n, s, sec){ return '<button class="kpi" onclick="ir(\''+sec+'\')"><span>'+esc(t)+'</span><div'+(id?' id="k_'+id+'"':'')+'><b>'+n+'</b><small>'+s+'</small></div></button>'; }
+function kpi(id, t, n, s, sec, cls, extra){ return '<button class="kpi'+(cls?' '+cls:'')+'" onclick="ir(\''+sec+'\')"><span>'+esc(t)+'</span><div'+(id?' id="k_'+id+'"':'')+'><b>'+n+'</b><small>'+s+'</small></div>'+(extra||'')+'</button>'; }
+/* 4.0: un pedido = una tarjeta de color (azul de tu paleta = a tiempo, naranja = justo, rojo = no llega) */
+function pedidosCards(){
+  var L=semaforo().filter(function(x){ return x.falta; }); if(!L.length) return '';
+  return '<div class="grp"><span class="pt" style="background:var(--pri,#1F5FA8)"></span>Pedidos en curso</div><div class="pcs">'+L.slice(0,8).map(function(x){
+    return '<button class="pc '+(x.c==='ok'?'':x.c)+'" onclick="ir(\'semaforo\')"><span class="pc-t"><b>'+esc(x.oc)+'</b><i>'+esc(x.txt)+'</i></span><span class="pc-n">'+x.a.pct+'%</span>'+
+      '<span class="pc-b"><i style="width:'+x.a.pct+'%"></i></span><small>'+x.a.empacadas+' de '+x.a.aProducir+' empacadas · entrega '+fechaD(x.ent)+'</small></button>'; }).join('')+'</div>';
+}
 function ladoHtml(){
   var A=alertas(), at=esperando(), pa={}; at.forEach(function(x){ if(x.area!=='Corte' && x.area!=='Sin área' && !x.primera) pa[x.area]=(pa[x.area]||0)+x.cant; });
   var ka=Object.keys(pa).sort(function(a,b){ return pa[b]-pa[a]; }), gpa=gentePorArea();
