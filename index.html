@@ -741,7 +741,7 @@
 /* ====== Conexión con tu hoja de Google (Apps Script) ======
    Si algún día cambias el enlace de Apps Script, cámbialo solo aquí. */
 var API_URL = 'https://script.google.com/macros/s/AKfycbxJx7SON8zk1Cg_Kz1qXxUC-HbdBosEfj27PFDOpbeavj2bDZT6XF52Gx-NRSSadoPF/exec';
-var VERSION = '4.98';
+var VERSION = '4.99';
 
 function llamarApi(accion, rec){
   var ctrl = ('AbortController' in window) ? new AbortController() : null;
@@ -1508,7 +1508,7 @@ function cargarDatos(cb, ligero){
       cargandoDesde=0; enLinea=true; ultimaCarga=Date.now();
       if(d && d.sinCambios){
         /* nada nuevo: no se vuelve a dibujar la pantalla… salvo que el servidor ya tenga otra versión (recién actualizado) */
-        if(S.datos && d.version && d.version!==S.datos.version){ S.datos.version=d.version; guardar('datos',S.datos); cb&&cb(); }
+        if(S.datos && d.version && d.version!==S.datos.version){ S.datos.version=d.version; guardar('datos',S.datos); ultimaCompleta=0; guardar('ultCompleta',0); cb&&cb(); }
         pintarEstado(); return; }
       if(d && d.publico){
         /* sin sesión válida el servidor solo manda los nombres: se conservan los lotes que ya había en el celular */
@@ -3652,7 +3652,8 @@ function lineaInicioHtml(){
 function modoCfgHtml(){
   if(!esEncargado()) return '';
   var h=cfGrupoIni('modo','Modo de trabajo','Por lotes o línea de producción · cambia para todos','users');
-  if(!S.datos || S.datos.modoTrabajo==null) return h+'<div class="warn">Para usar esto, primero pega el Code.gs nuevo en Google.</div></div></details>';
+  /* si Google ya tiene 4.52 pero los datos guardados son de antes (no traen modoTrabajo), se toma "Por lotes" */
+  if(!S.datos || (S.datos.modoTrabajo==null && versionMenor(S.datos.version,'4.52'))) return h+'<div class="warn">Para usar esto, primero pega el Code.gs nuevo en Google.</div></div></details>';
   var m=S.datos.modoTrabajo==='linea'?'linea':'lotes';
   var op=function(id,n,d,ico){ var on=m===id; return '<button class="'+(on?'on':'')+'" aria-pressed="'+on+'" onclick="ponerModo(\''+id+'\')">'+fx(ico,40)+'<b>'+(on?ic('check',18,0,3):'')+n+'</b><span>'+d+'</span></button>'; };
   return h+'<p class="sub">Esto sí cambia para todos los celulares. Lo ya registrado no se borra.</p><div class="cf-modo">'+
