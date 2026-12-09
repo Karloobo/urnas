@@ -245,6 +245,8 @@
   .cd-lote{border-left:6px solid var(--red)} .cd-cab{display:flex;align-items:center;gap:12px;margin-bottom:6px} .cd-cab b{display:block;font-size:18px} .cd-cab small{color:var(--mu);font-size:16px}
   .cd-fila{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)} .cd-fila div{flex:1} .cd-fila b{display:block;font-size:16px} .cd-fila small{color:var(--mu);font-size:16px}
   .cd-sob{font-size:22px;font-weight:800;color:var(--red);white-space:nowrap}
+  .cd-f0{border-top:0;padding-top:0} .cd-reg{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)} .cd-reg div{flex:1;min-width:0} .cd-reg b{display:block;font-size:16px} .cd-reg small{display:block;color:var(--mu);font-size:16px}
+  .cd-num{font-size:22px;font-weight:800;white-space:nowrap} .cd-reg .bR{min-height:44px}
   .cd-bts{display:flex;gap:8px;margin-top:8px} .cd-bts button{flex:1;min-height:48px;display:flex;align-items:center;justify-content:center;gap:6px} .cd-bts .b2{flex:.6}
   .cd-tit{margin:22px 0 8px;font-size:18px}
   .rech{border:2px solid var(--red)} .rech>b{display:flex;align-items:center;gap:8px;color:var(--red)} .rech-it{padding:8px 0;border-top:1px solid var(--line);font-size:16px} .rech-it small{display:block;color:var(--mu);font-size:16px}
@@ -741,7 +743,7 @@
 /* ====== Conexión con tu hoja de Google (Apps Script) ======
    Si algún día cambias el enlace de Apps Script, cámbialo solo aquí. */
 var API_URL = 'https://script.google.com/macros/s/AKfycbxJx7SON8zk1Cg_Kz1qXxUC-HbdBosEfj27PFDOpbeavj2bDZT6XF52Gx-NRSSadoPF/exec';
-var VERSION = '4.99';
+var VERSION = '5.00';
 
 function llamarApi(accion, rec){
   var ctrl = ('AbortController' in window) ? new AbortController() : null;
@@ -1794,7 +1796,7 @@ function quienHtml(){
 
 /* Versión MÍNIMA de Code.gs con la que esta app funciona completa. Si el servidor es más viejo, se le avisa al encargado.
    (Solo se sube cuando la app de verdad necesita algo nuevo del servidor.) */
-var SERVIDOR_ESPERADO = '4.52';
+var SERVIDOR_ESPERADO = '4.53';
 function versionMenor(a,b){ a=String(a||'0').split('.'); b=String(b).split('.'); for(var i=0;i<Math.max(a.length,b.length);i++){ var x=Number(a[i]||0), y=Number(b[i]||0); if(x!==y) return x<y; } return false; }
 function servidorViejoHtml(){
   if(!esAdmin() || !S.datos || !versionMenor(S.datos.version, SERVIDOR_ESPERADO)) return '';
@@ -4963,11 +4965,57 @@ function revisarCuadre(){
       x.items.map(function(t){ return '<div class="cd-fila"><div><b>'+esc(nomPieza(t.pieza))+' · '+esc(nomFase(t.fase))+'</b><small>'+t.h+' registradas · el lote es de '+t.n+'</small></div><span class="cd-sob">+'+t.sobran+'</span></div>'; }).join('')+
       '<div class="cd-bts"><button class="b1" onclick="cuadreVer('+x.i+')">'+ic('registros',22)+'Ver sus registros</button><button class="b2" onclick="historiaLote('+x.i+')">Historia</button></div></div>';
   });
-  if(d.length) h+='<p class="sub">Para arreglarlo: en sus registros busca el repetido o el número mal puesto y toca <b>Anular</b> o <b>Corregir</b>. Este número se actualiza solo. Registros muestra los últimos 7 días; lo más viejo está en Historia.</p>';
+  if(d.length) h+='<p class="sub">Para arreglarlo: en sus registros busca el repetido o el número mal puesto y toca <b>Anular</b> o <b>Corregir</b>. Este número se actualiza solo. En "Ver sus registros" salen todos los de esa fase, aunque sean viejos.</p>';
   if(rech.length) h+='<h3 class="cd-tit">No se guardaron en este celular</h3>'+rech.map(function(x){ return '<div class="card rech-it"><b>'+esc(x.resumen)+'</b>'+(x.motivo?'<small>'+esc(x.motivo)+'</small>':'')+'</div>'; }).join('');
   pantalla(h);
 }
-function cuadreVer(i){ var l=S.datos.lotes[i]; if(!l) return; S.fTexto=corto(l.folio); misRegistros(); }
+/* PWA 5.00 / servidor 4.53: los registros de las fases que no cuadran, de cualquier fecha, con Anular y una nota que queda en la hoja */
+var MOTIVO_CUADRE='Los números no cuadraban';
+function cuadreVer(i){
+  var l=S.datos.lotes[i]; if(!l) return;
+  if(versionMenor(S.datos.version,'4.53')){ S.fTexto=corto(l.folio); misRegistros(); return; } /* Google todavía sin el Code.gs nuevo */
+  var f=l.folio; S.cdFolio=f; S.cdRegs=null;
+  pantalla('<button class="back" onclick="revisarCuadre()">'+ic('back',18,0,3)+'Revisar cuadre</button><h2>'+esc(corto(f))+'</h2><p class="sub">Lote de '+l.cantidad+' urnas</p><div id="cdRegs">'+cargandoHtml('Cargando registros del lote…')+'</div>');
+  google.script.run
+    .withSuccessHandler(function(r){ if(S.cdFolio!==f) return; S.cdRegs=(r&&r.porLote)?(r.registros||[]):null; S.regs=S.cdRegs||[]; pintarCdRegs(); })
+    .withFailureHandler(function(e){ var el=$('cdRegs'); if(el) el.innerHTML='<div class="card err">No pude leer los registros: '+esc(String(e&&e.message||e).replace(/^SIN_RED:.*/,'no hay internet'))+'</div>'; })
+    .registros({ nombre:S.nombre, firma:S.firma, folio:f });
+}
+function cdItems(){ var x=descuadres().filter(function(d){ return d.l.folio===S.cdFolio; })[0]; return x?x.items:[]; }
+function cdCant(r,t){ var c=0; (r.pf||[]).forEach(function(p){ if(p[0]===t.pieza && p[1]===t.fase) c+=Number(p[2])||0; }); return c; }
+function pintarCdRegs(){
+  var el=$('cdRegs'); if(!el) return;
+  if(!S.cdRegs){ el.innerHTML='<div class="warn">Falta pegar el Code.gs nuevo en Google para ver los registros viejos.</div>'; return; }
+  var its=cdItems(), h='';
+  if(!its.length) h+='<div class="card cd-ok">'+ic('check',30,0,3)+'<div><b>Este lote ya cuadra</b><small>Ninguna fase tiene más urnas que el lote.</small></div></div>';
+  its.forEach(function(t,k){
+    var rs=S.cdRegs.filter(function(r){ return cdCant(r,t)>0; });
+    h+='<div class="card cd-lote"><div class="cd-fila cd-f0"><div><b>'+esc(nomPieza(t.pieza))+' · '+esc(nomFase(t.fase))+'</b><small>'+t.h+' registradas · el lote es de '+t.n+'</small></div><span class="cd-sob">+'+t.sobran+'</span></div>'+
+      '<p class="sub">Anula el repetido o el que se pasó, hasta que sumen '+t.n+' o menos.</p>';
+    rs.forEach(function(r){
+      h+='<div class="cd-reg"><div><b>'+esc(r.cuando)+' · '+esc(r.nombre)+'</b><small>'+esc(r.texto)+'</small></div><span class="cd-num">'+cdCant(r,t)+'</span>'+
+        '<button class="bR chico" onclick="cdAnular(\''+esc(r.id)+'\','+k+')">Anular</button></div>';
+    });
+    var suma=rs.reduce(function(a,r){ return a+cdCant(r,t); },0);
+    if(suma<t.h) h+='<div class="warn">'+(t.h-suma)+' de estas no se registraron con la app (están en la hoja, pestaña de respuestas).</div>';
+    h+='</div>';
+  });
+  h+='<p class="sub">Al anular queda la nota <b>"'+MOTIVO_CUADRE+'"</b> en Registro app y en el Libro de producción (se ve en Historia).</p>';
+  el.innerHTML=h;
+}
+function cdAnular(id,k){
+  var t=cdItems()[k], r=(S.cdRegs||[]).filter(function(x){ return x.id===id; })[0]; if(!t || !r) return;
+  var motivo=MOTIVO_CUADRE+': '+nomPieza(t.pieza)+' · '+nomFase(t.fase)+' tenía '+t.h+' de '+t.n+' (Revisar cuadre)';
+  preguntar([['Registro', r.cuando+' · '+r.nombre+' · '+r.texto], ['Nota que queda', motivo]], ['Se quita de la hoja. En el Libro de producción queda en negativo con esta nota.'], function(){
+    if(!enLinea && !navigator.onLine){ alert('Necesitas internet para anular.'); return; }
+    pantalla(cargandoHtml('Anulando…',true));
+    var volver=function(){ var j=S.datos.lotes.map(function(l){ return l.folio; }).indexOf(S.cdFolio); if(j>=0) cuadreVer(j); else revisarCuadre(); };
+    google.script.run
+      .withSuccessHandler(function(){ histMarcar(id,'anulado'); cargarDatos(volver); })
+      .withFailureHandler(function(e){ alert('No se pudo anular: '+String(e&&e.message||e).replace(/^SIN_RED:.*/,'no hay internet')); volver(); })
+      .anular({ id:id, nombre:S.nombre, firma:S.firma, motivo:motivo });
+  }, { titulo:'¿Anular este registro?', sub:'Revisa que sea el repetido', si:'Sí, anular', no:'Cancelar', peligro:true });
+}
 /* Registros que el servidor no aceptó (se quitan de la cola para no trabarla): que no se pierdan en silencio */
 function rechazados(todos){
   if(!S.nombre) return []; var vis=leer('rechVisto_'+S.nombre,[]);
