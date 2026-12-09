@@ -697,6 +697,36 @@
   .cf-tema button.on{border-color:var(--yx);background:var(--azS)}
   .hide{display:none}
   .ver{font-size:12px;color:var(--mu);text-align:center;margin-top:14px}
+  /* v4.98: modo línea */
+  .ln-est{display:flex;align-items:center;gap:12px;width:100%;border:0;border-radius:16px;padding:12px 14px;margin:0;color:#fff;text-align:left;cursor:pointer;font:inherit}
+  .ln-est .n{font-size:36px;font-weight:800;line-height:1;min-width:66px;text-align:center}
+  .ln-est .n small{display:block;font-size:14px;font-weight:700;margin-top:2px}
+  .ln-est .x{flex:1;min-width:0} .ln-est .x b{display:block;font-size:18px} .ln-est .x span{font-size:16px}
+  .ln-est .x .ln-at{display:inline-block;margin-top:4px;background:#FFD43B;color:#1A1A1A;border-radius:999px;padding:2px 10px;font-size:14px;font-weight:700}
+  .ln-est.cero,.ln-t.cero{opacity:.6}
+  .ln-est.atora{box-shadow:inset 0 0 0 4px #FFD43B}
+  .ln-est+.ln-est{margin-top:10px}
+  .ln-fl{text-align:center;color:var(--mu);font-size:22px;line-height:1;margin:3px 0;font-weight:700}
+  .ln-g{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:8px}
+  .ln-t{border:0;border-radius:18px;padding:14px 12px;color:#fff;min-height:124px;display:flex;flex-direction:column;justify-content:space-between;text-align:left;cursor:pointer;font:inherit}
+  .ln-t b{font-size:18px;line-height:1.2} .ln-t .n{font-size:36px;font-weight:800;line-height:1} .ln-t .n small{display:block;font-size:14px;font-weight:700}
+  .ln-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .ln-chip{border-radius:999px;padding:3px 12px;color:#fff;font-size:14px;font-weight:700}
+  .ln-lr .fila{align-items:center} .ln-esp{margin-left:auto;font-size:28px;font-weight:800;color:var(--narTx);text-align:center;line-height:1}
+  .ln-esp small{display:block;font-size:14px;color:var(--mu);font-weight:700}
+  .ln-pz{background:var(--card);border-radius:16px;padding:12px 14px;margin:10px 0}
+  .ln-pz .top{display:flex;justify-content:space-between;align-items:center;font-size:18px;font-weight:700}
+  .ln-pz .row{display:flex;gap:10px;margin-top:10px;align-items:stretch}
+  .ln-pz input{flex:1;min-width:0;font-size:30px;font-weight:800;text-align:center;border:2px solid var(--line);border-radius:12px;padding:6px;background:var(--card);color:var(--tx);margin:0}
+  .ln-todas{width:104px;border:0;border-radius:12px;background:var(--narS);color:var(--narTx);font-weight:700;font-size:16px;line-height:1.2;cursor:pointer}
+  .ln-ini{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .ln-ini button{border:0;border-radius:14px;color:#fff;padding:10px 4px;text-align:center;cursor:pointer;font:inherit}
+  .ln-ini button.atora{box-shadow:inset 0 0 0 3px #FFD43B}
+  .ln-ini b{display:block;font-size:24px;font-weight:800;line-height:1.1} .ln-ini span{display:block;font-size:14px;font-weight:700;line-height:1.15;margin-top:2px}
+  .cf-modo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .cf-modo button{display:flex;flex-direction:column;gap:6px;align-items:flex-start;text-align:left;border:3px solid var(--line);border-radius:16px;padding:14px 12px;background:var(--card);color:var(--tx);cursor:pointer;font:inherit}
+  .cf-modo button b{font-size:18px;display:flex;align-items:center;gap:4px} .cf-modo button span{font-size:14px;color:var(--mu)}
+  .cf-modo button.on{border-color:var(--ok);background:var(--okbg)}
 </style>
 </head>
 <body>
@@ -711,7 +741,7 @@
 /* ====== Conexión con tu hoja de Google (Apps Script) ======
    Si algún día cambias el enlace de Apps Script, cámbialo solo aquí. */
 var API_URL = 'https://script.google.com/macros/s/AKfycbxJx7SON8zk1Cg_Kz1qXxUC-HbdBosEfj27PFDOpbeavj2bDZT6XF52Gx-NRSSadoPF/exec';
-var VERSION = '4.97';
+var VERSION = '4.98';
 
 function llamarApi(accion, rec){
   var ctrl = ('AbortController' in window) ? new AbortController() : null;
@@ -913,7 +943,8 @@ var FX={
  tema:'<path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454l0 .008"/>',
  campana:'<path d="M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3h-16a4 4 0 0 0 2 -3v-3a7 7 0 0 1 4 -6"/><path d="M9 17v1a3 3 0 0 0 6 0v-1"/>',
  area:'<path d="M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/><path d="M21 21v-2a4 4 0 0 0 -3 -3.85"/>',
- menu:'<path d="M4 6l16 0"/><path d="M4 12l16 0"/><path d="M4 18l16 0"/>'
+ menu:'<path d="M4 6l16 0"/><path d="M4 12l16 0"/><path d="M4 18l16 0"/>',
+ linea:'<path d="M2 9h5v6h-5z"/><path d="M9.5 9h5v6h-5z"/><path d="M17 9h5v6h-5z"/><path d="M7 12h2.5"/><path d="M14.5 12h2.5"/><path d="M4.5 5v4"/><path d="M19.5 15v4"/>'
 };
 ICON.menu3='<path d="M4 7h16M4 12h16M4 17h16"/>';
 ICON.move='<path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/>';
@@ -1251,7 +1282,8 @@ function miniEstilo(id){
 }
 function configuracion(){
   S.tab=''; var e=estiloInicio(), mia=paletaMia().id, t=leer('tema','claro'), acc=misAccesos().map(function(o){ return o.ico; });
-  var h='<button class="back" onclick="menu()">'+ic('back',18,0,3)+'Inicio</button><h2>Configuración</h2><p class="sub">Solo cambia para ti, en este celular.</p>';
+  var h='<button class="back" onclick="menu()">'+ic('back',18,0,3)+'Inicio</button><h2>Configuración</h2><p class="sub">'+(esEncargado()?'El modo de trabajo cambia para todos. Lo demás, solo para ti en este celular.':'Solo cambia para ti, en este celular.')+'</p>';
+  h+=modoCfgHtml();
   h+=cfGrupoIni('ini','Mi inicio','Cómo se ve, qué sale y tus accesos','list');
   h+='<h3 class="cf-tit">Cómo se ve tu inicio</h3><div class="cf-est">'+ESTILOS_INICIO.map(function(x){ var on=x.id===e;
        return '<button class="cf-op'+(on?' on':'')+'" aria-pressed="'+on+'" onclick="ponerEstilo(\''+x.id+'\')">'+miniEstilo(x.id)+'<b>'+(on?ic('check',16,0,3):'')+esc(x.n)+'</b><span>'+esc(x.d)+'</span></button>'; }).join('')+'</div>';
@@ -1294,7 +1326,7 @@ function configuracion(){
   pantalla(h);
 }
 /* v4.96: Configuración en grupos que se abren y cierran (se recuerda mientras la app está abierta) */
-function cfAbierto(k){ S.cfAb=S.cfAb||{ini:true,col:false}; return !!S.cfAb[k]; }
+function cfAbierto(k){ S.cfAb=S.cfAb||{ini:true,col:false}; if(k==='modo' && !('modo' in S.cfAb)) return true; return !!S.cfAb[k]; }
 function cfGrupoIni(k,tit,sub,ico){
   return '<details class="cf-g" id="cfg_'+k+'"'+(cfAbierto(k)?' open':'')+' ontoggle="S.cfAb=S.cfAb||{};S.cfAb[\''+k+'\']=this.open">'+
     '<summary>'+ic(ico,26,0,2.2)+'<span><b>'+tit+'</b><small>'+sub+'</small></span>'+ic('down',22,0,2.5)+'</summary><div class="cf-gc">';
@@ -1379,13 +1411,14 @@ function pintarBarra(){
   var bt=function(k,txt){ var on=t===k; return '<button class="'+(on?'on':'')+'"'+(on?' aria-current="page"':'')+' onclick="irTab(\''+k+'\')" style="'+(on?tintVars(p.pri):'--fxD:var(--mu);--fxL:var(--chip);--fxW:var(--card)')+'">'+fx(k,28)+txt+'</button>'; };
   b.innerHTML=bt('inicio','Inicio')+bt('lotes','Lotes')+
     '<button onclick="hoja(\'reg\')"><span class="mas">'+ic('plus',26,'#fff',3)+'</span>Registrar</button>'+
-    bt('comova','Cómo va')+
+    bt('comova',modoLinea()?'La línea':'Cómo va')+
     '<button onclick="hoja(\'menu\')">'+fx('menu',28)+'Menú</button>';
 }
 function irTab(k){
   cerrarHoja(); S.tab=k;
   if(k==='inicio') return menu();
   if(k==='lotes') return lotes();
+  if(k==='comova' && modoLinea()) return laLinea();
   if(k==='comova') return (S.datos.areasFases && S.datos.hechas) ? comoVaArea() : calendario();
 }
 function temaTxt(){ return {claro:'Tema: claro', oscuro:'Tema: oscuro', auto:'Tema: automático'}[leer('tema','claro')]||'Tema'; }
@@ -1398,7 +1431,8 @@ function opcionesHoja(k){
   /* v4.77: "Registrar" = todo lo que anota algo (por grupos y colores); "Menú" = consultar y ajustes */
   if(k==='reg'){
     var lleg=0; if(!A){ try{ lleg=llegadas(miArea()).filter(function(x){ return x.conf>0; }).length; }catch(e){} }
-    g.push({t:'Producción', i:[A?it('corte','Corté piezas','corte()','hacer'):null, A?null:it('avance','Avance de un lote','lotes()','hacer','lotes'),
+    g.push({t:'Producción', i:[A?it('corte','Corté piezas','corte()','hacer'):null, A&&modoLinea()?it('linea','Pasar piezas','lineaReg()','hacer','comova'):null,
+      A?null:(modoLinea()?it('avance','Pasar piezas','lineaReg()','hacer','comova'):it('avance','Avance de un lote','lotes()','hacer','lotes')),
       puedeEstante()?it('estante','Tomé del estante','estante()','hacer'):null, lleg?it('recibi','Recibí piezas','irRecibi()','hacer','inicio'):null]});
     g.push({t:A?'Almacén y avisos':'Almacén', i:[alm, A&&S.datos.mensajes?it('mensaje','Mandar mensaje','mensajes()','alm'):null]});
     g.push({t:A?'Calidad':'Algo salió mal', i:[it('problema','Reportar problema','problema()','prob'), rep?it('reparar','Por reparar ('+rep+')','reparaciones()','prob'):null,
@@ -1583,7 +1617,7 @@ function aplicarPendientesALotes(){
 /* Fases que mueve un registro de avance (normal, "Terminé área", "También las mandé" o piezas adelantadas) */
 function fasesDeRec(r){
   if(r.adel) return (r.adel.fases||[]).map(function(x){ return {pieza:r.pieza, fase:x.fase, cant:Number(x.cant)||0}; });
-  return (r.items||[{pieza:r.pieza,fase:r.fase}]).concat(r.manda?[{pieza:r.pieza,fase:r.manda}]:[]).map(function(x){ return {pieza:x.pieza, fase:x.fase, cant:Number(r.cantidad)||0}; });
+  return (r.items||[{pieza:r.pieza,fase:r.fase}]).concat(r.manda?[{pieza:r.pieza,fase:r.manda}]:[]).map(function(x){ return {pieza:x.pieza, fase:x.fase, cant:Number(x.cant)||Number(r.cantidad)||0}; });
 }
 /* Mientras no llega al servidor, el registro ya se refleja en este celular */
 function aplicarRecLocal(r){
@@ -1605,6 +1639,7 @@ function aplicarRecLocal(r){
   if(r.tipo==='avance' && r.adel) sumarAdelLocal(r.adel.modelo,r.pieza,r.adel.faseOrigen,r.adel.color,-(Number(r.cantidad)||0));
   if(r.tipo==='adelantada') sumarAdelLocal(r.modelo,r.pieza,r.fase,r.color,(r.mov==='Baja'?-1:1)*(Number(r.cantidad)||0));
   if(r.tipo==='calendario') aplicarCalLocal(r);
+  if(r.tipo==='modo') S.datos.modoTrabajo=r.modo;
   if(r.tipo==='permiso') permLocal(r);
   if(r.tipo==='asistencia'){ var as=S.datos.asistencia=S.datos.asistencia||{}; as[r.sabado]=as[r.sabado]||{}; as[r.sabado][r.nombre]=r.va?'si':'no'; }
 }
@@ -1759,7 +1794,7 @@ function quienHtml(){
 
 /* Versión MÍNIMA de Code.gs con la que esta app funciona completa. Si el servidor es más viejo, se le avisa al encargado.
    (Solo se sube cuando la app de verdad necesita algo nuevo del servidor.) */
-var SERVIDOR_ESPERADO = '4.51';
+var SERVIDOR_ESPERADO = '4.52';
 function versionMenor(a,b){ a=String(a||'0').split('.'); b=String(b).split('.'); for(var i=0;i<Math.max(a.length,b.length);i++){ var x=Number(a[i]||0), y=Number(b[i]||0); if(x!==y) return x<y; } return false; }
 function servidorViejoHtml(){
   if(!esAdmin() || !S.datos || !versionMenor(S.datos.version, SERVIDOR_ESPERADO)) return '';
@@ -1877,6 +1912,7 @@ function menu(){
   if(verSec('semana')) h+=semanaTira();
   if(sube) h+=av+pestanasDz();
   if(!accH && !avisosEnInicio(h)) h+='<div class="ini-vacio" style="'+tonoVars(paletaMia().hacer)+'">'+fx('avance',48)+'<b>Todo al día</b><span>Toca <b>Registrar</b> abajo para anotar lo que hiciste</span></div>';
+  h+=lineaInicioHtml();
   if(verSec('lotes')) h+=misLotesHtml();
   if(verSec('avance')) h+=barrasAvance();
   if(verSec('act')) h+=botonActualizarHtml();
@@ -2447,7 +2483,7 @@ function lineaCandado(l){
 function compArea(){ var au=S.datos.areaUsuarios||{}, a=miArea(); return (S.datos.nombres||[]).filter(function(n){ return a!=='Todas' && au[n]===a; }); }
 function pedirAdelanto(i){
   var l=S.datos.lotes[i]; if(!l) return lotes(); S.lote=l; S.loteIdx=i;
-  if(!bloqueado(l)) return detalleFase(i);
+  if(!bloqueado(l)) return detalle(i);
   var p=miPermiso(l);
   S.perm=S.perm&&S.perm.folio===l.folio?S.perm:{folio:l.folio, varios:false, con:{}};
   var h='<button class="back" onclick="lotes()">'+ic('back',18,0,3)+'Lotes</button>'+
@@ -3445,7 +3481,191 @@ function itemsArea(l,area){
   return PIEZAS.map(function(p){ var b=bloque(l,p[0],area); return b?{pieza:p[0], nom:p[1], b:b}:null; }).filter(Boolean);
 }
 /* Registro por fase (el registro rápido por área quedó desactivado a petición del dueño) */
-function detalle(i,pieza){ return detalleFase(i,pieza); }
+function detalle(i,pieza){
+  var l=S.datos.lotes[i];
+  /* v4.98: en modo línea el trabajador registra por estación (el encargado sigue pudiendo registrar una fase suelta con Hoja de papel) */
+  if(modoLinea() && !S.papel && !esAdmin() && l && !l.adelanto && !bloqueado(l)) return lineaLote(i);
+  return detalleFase(i,pieza);
+}
+/* ---------- v4.98: Modo línea de producción ----------
+   El encargado elige en Configuración "Por lotes" (como siempre) o "Línea de producción" (datos.modoTrabajo; Config "Modo de trabajo").
+   En línea nadie es dueño de un lote: se registra solo cuando las piezas pasan a la siguiente estación.
+   Estación = fases seguidas de la misma área (sin Corte), según la pestaña Áreas. Se guarda en la última fase de la estación
+   (p. ej. pasar de "Armar y lijar" a "Fondo" = "10 - Mandar a fondo"), así todo lo demás sigue igual. */
+function modoLinea(){ return !!(S.datos && S.datos.modoTrabajo==='linea' && S.datos.areasFases && S.datos.hechas); }
+var EST_NOM=['Armar y lijar','Fondo','Pulir fondo','Pintura final','Armado'];
+var EST_ORDEN=['e0','e1','e2','e3','e4','e5','e6','emp','centro','techo'];
+var EST_CORTO={e0:'Armar y lijar',centro:'Centro',techo:'Techo',e1:'Fondo',e2:'Pulir fondo',e3:'Pintura final',e4:'Armado',emp:'Empacar'};
+function estNombre(k){ if(k==='centro') return 'Colocar centro'; if(k==='techo') return 'Preparar techo'; if(k==='emp') return 'Empacar'; var n=parseInt(String(k).slice(1),10); return EST_NOM[n]||('Paso '+(n+1)); }
+function estColor(k,area){ if(k==='emp') return '#1D7748'; if(k==='e4') return '#6A4FB0'; if(k==='centro'||k==='techo') return '#7A4E22'; return area==='Pintura'?'#1F5FA8':area==='Lijado'?'#B45309':'#4B5563'; }
+function loteListo(l){ return l.estado==='Terminado' || (l.cantidad>0 && (l.empacadas||0)>=l.cantidad); }
+/* estaciones de una pieza en un lote (una fase sin área se queda en la estación de antes) */
+function tramosPieza(l,pieza){
+  var r=[], cur=null;
+  fasesBase(l,pieza).forEach(function(f){ var a=areaDeFase(pieza,f)||'';
+    if(a==='Corte') return; if(!a){ if(cur) cur.fases.push(f); return; }
+    if(!cur || cur.area!==a){ cur={area:a, fases:[]}; r.push(cur); } cur.fases.push(f); });
+  r.forEach(function(t,k){ t.sale=t.fases[t.fases.length-1]; t.k=k; t.key=pieza==='Centro'?'centro':pieza==='Techo'?'techo':'e'+k; });
+  return r;
+}
+/* cuántas ya salieron de esa estación: lo más registrado en su última fase o en cualquiera que sigue */
+function pasaronEst(l,pieza,t){
+  if(loteListo(l)) return l.cantidad;
+  var h=((S.datos.hechas||{})[l.folio]||{})[pieza]||{}, n=numFase(t.sale), m=0;
+  Object.keys(h).forEach(function(f){ if(numFase(f)>=n && h[f]>m) m=h[f]; });
+  return Math.min(l.cantidad,m);
+}
+function esperanEst(l,pieza,t,ts){ var entra=t.k===0?l.cantidad:pasaronEst(l,pieza,ts[t.k-1]); return Math.max(0, entra-pasaronEst(l,pieza,t)); }
+function sigEstacion(pieza,t,ts){ var s=ts[t.k+1]; if(s) return estNombre(s.key); return pieza==='Wakal'?'Empacar':pieza==='Tapa'?'Armado':'Listo'; }
+function empezadoLote(l){ var h=(S.datos.hechas||{})[l.folio]||{}; return Object.keys(h).some(function(p){ return Object.keys(h[p]).some(function(f){ return h[p][f]>0; }); }); }
+/* lotes que están en la línea: los de esta semana o atrasados, y los que ya se empezaron; el que se entrega primero, arriba */
+function lotesLinea(){
+  var r=[]; (S.datos.lotes||[]).forEach(function(l,i){ if(l.adelanto || loteListo(l)) return; if(difSem(l)>0 && !empezadoLote(l)) return; r.push({l:l,i:i}); });
+  return r.sort(function(a,b){ var A=atrasadoReal(a.l)?0:1, B=atrasadoReal(b.l)?0:1; if(A!==B) return A-B; return (Number(a.l.semana)||0)-(Number(b.l.semana)||0) || a.i-b.i; });
+}
+function piezasEst(l,k){ var r=[]; PIEZAS.forEach(function(p){ if(p[0]==='Techo' && !l.techo) return; var ts=tramosPieza(l,p[0]); ts.forEach(function(t){ if(t.key===k) r.push({p:p,t:t,ts:ts}); }); }); return r; }
+function estacionesLinea(){
+  var E={};
+  var add=function(k,area){ if(!E[k]) E[k]={key:k, area:area, nom:estNombre(k), col:estColor(k,area), pz:{}, lotes:{}, ord:[]}; return E[k]; };
+  var suma=function(e,i,pz,n){ e.pz[pz]=(e.pz[pz]||0)+n; if(!e.lotes[i]){ e.lotes[i]={}; e.ord.push(i); } e.lotes[i][pz]=(e.lotes[i][pz]||0)+n; };
+  lotesLinea().forEach(function(x){ var l=x.l;
+    PIEZAS.forEach(function(p){ if(p[0]==='Techo' && !l.techo) return;
+      var ts=tramosPieza(l,p[0]); ts.forEach(function(t){ var e=add(t.key,t.area), n=esperanEst(l,p[0],t,ts); if(n>0) suma(e,x.i,p[0],n); }); });
+    var le=listasEmpacar(l), e=add('emp','Empacado'); if(le>0 && renglonDe(l)) suma(e,x.i,'Wakal',le);
+  });
+  var ks=Object.keys(E).sort(function(a,b){ var A=EST_ORDEN.indexOf(a), B=EST_ORDEN.indexOf(b); return (A<0?50:A)-(B<0?50:B); });
+  return ks.map(function(k){ var e=E[k]; e.n=e.pz.Wakal||Object.keys(e.pz).reduce(function(m,p){ return Math.max(m,e.pz[p]); },0); return e; });
+}
+function nomPz(p){ return ({Wakal:'Huacal'})[p]||p; }
+function detPz(o){ return PIEZAS.filter(function(p){ return o[p[0]]>0; }).map(function(p){ return p[1]+' '+o[p[0]]; }).join(' · '); }
+function estAtora(E){ var m=null; E.forEach(function(e){ if(/^e\d/.test(e.key) && e.n>0 && (!m || e.n>m.n)) m=e; }); return m; }
+/* Pantalla "La línea" (botón de la barra en modo línea) */
+function laLinea(){
+  var E=estacionesLinea(), at=estAtora(E);
+  var h='<button class="back" onclick="menu()">'+ic('back',18,0,3)+'Inicio</button><h2>La línea</h2><p class="sub">Cuántas piezas esperan en cada estación. Toca una para pasar piezas.</p>';
+  if(!E.length) h+='<div class="card">No hay lotes en la línea por ahora.</div>';
+  var lado=E.filter(function(e){ return e.key==='centro'||e.key==='techo'; });
+  E.filter(function(e){ return lado.indexOf(e)<0; }).concat(lado).forEach(function(e,j){
+    if(e===lado[0]) h+='<h3 style="margin-top:18px">Piezas aparte</h3>';
+    else if(j) h+='<div class="ln-fl" aria-hidden="true">↓</div>';
+    h+='<button class="ln-est'+(e.n?'':' cero')+(at===e?' atora':'')+'" style="background:'+e.col+'" onclick="lineaEst(\''+e.key+'\',\'linea\')">'+
+       '<span class="n">'+e.n+'<small>esperan</small></span><span class="x"><b>'+esc(e.nom)+'</b><span>'+(e.n?esc(detPz(e.pz))+' · '+e.ord.length+(e.ord.length===1?' lote':' lotes'):'Nada esperando')+'</span>'+
+       (at===e?'<span class="ln-at">Aquí se está atorando</span>':'')+'</span></button>';
+  });
+  var L=lotesLinea();
+  if(L.length){
+    h+='<h3 style="margin-top:22px">Dónde está cada lote</h3>';
+    L.forEach(function(x){ var l=x.l, ch=E.filter(function(e){ return e.lotes[x.i]; });
+      h+='<button class="lote" onclick="lineaLote('+x.i+',\'linea\')"><div class="fila">'+silTile(l.modelo,l.color,42)+'<b>'+esc(corto(l.folio))+'</b></div>'+
+         '<span class="cant">'+l.cantidad+' urnas · semana '+esc(l.semana)+(atrasadoReal(l)?' · <b style="color:var(--red)">atrasado</b>':'')+'</span>'+
+         '<div class="ln-chips">'+(ch.length?ch.map(function(e){ var o=e.lotes[x.i]; return '<span class="ln-chip" style="background:'+e.col+'">'+esc(EST_CORTO[e.key]||e.nom)+' '+(o.Wakal||Math.max.apply(null,Object.keys(o).map(function(p){ return o[p]; })))+'</span>'; }).join(''):'<span class="sub">Sin piezas esperando</span>')+'</div></button>';
+    });
+  }
+  if(esEncargado()) h+='<button class="link" style="margin-top:14px" onclick="S.cfAb=S.cfAb||{};S.cfAb.modo=true;configuracion()">'+ic('edit',18)+' Cambiar el modo de trabajo</button>';
+  S.tab='comova'; pantalla(h);
+}
+/* Registrar → "Pasar piezas": cuadros por estación (primero los de mi área) */
+function lineaReg(){
+  var E=estacionesLinea(), a=miArea();
+  var tile=function(e){ return '<button class="ln-t'+(e.n?'':' cero')+'" style="background:'+e.col+'" onclick="lineaEst(\''+e.key+'\',\'reg\')"><b>'+esc(e.nom)+'</b><span class="n">'+e.n+'<small>esperan</small></span></button>'; };
+  var mio=E.filter(function(e){ return a!=='Todas' && e.area===a; }), otro=E.filter(function(e){ return mio.indexOf(e)<0; });
+  var h='<button class="back" onclick="menu()">'+ic('back',18,0,3)+'Inicio</button><h2>Pasar piezas</h2><p class="sub">¿De qué estación salen las piezas? Cualquiera puede registrar cualquier estación.</p>';
+  if(mio.length) h+='<h3>'+esc(a)+'</h3><div class="ln-g">'+mio.map(tile).join('')+'</div>';
+  if(otro.length) h+=(mio.length?'<h3>Otra área</h3>':'')+'<div class="ln-g">'+otro.map(tile).join('')+'</div>';
+  if(!E.length) h+='<div class="card">No hay lotes en la línea por ahora.</div>';
+  S.tab='comova'; pantalla(h);
+}
+/* Lotes que tienen piezas esperando en una estación */
+function lineaEst(k,volver){
+  var e=estacionesLinea().filter(function(x){ return x.key===k; })[0];
+  var atras=volver==='reg'?'lineaReg()':'laLinea()';
+  var h='<button class="back" onclick="'+atras+'">'+ic('back',18,0,3)+(volver==='reg'?'Pasar piezas':'La línea')+'</button>'+
+        '<h2>'+esc(e?e.nom:estNombre(k))+'</h2><p class="sub">'+(k==='emp'?'Lotes con urnas listas para empacar.':'Lotes con piezas esperando aquí. Arriba, el que se entrega primero.')+'</p>';
+  if(!e || !e.ord.length) h+='<div class="card">Aquí no hay nada esperando.</div>';
+  else e.ord.forEach(function(i){ var l=S.datos.lotes[i], o=e.lotes[i];
+    h+='<button class="lote ln-lr" onclick="'+(k==='emp'?'empacarLote('+i+',\'menu\')':'lineaPasar('+i+',\''+k+'\',\''+(volver||'linea')+'\')')+'"><div class="fila">'+silTile(l.modelo,l.color,42)+'<b>'+esc(corto(l.folio))+'</b>'+
+       '<span class="ln-esp">'+(o.Wakal||Math.max.apply(null,Object.keys(o).map(function(p){ return o[p]; })))+'<small>esperan</small></span></div>'+
+       '<span class="cant">'+esc(detPz(o))+' · semana '+esc(l.semana)+(atrasadoReal(l)?' · <b style="color:var(--red)">atrasado</b>':'')+'</span></button>'; });
+  pantalla(h);
+}
+/* Un lote en modo línea: sus estaciones (lo que toca el trabajador en Lotes) */
+function lineaLote(i,volver){
+  var l=S.datos.lotes[i]; if(!l) return lotes(); S.lote=l;
+  var h='<button class="back" onclick="'+(volver==='linea'?'laLinea()':'lotes()')+'">'+ic('back',18,0,3)+(volver==='linea'?'La línea':'Lotes')+'</button>'+
+        '<div class="mod-fila" style="margin-top:0">'+silTile(l.modelo,l.color,52)+'<div><h2 style="margin:0">'+esc(corto(l.folio))+'</h2><small>'+l.cantidad+' urnas · pedido '+esc(l.oc)+' · semana '+esc(l.semana)+'</small></div></div>'+
+        '<p class="sub">Modo línea: registra cuando las piezas pasan a la siguiente estación.</p>';
+  var ks={}, ord=[];
+  PIEZAS.forEach(function(p){ if(p[0]==='Techo' && !l.techo) return; var ts=tramosPieza(l,p[0]);
+    ts.forEach(function(t){ if(!ks[t.key]){ ks[t.key]={area:t.area, pz:{}, max:0}; ord.push(t.key); } var n=esperanEst(l,p[0],t,ts); ks[t.key].pz[p[0]]=n; ks[t.key].max+=l.cantidad-pasaronEst(l,p[0],t); }); });
+  ord.sort(function(a,b){ return EST_ORDEN.indexOf(a)-EST_ORDEN.indexOf(b); });
+  ord.forEach(function(k){ var x=ks[k], n=x.pz.Wakal!=null?x.pz.Wakal:Math.max.apply(null,Object.keys(x.pz).map(function(p){ return x.pz[p]; }));
+    h+='<button class="ln-est'+(n?'':' cero')+'" style="background:'+estColor(k,x.area)+'" onclick="lineaPasar('+i+',\''+k+'\',\'lote\')">'+
+       '<span class="n">'+n+'<small>esperan</small></span><span class="x"><b>'+esc(estNombre(k))+'</b><span>'+(x.max?(detPz(x.pz)||'Todavía no llegan'):'Ya pasaron todas')+'</span></span></button>'; });
+  var le=listasEmpacar(l);
+  if(renglonDe(l)) h+='<button class="ln-est'+(le?'':' cero')+'" style="background:'+estColor('emp')+'" onclick="empacarLote('+i+')"><span class="n">'+le+'<small>listas</small></span><span class="x"><b>Empacar</b><span>Empacadas '+Math.min(l.empacadas||0,l.cantidad)+' de '+l.cantidad+'</span></span></button>';
+  pantalla(h);
+}
+/* ¿Cuántas pasan? (una caja por pieza) */
+function lineaPasar(i,k,volver){
+  var l=S.datos.lotes[i]; if(!l) return lotes(); S.lote=l; S.lnPasar={i:i,k:k,volver:volver};
+  var ps=piezasEst(l,k), sig=ps.length?sigEstacion(ps[0].p[0],ps[0].t,ps[0].ts):'';
+  var atras=volver==='lote'?'lineaLote('+i+')':'lineaEst(\''+k+'\',\''+(volver||'linea')+'\')';
+  var h='<button class="back" onclick="'+atras+'">'+ic('back',18,0,3)+'Atrás</button>'+
+        '<div class="mod-fila" style="margin-top:0">'+silTile(l.modelo,l.color,52)+'<div><h2 style="margin:0">'+esc(corto(l.folio))+'</h2><small>'+esc(estNombre(k))+' → '+esc(sig)+'</small></div></div>';
+  ps.forEach(function(x){ var n=esperanEst(l,x.p[0],x.t,x.ts), mx=l.cantidad-pasaronEst(l,x.p[0],x.t);
+    h+='<div class="ln-pz"><div class="top"><span>'+x.p[1]+'</span><span class="sub">'+(mx?'esperan '+n:'ya pasaron todas')+'</span></div>'+
+       (mx?'<div class="row"><input type="number" inputmode="numeric" min="0" max="'+mx+'" id="lnq_'+x.p[0]+'" aria-label="Cuántos '+esc(x.p[1])+' pasan" placeholder="0">'+
+         (n?'<button class="ln-todas" onclick="$(\'lnq_'+x.p[0]+'\').value='+n+'">Todas<br>('+n+')</button>':'')+'</div>':'')+'</div>'; });
+  h+='<div id="lnErr"></div><button class="big b1" onclick="lineaGuardar()">'+ic('check',24,0,3)+'Pasan a '+esc(sig)+'</button>'+
+     '<p class="sub" style="text-align:center">Sin repartir entre nombres: lo hizo el taller.</p>';
+  pantalla(h);
+}
+function lineaGuardar(){
+  var P=S.lnPasar||{}, l=S.datos.lotes[P.i], k=P.k; if(!l) return lotes();
+  var ps=piezasEst(l,k), items=[], lin=[], av=[], err='', tot=0, sig=ps.length?sigEstacion(ps[0].p[0],ps[0].t,ps[0].ts):'', area=ps.length?ps[0].t.area:'';
+  var hoy=new Date(); hoy.setHours(0,0,0,0);
+  ps.forEach(function(x){ var e=$('lnq_'+x.p[0]); if(!e) return; var q=parseInt(e.value,10)||0; if(q<=0) return;
+    var n=esperanEst(l,x.p[0],x.t,x.ts), mx=l.cantidad-pasaronEst(l,x.p[0],x.t);
+    if(q>mx){ err+=x.p[1]+': de este lote solo faltan '+mx+' por pasar. '; return; }
+    if(q>n) av.push('Solo esperaban '+n+' '+x.p[1].toLowerCase()+' aquí. Las demás también se cuentan como pasadas por las estaciones de antes.');
+    var ya=recientes().filter(function(r){ return r.folio===l.folio && r.pieza===x.p[0] && r.fase===x.t.sale && r.t>=hoy.getTime(); });
+    if(ya.length){ var s=ya.reduce(function(a,r){ return a+r.cantidad; },0), t=Math.max.apply(null,ya.map(function(r){ return r.t; }));
+      av.push('Hoy ya pasaron '+s+' '+x.p[1].toLowerCase()+' de este lote a '+sig+' ('+new Date(t).toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'})+'). ¿Son otras?'); }
+    items.push({pieza:x.p[0], fase:x.t.sale, cant:q}); lin.push([x.p[1], String(q)]); tot=Math.max(tot,q); });
+  if(err || !items.length){ $('lnErr').innerHTML='<div class="card err">'+esc(err||'Pon cuántas piezas pasan.')+'</div>'; return; }
+  var txt=corto(l.folio)+' · Pasan a '+sig+' · '+items.map(function(x){ return nomPz(x.pieza)+' '+x.cant; }).join(', ');
+  var rec={ id:uid(), tipo:'avance', nombre:S.nombre, ts:fechaRegistro(), folio:l.folio, area:area, estacion:k, estNom:estNombre(k), pasaA:sig,
+            cantidad:tot, items:items, pieza:items[0].pieza, fase:items[0].fase, comentario:'' };
+  preguntar(lin, av, function(){ encolar(rec, txt, 'linea'); },
+    { titulo:'¿Pasan a '+sig+'?', sub:estNombre(k)+' → '+sig, si:ic('check',22,0,3)+'Sí, pasan', grande:(function(){ var ig=items.every(function(x){ return x.cant===items[0].cant; }), sm=items.reduce(function(a,x){ return a+x.cant; },0);
+      return {sil:silTile(l.modelo,l.color,48), n:String(items.length===1||ig?items[0].cant:sm), u:items.length===1?nomPz(items[0].pieza).toLowerCase()+(items[0].cant===1?'':(items[0].pieza==='Wakal'?'es':'s')):(ig?'de cada pieza':'piezas en total')}; })() });
+}
+/* Tarjeta en el inicio (modo línea): cuántas esperan en cada estación */
+function lineaInicioHtml(){
+  if(!modoLinea()) return '';
+  var E=estacionesLinea(); if(!E.length) return '';
+  var at=estAtora(E);
+  return '<div class="card"><div class="acc-tit" style="margin:0 0 8px"><span>La línea</span><button class="link" onclick="laLinea()">Ver todo</button></div><div class="ln-ini">'+
+    E.map(function(e){ return '<button style="background:'+e.col+'"'+(at===e?' class="atora"':'')+' onclick="lineaEst(\''+e.key+'\',\'linea\')"><b>'+e.n+'</b><span>'+esc(EST_CORTO[e.key]||e.nom)+'</span></button>'; }).join('')+'</div></div>';
+}
+/* Configuración (solo encargado): Por lotes / Línea de producción — cambia para todos */
+function modoCfgHtml(){
+  if(!esEncargado()) return '';
+  var h=cfGrupoIni('modo','Modo de trabajo','Por lotes o línea de producción · cambia para todos','users');
+  if(!S.datos || S.datos.modoTrabajo==null) return h+'<div class="warn">Para usar esto, primero pega el Code.gs nuevo en Google.</div></div></details>';
+  var m=S.datos.modoTrabajo==='linea'?'linea':'lotes';
+  var op=function(id,n,d,ico){ var on=m===id; return '<button class="'+(on?'on':'')+'" aria-pressed="'+on+'" onclick="ponerModo(\''+id+'\')">'+fx(ico,40)+'<b>'+(on?ic('check',18,0,3):'')+n+'</b><span>'+d+'</span></button>'; };
+  return h+'<p class="sub">Esto sí cambia para todos los celulares. Lo ya registrado no se borra.</p><div class="cf-modo">'+
+    op('lotes','Por lotes','Cada quien registra las fases de su lote, como siempre','lotes')+
+    op('linea','Línea de producción','Todos en conjunto: se registra cuando las piezas pasan de estación','linea')+'</div></div></details>';
+}
+function ponerModo(m){
+  if((S.datos.modoTrabajo==='linea'?'linea':'lotes')===m) return;
+  var n=m==='linea'?'Línea de producción':'Por lotes';
+  preguntar([['Modo nuevo',n]], [m==='linea'?'Los trabajadores van a registrar con "Pasar piezas" y la barra de abajo dirá "La línea". Tú puedes registrar una fase suelta con Hoja de papel.':'Todos vuelven a registrar las fases de cada lote como antes.'],
+    function(){ encolar({ id:uid(), tipo:'modo', nombre:S.nombre, ts:fechaRegistro(), modo:m, cantidad:0 }, 'Modo de trabajo: '+n, 'modo'); },
+    { titulo:'¿Cambiar a '+n+'?', sub:'Cambia para todos los celulares', si:ic('check',22,0,3)+'Sí, cambiar' });
+}
 function detalleRapido(i,pieza){
   if(!S.papel && bloqueado(S.datos.lotes[i])) return pedirAdelanto(i);
   S.lote=S.datos.lotes[i]; var l=S.lote;
@@ -4520,12 +4740,14 @@ function confirmar(enviado,resumen){
   if(S.ultimo==='recibido' && enviado){ menu(); return; }
   if((S.ultimo==='asistencia' || S.ultimo==='confirmar') && enviado){ menu(); return; }
   if(S.ultimo==='permiso' && esAdmin()){ menu(); return; } /* la luz verde se ve al momento */
+  if(S.ultimo==='modo'){ S.cfAb=S.cfAb||{}; S.cfAb.modo=true; configuracion(); if(!enviado) avisoCorto('Se cambia en todos cuando regrese el internet'); return; }
   if(S.ultimo==='calendario'){ var v=S.calVolver; S.calVolver=null; (v==='menu'?menu:calendario)(); return; } /* se ve el cambio al momento */
   var h='<div class="ok"><div class="icon" style="color:'+(enviado?'var(--ok)':'var(--y)')+'">'+(enviado?ic('check',80,0,3):ic('phone',72,0,1.6))+'</div><h2>'+(enviado?'¡Listo, registrado!':'Guardado en tu celular')+'</h2>'+
         '<p class="sub">'+esc(resumen)+'</p>'+
         (enviado?'':'<div class="warn">No hay internet. Se va a enviar solo cuando regrese la señal. <b>No lo vuelvas a capturar.</b></div>')+'</div>';
   var i=S.lote?S.datos.lotes.map(function(x){return x.folio;}).indexOf(S.lote.folio):-1;
   if(S.ultimo==='avance' && i>=0){ h+='<button class="big b1" onclick="detalle('+i+')">Registrar otra fase de este lote</button><button class="big b2" onclick="lotes()">Otro lote</button>'; }
+  else if(S.ultimo==='linea'){ h+='<button class="big b1" onclick="lineaReg()">Pasar más piezas</button><button class="big b2" onclick="laLinea()">Ver la línea</button>'; }
   else if(S.ultimo==='estante'){ h+='<button class="big b1" onclick="estante()">Tomé otra pieza</button>'; }
   else if(S.ultimo==='corte'){ h+='<button class="big b1" onclick="corte()">Corté otra pieza</button>'; }
   else if(S.ultimo==='mensaje'){ h+='<button class="big b1" onclick="mensajes()">'+ic('megafono')+'Ver mensajes</button>'; }
