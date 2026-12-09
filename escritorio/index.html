@@ -307,6 +307,7 @@ function silTile(modelo,color,px){ return '<span class="sil">'+silueta(modelo,co
 function norm(t){ return String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''); }
 /* Íconos: build_pwa.py pega aquí los mismos del celular */
 var ICON={
+ grid:'<rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/>',
  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',
  users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="17" cy="9" r="2.8"/><path d="M16.5 14.2c2.9.2 5 2.4 5 5.3"/>',
  hammer:'<path d="M13 4l7 7-2.5 2.5-7-7z"/><path d="M13.5 9.5L4 19a1.5 1.5 0 0 0 2 2l9.5-9.5"/><path d="M15 3.5l2-1.5 5 5-1.5 2"/>',

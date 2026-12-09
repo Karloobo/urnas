@@ -417,6 +417,26 @@
   .rg-cab{width:100%;display:flex;align-items:center;gap:12px;padding:10px 12px;text-align:left;background:none;min-height:64px}
   .rg-cab>div{flex:1;min-width:0}.rg-cab b{display:block;font-size:18px}.rg-cab small{display:block;color:var(--mu);font-size:14px;margin-top:2px}
   .rg-cab>svg{flex:none;color:var(--yx);transition:transform .15s}.reg-grupo.abierto .rg-cab>svg{transform:rotate(180deg)}
+  .rv-sw{display:flex;border:2px solid var(--line);border-radius:14px;overflow:hidden;margin:6px 0 10px;background:var(--card)}
+  .rv-sw button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;font-size:16px;font-weight:700;background:none;color:var(--tx);border-radius:0}
+  .rv-sw button.on{background:var(--y);color:#fff}
+  .rd-chips{margin-top:4px}
+  .rf-bts{display:flex;gap:8px;margin:4px 0 10px}.rf-bts button{flex:1;min-height:48px;border:2px solid var(--line);background:var(--card);color:var(--tx);border-radius:12px;font-size:16px;font-weight:700;padding:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .rf-bts button.on{border-color:var(--y);color:var(--yx);background:var(--azS,var(--chip))}
+  .rf-ops{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-height:55vh;overflow:auto;margin:8px 0}
+  .rf-ops button{min-height:52px;border:2px solid var(--line);background:var(--card);color:var(--tx);border-radius:12px;font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:6px;padding:6px;text-align:center}
+  .rf-ops button.on{background:var(--y);border-color:var(--y);color:#fff}.rf-ops small{font-size:14px;opacity:.8}.rf-ops i{width:14px;height:14px;border-radius:4px;flex:none}
+  .rd-tit{font-size:18px;margin:14px 2px 8px;color:var(--mu)}.rd-tit small{font-size:16px;font-weight:400}
+  .rq-g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .rq{display:flex;flex-direction:column;min-height:138px;padding:0;background:var(--card);border:2px solid var(--line);border-radius:14px;overflow:hidden;color:var(--tx);text-align:center}
+  .rq-t{display:block;color:#fff;font-size:14px;font-weight:700;padding:5px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
+  .rq-n{font-size:30px;line-height:1;margin:8px 0 2px}.rq-p{font-size:14px;font-weight:700;line-height:1.15;padding:0 4px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .rq-h{margin-top:auto;font-size:14px;color:var(--mu);padding:4px 4px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rq.rep{border:3px solid var(--red)}.rq-rep{margin-top:auto;background:var(--red);color:#fff;font-size:14px;font-weight:700;padding:3px 0}
+  .card.reg.rl{border-left:7px solid var(--line);justify-content:flex-start}.rl>div{flex:1;min-width:0}.rl b{display:block;font-size:16px}.rl small{display:block;color:var(--mu);font-size:16px}
+  .rl-n{font-size:26px;font-weight:800;min-width:46px;text-align:center}.rl.rep{background:var(--redbg,#FBE5E2)}.rl .rl-rep{display:inline;color:var(--red)}
+  .rq-det{text-align:center}.rq-dn{display:block;font-size:44px;line-height:1.1}.rq-det p{margin:4px 0;font-size:16px}.rq-cer{width:100%;margin-top:8px;min-height:48px}
+  .rq-aviso{margin:6px 0}
   .rg-cuerpo{padding:0 10px 4px;border-top:1px solid var(--line)}.rg-cuerpo .card.reg{border:0;border-bottom:1px solid var(--line);border-radius:0;margin:0;padding-left:4px;padding-right:4px}
   .rg-cuerpo .card.reg:last-child{border-bottom:0}
   .lleg-lote{border-top:1px solid var(--line)}
@@ -743,7 +763,7 @@
 /* ====== Conexión con tu hoja de Google (Apps Script) ======
    Si algún día cambias el enlace de Apps Script, cámbialo solo aquí. */
 var API_URL = 'https://script.google.com/macros/s/AKfycbxJx7SON8zk1Cg_Kz1qXxUC-HbdBosEfj27PFDOpbeavj2bDZT6XF52Gx-NRSSadoPF/exec';
-var VERSION = '5.00';
+var VERSION = '5.01';
 
 function llamarApi(accion, rec){
   var ctrl = ('AbortController' in window) ? new AbortController() : null;
@@ -865,6 +885,7 @@ function corto(f){ return String(f).replace(/\s*\([^)]*\)\s*$/,''); }
 function tagEstado(e){ var k=String(e||'').slice(0,3); return '<span class="tag t-'+esc(k)+'">'+esc(e||'')+'</span>'; }
 /* Íconos (líneas simples; heredan el color del texto) */
 var ICON={
+ grid:'<rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/>',
  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',
  users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="17" cy="9" r="2.8"/><path d="M16.5 14.2c2.9.2 5 2.4 5 5.3"/>',
  hammer:'<path d="M13 4l7 7-2.5 2.5-7-7z"/><path d="M13.5 9.5L4 19a1.5 1.5 0 0 0 2 2l9.5-9.5"/><path d="M15 3.5l2-1.5 5 5-1.5 2"/>',
@@ -1796,7 +1817,7 @@ function quienHtml(){
 
 /* Versión MÍNIMA de Code.gs con la que esta app funciona completa. Si el servidor es más viejo, se le avisa al encargado.
    (Solo se sube cuando la app de verdad necesita algo nuevo del servidor.) */
-var SERVIDOR_ESPERADO = '4.53';
+var SERVIDOR_ESPERADO = '4.54';
 function versionMenor(a,b){ a=String(a||'0').split('.'); b=String(b).split('.'); for(var i=0;i<Math.max(a.length,b.length);i++){ var x=Number(a[i]||0), y=Number(b[i]||0); if(x!==y) return x<y; } return false; }
 function servidorViejoHtml(){
   if(!esAdmin() || !S.datos || !versionMenor(S.datos.version, SERVIDOR_ESPERADO)) return '';
@@ -4779,7 +4800,7 @@ function misRegistros(){
   /* los que todavía no salen de este celular */
   var pend=hist().filter(function(x){ return x.estado==='pendiente' && (x.nombre===S.nombre || x.por===S.nombre); }).sort(function(a,b){ return b.t-a.t; });
   var html='<button class="back" onclick="menu()">'+ic('back',18,0,3)+'Inicio</button><h2>'+(esAdmin()?'Registros de todos':'Mis registros de hoy')+'</h2>'+
-    '<p class="sub">'+(esAdmin()?'Los últimos 7 días, de todos. Puedes anular cualquiera.':'Si te equivocaste, puedes anular un registro durante los primeros '+minutosAnular()+' minutos. Después, pídeselo al encargado.')+'</p>';
+    '<p class="sub">'+(esAdmin()?'De todos. Toca uno para anularlo o corregirlo.':'Si te equivocaste, puedes anular un registro durante los primeros '+minutosAnular()+' minutos. Después, pídeselo al encargado.')+'</p>';
   if(pend.length) html+='<button class="big b2" onclick="compartirPendientes()">'+ic('registros',28)+'<span>Mandar copia de los que no se han enviado<small>Por WhatsApp o a otro celular, por si este se pierde</small></span></button>';
   pend.forEach(function(x){ html+=regHtml({id:x.id, texto:x.resumen, cuando:new Date(x.t).toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'}), nombre:x.nombre, puede:true}, '<span class="tag t-Sin">sin enviar</span>'); });
   rechazados(true).forEach(function(x){ html+=regHtml({id:x.id, texto:x.resumen+(x.motivo?' · '+x.motivo:''), cuando:new Date(x.t).toLocaleString('es-MX',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}), nombre:x.nombre}, '<span class="tag t-Atr">no se guardó</span>'); });
@@ -4788,9 +4809,9 @@ function misRegistros(){
   pantalla(html);
   if(!hayScript()){ regsLocal(); return; }
   google.script.run
-    .withSuccessHandler(function(r){ S.regs=r.registros||[]; pintarRegs(); })
+    .withSuccessHandler(function(r){ S.regs=r.registros||[]; S.regsTodo=!!(r&&r.todo); pintarRegs(); })
     .withFailureHandler(function(){ regsLocal(true); })
-    .registros({ nombre:S.nombre, firma:S.firma });
+    .registros({ nombre:S.nombre, firma:S.firma, todo:esAdmin() && S.rDia==='todo' });
 }
 function regHtml(x, tag){
   return '<div class="card reg"><div><b>'+esc(x.cuando)+'</b> '+(tag||'')+(esAdmin()&&x.nombre?' <span class="quien">'+esc(x.nombre)+'</span>':'')+(!esAdmin()&&x.por?' <span class="quien">lo registró '+esc(x.por)+'</span>':'')+'<br>'+esc(x.texto)+'</div>'+
@@ -4832,16 +4853,104 @@ function corregirReg(id, alTerminar){
 var TIPO_NOM={permiso:'Permisos adelantar',merma:'Mermas',detalle:'Con detalles',reparacion:'Reparaciones',adelanto:'Adelantos',avance:'Avance',estante:'Estante',corte:'Corte',empacado:'Empacado',almacen:'Pintura y ferretería',entrada:'Entradas',terminado:'Terminados',recibido:'Recibí',problema:'Problemas',adelantada:'Adelantadas',confirmar:'Confirmaciones',asistencia:'Sábados'};
 function diaDe(r){ var m=String(r.cuando||'').match(/^(\d\d\/\d\d)/); return m?m[1]:''; }
 function ddmm(d){ return ('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2); }
-/* Filtros de registros: buscar texto, tipo, día y (encargado) de quién */
+/* PWA 5.01: Registros en Cuadros (3 por renglón) o Lista, por día; filtros a la vista (día, persona, lote, área)
+   además del botón Filtros de siempre; "¿Repetido?" = misma persona, mismo lote y mismo texto que otro anterior */
+function regVista(){ return S.regVista || leer('regVista_'+S.nombre,'cuadros'); }
+function ponerRegVista(v){ S.regVista=v; guardar('regVista_'+S.nombre,v); pintarRegs(); }
+function ponerRegDia(d){ S.rDia=d; if(d==='todo' && !S.regsTodo) misRegistros(); else pintarRegs(); }
+var REG_RAP={persona:'Persona', lote:'Lote', area:'Área'};
+function areaReg(r){
+  if(r.tipo==='avance' || r.tipo==='recibido') return procesoDeReg(r) || 'Otros';
+  if(r.tipo==='empacado' || r.tipo==='terminado') return 'Empacado';
+  if(r.tipo==='almacen' || r.tipo==='entrada') return 'Almacén';
+  if(r.tipo==='corte') return 'Corte';
+  if(r.tipo==='estante') return 'Estante';
+  return 'Otros';
+}
+function colorReg(a){ return COLOR_AREA[a] || (a==='Almacén'?'#6A4FB0':a==='Estante'?'#7A5A2E':'#566575'); }
+function valRap(r,k){ return k==='persona' ? r.nombre||'' : k==='lote' ? folioDeReg(r) : areaReg(r); }
+function nomRap(k,v){ return k==='lote' ? corto(v) : v; }
+function diasAtras(n){ var o=[]; for(var i=0;i<n;i++) o.push(ddmm(new Date(Date.now()-i*86400000))); return o; }
+function pasaDia(r){
+  var d=S.rDia||'7'; if(!esAdmin() || d==='todo') return true;
+  var k=diaDe(r); if(!k) return true;
+  if(d==='hoy') return k===ddmm(new Date()); if(d==='ayer') return k===ddmm(new Date(Date.now()-86400000));
+  return diasAtras(7).indexOf(k)>=0;
+}
 function pintarRegs(){
-  var el=$('regsSrv'); if(!el) return; var rs=S.regs||[], h='';
-  S.fTexto=S.fTexto||'';
-  if(rs.length>3){
-    h+='<input type="text" id="fTextoR" placeholder="Buscar: lote, modelo, pieza, fase…" aria-label="Buscar en los registros" value="'+esc(S.fTexto)+'" oninput="S.fTexto=this.value;pintarListaRegs()" autocomplete="off">';
-    h+=filtrosBoton('regs', opsRegs(rs), pintarListaRegs);
+  var el=$('regsSrv'); if(!el) return; var rs=S.regs||[], h='', v=regVista();
+  S.fTexto=S.fTexto||''; S.rf=S.rf||{};
+  h+='<div class="rv-sw" role="group" aria-label="Cómo ver los registros"><button class="'+(v==='cuadros'?'on':'')+'" aria-pressed="'+(v==='cuadros')+'" onclick="ponerRegVista(\'cuadros\')">'+ic('grid',20)+'Cuadros</button>'+
+     '<button class="'+(v==='lista'?'on':'')+'" aria-pressed="'+(v==='lista')+'" onclick="ponerRegVista(\'lista\')">'+ic('registros',20)+'Lista</button></div>';
+  if(rs.length>3) h+='<input type="text" id="fTextoR" placeholder="Buscar: lote, persona, fase…" aria-label="Buscar en los registros" value="'+esc(S.fTexto)+'" oninput="S.fTexto=this.value;pintarListaRegs()" autocomplete="off">';
+  if(esAdmin()){
+    var d=S.rDia||'7';
+    h+='<div class="chips rd-chips">'+[['hoy','Hoy'],['ayer','Ayer'],['7','7 días'],['todo','Todo']].map(function(o){ return '<button class="chip'+(d===o[0]?' on':'')+'" aria-pressed="'+(d===o[0])+'" onclick="ponerRegDia(\''+o[0]+'\')">'+o[1]+'</button>'; }).join('')+'</div>';
   }
+  var ks=esAdmin()?['persona','lote','area']:['lote','area'];
+  h+='<div class="rf-bts">'+ks.map(function(k){ var x=S.rf[k]; return '<button class="'+(x?'on':'')+'" onclick="regElegir(\''+k+'\')">'+(x?esc(REG_RAP[k]+': '+nomRap(k,x)):REG_RAP[k])+'</button>'; }).join('')+'</div>';
+  if(rs.length>3) h+=filtrosBoton('regs', opsRegs(rs), pintarListaRegs);
   h+='<div id="regsLista"></div>';
   el.innerHTML=h; pintarListaRegs();
+}
+/* Persona / Lote / Área: ventana con botones grandes */
+function regElegir(k){
+  var cuenta={}, orden=[];
+  (S.regs||[]).forEach(function(r){ var x=valRap(r,k); if(!x) return; if(!cuenta[x]){ cuenta[x]=0; orden.push(x); } cuenta[x]++; });
+  orden.sort(function(a,b){ return nomRap(k,a).localeCompare(nomRap(k,b)); });
+  var d=document.createElement('div'); d.className='modal'; d.id='modal';
+  d.innerHTML='<div class="caja"><h3>'+esc(REG_RAP[k])+'</h3><div class="rf-ops">'+
+    '<button class="'+(!S.rf[k]?'on':'')+'" data-i="-1">Todos</button>'+
+    orden.map(function(x,i){ return '<button class="'+(S.rf[k]===x?'on':'')+'" data-i="'+i+'">'+(k==='area'?'<i style="background:'+colorReg(x)+'"></i>':'')+esc(nomRap(k,x))+' <small>'+cuenta[x]+'</small></button>'; }).join('')+
+    '</div><button class="b2 rq-cer" id="mNo">Cerrar</button></div>';
+  document.body.appendChild(d); prepModal(d);
+  var cerrar=function(){ if(d.parentNode) d.parentNode.removeChild(d); };
+  $('mNo').onclick=cerrar;
+  [].forEach.call(d.querySelectorAll('.rf-ops button'), function(b){ b.onclick=function(){ var i=Number(b.getAttribute('data-i')); S.rf[k]=i<0?'':orden[i]; cerrar(); pintarRegs(); }; });
+}
+/* Pieza y fase (o el texto) sin el nombre del lote */
+function partesReg(r){
+  var t=String(r.texto||''), f=folioDeReg(r), c=f?corto(f):'';
+  if(c && t.indexOf(c+' · ')===0) t=t.slice(c.length+3);
+  if(r.tipo==='avance'){ var sg=t.split(' · '); if(sg.length>=3 && /^\d/.test(sg[2])) return {a:sg[0], b:sg[1], resto:sg.slice(2).join(' · ').replace(/^\d+\s*/,'')}; }
+  return {a:t, b:'', resto:''};
+}
+/* Posibles repetidos: el mismo texto, de la misma persona y lote, que otro registro anterior */
+function repetidosReg(rs){
+  var vistos={}, rep={};
+  rs.slice().reverse().forEach(function(r){ if(r.tipo!=='avance') return; var k=r.nombre+'|'+folioDeReg(r)+'|'+r.texto; if(vistos[k]) rep[r.id]=1; else vistos[k]=1; });
+  return rep;
+}
+function diaTitulo(k){
+  if(!k) return 'Hoy'; if(k===ddmm(new Date())) return 'Hoy'; if(k===ddmm(new Date(Date.now()-86400000))) return 'Ayer';
+  var p=k.split('/'), hoy=new Date(), d=new Date(hoy.getFullYear(), Number(p[1])-1, Number(p[0])); if(d>hoy) d.setFullYear(d.getFullYear()-1);
+  var n=d.toLocaleDateString('es-MX',{weekday:'long', day:'numeric', month:'long'}); return n.charAt(0).toUpperCase()+n.slice(1);
+}
+function horaDe(r){ var m=String(r.cuando||'').match(/(\d{1,2}:\d\d)/); return m?m[1]:String(r.cuando||''); }
+function regCuadro(r,rep){
+  var a=areaReg(r), p=partesReg(r), f=folioDeReg(r), co=colorReg(a);
+  return '<button class="rq'+(rep?' rep':'')+'" onclick="regDetalle(\''+esc(r.id)+'\')"><span class="rq-t" style="background:'+co+'">'+esc(a==='Otros'?(TIPO_NOM[r.tipo]||r.tipo):a)+' · '+esc(horaDe(r))+'</span>'+
+    '<b class="rq-n">'+(r.cant||'·')+'</b><span class="rq-p">'+esc(p.a)+(p.b?'<br>'+esc(p.b):'')+'</span>'+
+    (rep?'<span class="rq-rep">¿Repetido?</span>':'<span class="rq-h">'+esc([esAdmin()?r.nombre:'', f?corto(f):''].filter(Boolean).join(' · '))+'</span>')+'</button>';
+}
+function regFila(r,rep){
+  var a=areaReg(r), p=partesReg(r), f=folioDeReg(r);
+  return '<div class="card reg rl'+(rep?' rep':'')+'" style="border-left-color:'+colorReg(a)+'"><span class="rl-n">'+(r.cant||'·')+'</span><div><b>'+esc(p.a)+(p.b?' · '+esc(p.b):'')+'</b>'+
+    '<small>'+(esAdmin()&&r.nombre?'<span class="quien">'+esc(r.nombre)+'</span> · ':'')+esc(horaDe(r))+(f?' · '+esc(corto(f)):'')+(p.resto?' · '+esc(p.resto):'')+(rep?' · <b class="rl-rep">¿Repetido?</b>':'')+'</small></div>'+
+    (r.puede?botonesReg(r,'misRegistros'):'')+'</div>';
+}
+function regDetalle(id){
+  var r=(S.regs||[]).filter(function(x){ return x.id===id; })[0]; if(!r) return;
+  var p=partesReg(r), f=folioDeReg(r), rep=repetidosReg(S.regs||[])[id];
+  var d=document.createElement('div'); d.className='modal'; d.id='modal';
+  d.innerHTML='<div class="caja rq-det"><b class="rq-dn">'+(r.cant||'·')+'</b>'+(f?'<p><b>'+esc(corto(f))+'</b></p>':'')+'<p>'+esc(p.a)+(p.b?' · '+esc(p.b):'')+(p.resto?' · '+esc(p.resto):'')+'</p>'+
+    '<p class="sub">'+esc((r.nombre?r.nombre+' · ':'')+diaTitulo(diaDe(r))+' '+horaDe(r))+'</p>'+(rep?'<div class="warn">Parece repetido: la misma persona ya registró esto antes en este lote.</div>':'')+
+    '<div class="btnrow">'+(r.puede&&r.corr?'<button class="bC" id="dCor">Corregir</button>':'')+(r.puede?'<button class="bR" id="dAn">Anular</button>':'')+'</div><button class="b2 rq-cer" id="mNo">Cerrar</button></div>';
+  document.body.appendChild(d); prepModal(d);
+  var cerrar=function(){ if(d.parentNode) d.parentNode.removeChild(d); };
+  $('mNo').onclick=cerrar;
+  if($('dAn')) $('dAn').onclick=function(){ cerrar(); anularReg(id, misRegistros); };
+  if($('dCor')) $('dCor').onclick=function(){ cerrar(); corregirReg(id, misRegistros); };
 }
 /* Datos de cada registro para los filtros: modelo, pieza y proceso salen del lote y del texto */
 function piezaDeReg(r){ var t=' · '+String(r.texto||'')+' · '; for(var i=0;i<PIEZAS.length;i++) if(t.indexOf(' · '+PIEZAS[i][1]+' · ')>=0 || t.indexOf(' · '+PIEZAS[i][0]+' · ')>=0) return PIEZAS[i][0]; return ''; }
@@ -4861,9 +4970,11 @@ function opsRegs(rs){
   return o;
 }
 function pintarListaRegs(){
-  var el=$('regsLista'); if(!el) return; var rs=S.regs||[], h='', total=rs.length;
-  var q=norm(S.fTexto||'').split(/\s+/).filter(Boolean);
+  var el=$('regsLista'); if(!el) return; var rs=S.regs||[], h='', total=rs.length, rf=S.rf||{}, v=regVista();
+  var q=norm(S.fTexto||'').split(/\s+/).filter(Boolean), rep=repetidosReg(rs);
   rs=rs.filter(function(r){
+    if(!pasaDia(r)) return false;
+    if(['persona','lote','area'].some(function(k){ return rf[k] && valRap(r,k)!==rf[k]; })) return false;
     if(!filtPasa('regs','Tipo',r.tipo) || !filtPasa('regs','Fecha',diaDe(r)) || !filtPasa('regs','Persona',r.nombre)) return false;
     if(filtCuenta('regs') && (!filtPasa('regs','Modelo',modeloDeReg(r)) || !filtPasa('regs','Pieza',piezaDeReg(r)) || !filtPasa('regs','Proceso',procesoDeReg(r)))) return false;
     if(q.length){ var t=norm(r.texto+' '+r.nombre+' '+(r.por||'')); if(!q.every(function(w){ return t.indexOf(w)>=0; })) return false; }
@@ -4872,21 +4983,15 @@ function pintarListaRegs(){
   if(!total) h+='<div class="card">'+(esAdmin()?'No hay registros.':'Hoy no has registrado nada.')+'</div>';
   else if(!rs.length) h+='<div class="card">No hay registros con ese filtro.</div>';
   else if(rs.length<total) h+='<p class="sub">'+rs.length+' de '+total+' registros</p>';
-  /* Lo de un mismo lote va junto: una tarjeta con su silueta; al tocarla se ven todos sus registros */
-  var orden=[], grupos={}; S.regAbiertos=S.regAbiertos||{};
-  rs.forEach(function(r){ var f=folioDeReg(r);
-    if(!f){ orden.push({r:r}); return; }
-    if(!grupos[f]){ grupos[f]=[]; orden.push({f:f}); } grupos[f].push(r); });
-  S.regGrupos=[];
-  var tag='<span class="tag t-Ter">guardado</span>';
-  orden.forEach(function(o){
-    if(o.r){ h+=regHtml(o.r, tag); return; }
-    var f=o.f, regs=grupos[f], k=S.regGrupos.push(f)-1, ab=!!S.regAbiertos[f] || q.length>0, inf=infoFolio(f), c=corto(f);
-    var gente=[]; regs.forEach(function(r){ if(gente.indexOf(r.nombre)<0) gente.push(r.nombre); });
-    h+='<div class="reg-grupo'+(ab?' abierto':'')+'"><button class="rg-cab" aria-expanded="'+ab+'" onclick="toggleRegGrupo('+k+')">'+silTile(inf.modelo,inf.color,40)+
-       '<div><b>'+esc(c)+'</b><small>'+regs.length+' registro'+(regs.length>1?'s':'')+' · último '+esc(regs[0].cuando)+(esAdmin()?' · '+esc(gente.join(', ')):'')+'</small></div>'+ic('down',22,0,2.5)+'</button>';
-    if(ab) h+='<div class="rg-cuerpo">'+regs.map(function(r){ var x={}; for(var z in r) x[z]=r[z]; if(String(x.texto).indexOf(c+' · ')===0) x.texto=x.texto.slice(c.length+3); return regHtml(x, tag); }).join('')+'</div>';
-    h+='</div>';
+  var nRep=rs.filter(function(r){ return rep[r.id]; }).length;
+  if(nRep) h+='<div class="warn rq-aviso">'+(nRep===1?'1 registro parece repetido':nRep+' registros parecen repetidos')+'. Revisa los de orilla roja.</div>';
+  /* por día, el más nuevo arriba */
+  var dias=[], porDia={};
+  rs.forEach(function(r){ var k=diaDe(r)||ddmm(new Date()); if(!porDia[k]){ porDia[k]=[]; dias.push(k); } porDia[k].push(r); });
+  dias.forEach(function(k){
+    h+='<h3 class="rd-tit">'+esc(diaTitulo(k))+' <small>'+porDia[k].length+'</small></h3>';
+    h+=v==='cuadros' ? '<div class="rq-g">'+porDia[k].map(function(r){ return regCuadro(r, rep[r.id]); }).join('')+'</div>'
+                     : porDia[k].map(function(r){ return regFila(r, rep[r.id]); }).join('');
   });
   el.innerHTML=h;
 }
