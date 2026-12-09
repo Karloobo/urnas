@@ -158,6 +158,10 @@
   .sem{display:grid;grid-template-columns:230px auto minmax(0,1fr) 260px;gap:16px;align-items:center;background:var(--card);border:1px solid var(--line);border-left:10px solid var(--line);border-radius:14px;padding:12px 16px;margin-bottom:10px}
   .s-ok{border-left-color:#1D9E75} .s-w{border-left-color:#EF9F27} .s-r{border-left-color:#E24B4A}
   .semL b{display:block;font-size:22px} .semS{display:flex;flex-wrap:wrap;gap:2px} .semB small{color:var(--mu)} .semD{font-size:15px;line-height:1.6}
+  .err-lote{padding:10px 0;border-bottom:1px solid var(--line)} .err-lote:last-of-type{border-bottom:0}
+  .err-lote .conSil{display:flex;align-items:center;gap:10px;font-size:17px;margin-bottom:6px}
+  .err-fila{display:grid;grid-template-columns:1.2fr 1.4fr 70px;gap:12px;align-items:center;padding:6px 0 6px 50px;font-size:16px}
+  .err-fila span:nth-child(2){color:var(--mu)} .err-fila b{color:var(--rojo);font-size:20px;text-align:right}
   .consejo{background:var(--abg);color:var(--atx);border-radius:12px;padding:12px 16px;margin:0 0 14px;font-size:17px}
   .consejo a{color:inherit;font-weight:700}
   .planL{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:10px;margin-bottom:10px}
@@ -251,7 +255,7 @@
 /* ====== Panel de escritorio (solo el encargado) ======
    Usa el mismo servidor de Apps Script que la app del celular. Parte 1: ver y gráficas. */
 var API_URL = 'https://script.google.com/macros/s/AKfycbxJx7SON8zk1Cg_Kz1qXxUC-HbdBosEfj27PFDOpbeavj2bDZT6XF52Gx-NRSSadoPF/exec';
-var VERSION_ESC = '4.0';
+var VERSION_ESC = '4.1';
 /* Siluetas de los modelos: build_pwa.py pega aquí las mismas funciones de la app del celular */
 var COLOR_URNA={ sin:'#CDB28A', chocolate:'#2B2522', blanco:'#F6F5F1', blanca:'#F6F5F1', rosa:'#E5679A', celeste:'#6E9FE3', vintage:'#B3AE93',
   ocre:'#C98A3C', cherry:'#6E2B2B', nogal:'#8A6440', gris:'#6F6B69', arena:'#D3C7B9' };
@@ -1108,11 +1112,11 @@ if(typeof ic!=='function') window.ic=function(n,s,c,w){ s=s||22; return '<svg cl
 var GRUPOS=[
   ['Día a día (igual que el celular)','g-az',[['lotes','Avance de lotes','chart'],['registros','Registros','registros'],['piezas','Corte y estante','tijeras'],['mensajes','Mensajes','megafono'],['calendario','Calendario','cal']]],
   ['Planear y entregar a tiempo','g-ve',[['pedidos','Pedidos','factura'],['semaforo','Semáforo de entregas','semaforo'],['plan','Plan de la semana','plan'],['carga','Carga por persona','personas'],['atoros','Dónde se atora','reloj2']]],
-  ['Calidad y mermas','g-ro',[['mermas','Mermas · scrap','trash'],['perdidas','Por qué se pierde','pastel'],['reparar','Por reparar','repara'],['devoluciones','Devoluciones','camion'],['problemas','Problemas','alert']]],
+  ['Calidad y mermas','g-ro',[['mermas','Mermas · scrap','trash'],['perdidas','Por qué se pierde','pastel'],['reparar','Por reparar','repara'],['devoluciones','Devoluciones','camion'],['errores','Errores de registro','edit'],['problemas','Problemas','alert']]],
   ['Almacén y compras','g-na',[['almacen','Inventarios','almacen2'],['comprar','Qué comprar','carrito'],['hojas','Hojas MDF','regla'],['terminadas','Urnas terminadas','cajaok']]],
   ['Administración','g-gr',[['sheets','Google Sheets','hojaG'],['produccion','Producción y gráficas','linea'],['personal','Personal','users'],['catalogos','Catálogos y recetas','catalogo'],['cambios','Quién cambió qué','ojo'],['excel','Bajar a Excel','excel']]]
 ];
-var NUEVOS_ESC={sheets:1, semaforo:1, plan:1, carga:1, atoros:1, perdidas:1, comprar:1, hojas:1, devoluciones:1};
+var NUEVOS_ESC={sheets:1, semaforo:1, plan:1, carga:1, atoros:1, perdidas:1, comprar:1, hojas:1, devoluciones:1, errores:1};
 function infoSec(sec){ var r=null; GRUPOS.forEach(function(g){ g[2].forEach(function(t){ if(t[0]===sec) r={nom:t[1], ic:t[2], cls:g[1], grupo:g[0]}; }); }); return r; }
 
 /* ---------- calendario y capacidad (mismas reglas que el celular) ---------- */
@@ -1285,7 +1289,7 @@ function ir(sec){
   pintarBotonSheets(sec);
   ({inicio:verInicio, pedidos:verPedidos, personal:verPersonal, catalogos:verCatalogos, lotes:verLotes, produccion:verProduccion, piezas:verPiezas, almacen:verAlmacen, mermas:verMermas, registros:verRegistros,
     semaforo:verSemaforo, plan:verPlan, carga:verCarga, atoros:verAtoros, perdidas:verPerdidas, comprar:verComprar, hojas:verHojas, terminadas:verTerminadas,
-    mensajes:verMensajes, calendario:verCalendario, sheets:verSheets, reparar:verReparar, devoluciones:verDevoluciones, problemas:verProblemas, cambios:verCambios, excel:verExcel}[sec]||verInicio)();
+    mensajes:verMensajes, calendario:verCalendario, sheets:verSheets, reparar:verReparar, devoluciones:verDevoluciones, errores:verErrores, problemas:verProblemas, cambios:verCambios, excel:verExcel}[sec]||verInicio)();
   window.scrollTo(0,0);
 }
 
@@ -1526,6 +1530,55 @@ function verDevoluciones(){
   dibujar('dvModelo',{tipo:'bar', etiquetas:kmod, series:[{nombre:'Regresaron', datos:kmod.map(function(k){ return pmod[k]; }), color:'#378ADD'}]});
   var porMes=function(k){ return (E.datos.devoluciones||[]).filter(function(d){ return mesDe(d.t)===k; }).reduce(function(a,d){ return a+d.dev; },0); };
   dibujar('dvMeses',{tipo:'line', fijo:true, etiquetas:meses.map(function(k){ return MESES_C[+k.slice(5)-1]; }), series:[{nombre:'Regresaron', datos:meses.map(porMes), color:'#E24B4A'}]});
+}
+
+/* ---------- ERRORES DE REGISTRO (v4.51) ----------
+   Por semana y por área: registros que después se anularon o corrigieron, y los que se registraron "de todos modos"
+   aunque se pasaban del lote. Sin nombres (Karlo paga por sueldo). Abajo, los lotes que hoy tienen cantidades de más. */
+var ERR_COL={anul:'#E24B4A', corr:'#EF9F27', paso:'#7F77DD'};
+function descuadresEsc(){
+  var H=E.datos.hechas||{}, r=[];
+  (E.datos.lotes||[]).forEach(function(l){ var n=Number(l.cantidad)||0, x=H[l.folio]; if(!n || !x) return;
+    var it=[]; Object.keys(x).forEach(function(pz){ Object.keys(x[pz]).forEach(function(f){ var h=Number(x[pz][f])||0; if(h>n) it.push({pieza:pz==='Wakal'?'Huacal':pz, fase:nomFase(f), h:h, n:n, sobran:h-n}); }); });
+    if(it.length) r.push({l:l, items:it.sort(function(a,b){ return b.sobran-a.sobran; })}); });
+  return r.sort(function(a,b){ return b.items[0].sobran-a.items[0].sobran; });
+}
+function verErrores(){
+  var ns=E.fErr||8;
+  var h='<p class="sub">Registros que después se <b>anularon</b> o <b>corrigieron</b>, y los que se registraron <b>de todos modos</b> aunque se pasaban del lote. Por semana y por área, sin nombres. La semana es la de cuando se registró.</p>'+
+    '<div class="filtros chips">'+[[8,'2 meses'],[13,'3 meses'],[26,'6 meses']].map(function(x){ return '<button class="'+(ns===x[0]?'on':'')+'" onclick="E.fErr='+x[0]+';ir(\'errores\')">'+x[1]+'</button>'; }).join('')+'</div>'+
+    '<div id="errCont"><p class="sub">Cargando…</p></div>';
+  var D=descuadresEsc();
+  h+='<div class="grp"><span class="pt g-ro"></span>Lotes con cantidades de más (hoy)</div>';
+  h+=D.length?'<div class="card">'+D.map(function(d){ return '<div class="err-lote"><span class="conSil">'+silTile(d.l.modelo,d.l.color,40)+'<b>'+esc(corto(d.l.folio))+'</b></span>'+
+      d.items.map(function(t){ return '<div class="err-fila"><span>'+esc(t.pieza)+' · '+esc(t.fase)+'</span><span>'+t.h+' registradas · el lote es de '+t.n+'</span><b>+'+t.sobran+'</b></div>'; }).join('')+'</div>'; }).join('')+
+      '<p class="sub" style="margin:10px 0 0">Para arreglarlo: en Registros busca el lote y anula o corrige el que está repetido. En el celular: Menú → Revisar cuadre.</p></div>'
+    :'<div class="card vacio">Todo cuadra: ninguna fase tiene más urnas que su lote.</div>';
+  $('main').innerHTML=h;
+  api('erroresEsc',conFirma({semanas:ns})).then(function(j){ if(E.sec!=='errores') return; pintarErrores(j.semanas||[]); },
+    function(e){ if(E.sec!=='errores') return; var c=$('errCont'); if(c) c.innerHTML='<div class="err">'+esc(e.message)+(/no válid|Acción/i.test(e.message)?' · Primero hay que pegar el Code.gs nuevo (4.51) en Apps Script.':'')+'</div>'; });
+}
+function pintarErrores(S){
+  var c=$('errCont'); if(!c) return;
+  var tot=function(w,k){ return Object.keys(w.areas).reduce(function(a,ar){ return a+(k?w.areas[ar][k]:w.areas[ar].anul+w.areas[ar].corr+w.areas[ar].paso); },0); };
+  var et=S.map(function(w){ var d=new Date(w.lunes+'T00:00:00'); return d.getDate()+' '+MESES_C[d.getMonth()]; });
+  var esta=S.length?tot(S[S.length-1]):0, pasada=S.length>1?tot(S[S.length-2]):0;
+  var regs=S.reduce(function(a,w){ return a+tot(w,'reg'); },0), errs=S.reduce(function(a,w){ return a+tot(w); },0);
+  var porArea={}; S.forEach(function(w){ Object.keys(w.areas).forEach(function(ar){ var x=w.areas[ar], p=porArea[ar]=porArea[ar]||{reg:0,err:0}; p.reg+=x.reg; p.err+=x.anul+x.corr+x.paso; }); });
+  var areas=Object.keys(porArea).sort(function(a,b){ return porArea[b].err-porArea[a].err; });
+  var h='<div class="tiles">'+tile(esta,'errores esta semana',esta>pasada?'var(--rojo)':'var(--verde)','errores')+tile(pasada,'la semana pasada','var(--line)','errores')+
+    tile(regs?Math.round(errs*1000/regs)/10+'%':'—','de los registros tuvieron error',errs?'#EF9F27':'var(--line)','errores')+'</div>';
+  if(errs){ var ma=areas.filter(function(a){ return porArea[a].err; })[0];
+    h+='<div class="consejo">'+(esta>pasada?'Esta semana van <b>más</b> errores que la pasada ('+esta+' contra '+pasada+').':esta<pasada?'Esta semana van <b>menos</b> errores que la pasada ('+esta+' contra '+pasada+').':'Esta semana van igual que la pasada ('+esta+').')+
+      (ma?' Donde hay más es en <b>'+esc(ma)+'</b> ('+porArea[ma].err+' de '+porArea[ma].reg+' registros).':'')+'</div>'; }
+  h+='<div class="grid2">'+graficaHtml('erSem','¿Los errores van subiendo o bajando?')+graficaHtml('erArea','¿En qué área hay más errores?')+'</div>';
+  var filas=[]; S.slice().reverse().forEach(function(w,i){ Object.keys(w.areas).sort().forEach(function(ar){ var x=w.areas[ar];
+    filas.push({sem:et[S.length-1-i], orden:w.lunes, area:ar, reg:x.reg, anul:x.anul, corr:x.corr, paso:x.paso, pc:x.reg?Math.round((x.anul+x.corr+x.paso)*1000/x.reg)/10:0}); }); });
+  h+=tablaHtml('errs','Por semana y área',[{t:'Semana',k:'sem'},{t:'Área',k:'area'},{t:'Registros',k:'reg',num:true},{t:'Anulados',k:'anul',num:true},{t:'Corregidos',k:'corr',num:true},{t:'Se pasaron del lote',k:'paso',num:true},{t:'% con error',k:'pc',num:true,f:function(f){ return f.pc+'%'; }}],filas,{vacio:'No hay registros en estas semanas.'});
+  c.innerHTML=h; pintarTabla('errs');
+  var serie=function(k){ return S.map(function(w){ return tot(w,k); }); };
+  dibujar('erSem',{tipo:'bar', fijo:true, apilada:true, etiquetas:et, series:[{nombre:'Anulados', datos:serie('anul'), color:ERR_COL.anul},{nombre:'Corregidos', datos:serie('corr'), color:ERR_COL.corr},{nombre:'Se pasaron del lote', datos:serie('paso'), color:ERR_COL.paso}]});
+  dibujar('erArea',{tipo:'bar', fijo:true, apilada:true, etiquetas:areas, series:['anul','corr','paso'].map(function(k,i){ return {nombre:['Anulados','Corregidos','Se pasaron del lote'][i], color:ERR_COL[k], datos:areas.map(function(ar){ return S.reduce(function(a,w){ return a+((w.areas[ar]||{})[k]||0); },0); })}; })});
 }
 
 /* ---------- QUÉ COMPRAR ---------- */
